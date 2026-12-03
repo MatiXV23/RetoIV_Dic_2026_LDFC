@@ -217,6 +217,7 @@
 
 .l-main {
   grid-area: main;
+  isolation: isolate;
   width: 100%;
   max-width: var(--content-max);
   margin-inline: auto;
