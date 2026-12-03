@@ -1,0 +1,14 @@
+# Datos reales / sensibles: nunca al repo
+docs/_privado/
+*.env
+.env*
+
+# Node (por si alguien usa herramientas locales)
+node_modules/
+*.log
+
+# Editor / SO
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
