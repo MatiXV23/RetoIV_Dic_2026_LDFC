@@ -126,7 +126,7 @@ export async function render(contenedor, _params) {
               };
             }),
           })}
-          <p class="f-tabla__nota">Desempate supuesto: puntos, diferencia de gol y goles a favor. Falta confirmarlo con el reglamento (C-26).</p>
+          <p class="f-tabla__nota">Desempate supuesto: puntos, diferencia de gol y goles a favor. Falta confirmarlo con el reglamento (C-27).</p>
         </section>
 
         <section class="l-pagina__seccion">

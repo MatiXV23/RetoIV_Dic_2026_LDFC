@@ -31,8 +31,8 @@
  * @property {number} rojasPorMulta  cada cuántas rojas del equipo hay multa. TODO(C-19)
  * @property {number} umMultaRojas  UM de la primera multa por rojas; se duplica si reincide. TODO(C-19)
  * @property {number} penaOfiMaxima  pena de OFI (en partidos) a partir de la cual no se puede inscribir. TODO(C-10)
- * @property {number} puntosVictoria  TODO(C-26)
- * @property {number} puntosEmpate  TODO(C-26)
+ * @property {number} puntosVictoria  TODO(C-27)
+ * @property {number} puntosEmpate  TODO(C-27)
  */
 
 /**

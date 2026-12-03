@@ -134,7 +134,8 @@ src/
 - Permisos: **centralizados** en `core/auth/permisos.js`, con una función tipo `puede(usuario, accion, recurso)`. Ninguna pantalla compara strings de rol.
 - Reglas de negocio: se escriben como funciones puras en `core/domain`, **con tests** (`*.test.js` con `node:test`).
   - La habilitación se calcula **solo** en `habilitacion.js`. Si otra pantalla la necesita, llama a esa función; no la reimplementa.
-  - Siempre recibe la **fecha o el partido** para el que se calcula. Nunca asume "hoy": ante una protesta hay que saber si el jugador estaba habilitado ese día.
+  - Siempre recibe la **fecha o el partido** y usa los datos vigentes en ese momento. Ante una protesta hay que saber si el jugador estaba habilitado ese día.
+  - En búsquedas, legajos y alertas, el delegado ve el estado permitido del rival. Los motivos privados de deuda o documentación se filtran según C-18 y C-21.
 - **Parámetros por temporada:** montos (inscripción, pase, UM, confirmación), umbrales de tarjetas, escala de multas y plazos viven en la `Temporada`. **Nunca** se escriben fijos en el código, porque el reglamento cambia cada año.
 - **Nada se borra:** ni sanciones, ni movimientos, ni inscripciones, ni partidos.
   - Los registros se **anulan** con motivo, responsable y fecha, y siguen visibles en el historial.
@@ -264,7 +265,7 @@ Salen de los principios 13 a 19 y del pedido del cliente.
 - Cualquier dato tiene que estar a **2 o 3 toques** del inicio.
 - Nada de menús anidados ni pantallas intermedias que no aportan.
 - El **buscador de jugador** (nombre, cédula o número) está siempre visible. Muestra el estado de habilitación en el mismo resultado, sin tener que entrar al detalle.
-- Las listas largas (65 jugadores en un equipo, unos 700 en total) tienen búsqueda y filtros arriba, más paginación o scroll virtual. Nunca se cargan todos los ítems de golpe sin forma de filtrar.
+- Las listas largas tienen búsqueda y filtros arriba, más paginación o scroll virtual. Nunca se cargan todos los ítems de golpe sin forma de filtrar.
 
 **Fitts y áreas de toque**
 - Todo lo tocable mide como mínimo `--hit-min` (44 × 44). Si el ícono es más chico, se agranda con padding o con `::before`.

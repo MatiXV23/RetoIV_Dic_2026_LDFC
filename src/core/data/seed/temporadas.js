@@ -24,8 +24,8 @@ export const temporadas = [
       rojasPorMulta: 5, // C-19
       umMultaRojas: 2, // C-19
       penaOfiMaxima: 10, // C-10
-      puntosVictoria: 3, // TODO(C-26)
-      puntosEmpate: 1, // TODO(C-26)
+      puntosVictoria: 3, // TODO(C-27)
+      puntosEmpate: 1, // TODO(C-27)
     },
   },
 ];

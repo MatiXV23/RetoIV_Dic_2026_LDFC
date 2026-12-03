@@ -22,7 +22,7 @@
 
 /**
  * Calcula la tabla con los partidos jugados.
- * TODO(C-26): puntos por victoria y empate salen de la temporada (suponemos 3 y 1). El desempate
+ * TODO(C-27): puntos por victoria y empate salen de la temporada (suponemos 3 y 1). El desempate
  * supuesto es puntos, diferencia de gol y goles a favor; falta el criterio real del reglamento.
  * @param {string[]} equiposTemporadaIds  todos los equipos, aunque no hayan jugado
  * @param {Partido[]} partidos  se usan solo los jugados
