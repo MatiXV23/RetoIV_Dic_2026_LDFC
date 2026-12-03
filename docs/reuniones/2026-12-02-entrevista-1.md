@@ -4,6 +4,8 @@
 - **Fuente:** anotación consolidada del equipo. El documento original no se sube al repo porque tiene datos personales.
 - **Dónde impacta:** las dudas que surgieron están en la tabla "Pendiente de confirmar" de [PLAN.md](../../PLAN.md).
 
+> Las cifras y reglas de estas notas reflejan lo anotado en la reunión. El [relevamiento de la entrevista](2026-12-02-relevamiento-entrevista-1.md) documenta las diferencias con la transcripción y reúne las preguntas para validarlas con la Liga.
+
 ## Contexto
 
 - La liga tiene unos 40 años. Nació con equipos vinculados a comercios de Salto, de ahí "Comercial". Hoy también participan grupos de amigos.

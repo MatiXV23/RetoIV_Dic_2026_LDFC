@@ -11,6 +11,7 @@ App web para gestionar la liga: temporadas, fixture, resultados, inscripciones d
 | Archivo | Para qué |
 |---|---|
 | [PLAN.md](PLAN.md) | Alcance del MVP, roles, modelo de datos, iteraciones y **lo que falta confirmar**. |
+| [Relevamiento de la primera entrevista](docs/reuniones/2026-12-02-relevamiento-entrevista-1.md) | Requisitos, criterios de aceptación y preguntas para la próxima reunión. |
 | [AGENTS.md](AGENTS.md) | Convenciones de código, estética, UX y trabajo en paralelo. Obligatorio para personas y agentes de IA. |
 | [docs/](docs/README.md) | Reglamento, estatuto, planillas, branding y notas de reuniones. |
 | [docs/principios-ux-animacion.md](docs/principios-ux-animacion.md) | Los 20 principios de UX y animación que sigue la app. |
