@@ -41,6 +41,7 @@ const SOLO_CUERPO_NEUTRAL = new Set([
   "gestionar:pases",
   "cargar:formulario-arbitral",
   "validar:inscripcion",
+  "validar:lista-buena-fe",
 ]);
 
 /**
@@ -57,6 +58,7 @@ const SOBRE_SU_EQUIPO = new Set([
 /** Acciones solo del delegado de ese equipo. */
 const SOLO_DELEGADO_DEL_EQUIPO = new Set([
   "solicitar:pase",
+  "presentar:documentacion",
 ]);
 
 /**

@@ -1,7 +1,9 @@
 /** Repositorio de la lista de buena fe: jugadores (la persona) e inscripciones (cada renglón). */
 
 import { normalizarCedula } from "../domain/cedula.js";
+import { puede } from "../auth/permisos.js";
 import { siguienteNumero, validarInscripcion } from "../domain/inscripcion.js";
+import { DOCUMENTOS_LISTA, documentosParaValidar, fechaDocumentoPresentado } from "../domain/lista-buena-fe.js";
 import { actualizar, crear, listar, obtener } from "./almacen.js";
 import { crearCargo } from "./contabilidad.js";
 
@@ -145,10 +147,66 @@ export async function inscribirJugador(datos) {
  * @param {'cedula' | 'foto' | 'firma'} documento
  * @param {boolean} validado
  * @param {string} fecha  día de la validación
+ * @param {import('../domain/modelos.js').Usuario} usuario
  * @returns {Promise<Inscripcion>}
  */
-export function validarDocumento(inscripcionId, documento, validado, fecha) {
-  return actualizar("inscripciones", inscripcionId, { [`${documento}ValidadaEl`]: validado ? fecha : null });
+export async function validarDocumento(inscripcionId, documento, validado, fecha, usuario) {
+  if (!puede(usuario, "validar:inscripcion")) throw new Error("Solo el cuerpo neutral puede validar documentación.");
+  const ins = await obtenerInscripcion(inscripcionId);
+  if (!ins) throw new Error("No encontramos la inscripción.");
+  return actualizar("inscripciones", inscripcionId, {
+    [`${documento}ValidadaEl`]: validado ? (ins[`${documento}ValidadaEl`] ?? fecha) : null,
+    documentosValidadosPor: { ...ins.documentosValidadosPor, [documento]: usuario.id },
+  });
+}
+
+/**
+ * Registra entregas del delegado. Conserva fechas anteriores y no concede habilitación.
+ * @param {string} inscripcionId
+ * @param {('cedula' | 'foto' | 'firma')[]} documentos
+ * @param {string} fecha
+ * @param {import('../domain/modelos.js').Usuario} usuario
+ * @returns {Promise<Inscripcion>}
+ */
+export async function presentarDocumentacion(inscripcionId, documentos, fecha, usuario) {
+  const ins = await obtenerInscripcion(inscripcionId);
+  const et = ins && await obtener("equiposTemporada", ins.equipoTemporadaId);
+  if (!et || !puede(usuario, "presentar:documentacion", { equipoId: et.equipoId })) {
+    throw new Error("Solo el delegado puede presentar documentación de su equipo.");
+  }
+  if (ins.anulacion || (ins.baja && ins.baja.fecha <= fecha)) throw new Error("La inscripción está de baja.");
+  const presentados = { ...ins.documentosPresentados };
+  for (const documento of DOCUMENTOS_LISTA) {
+    if (documentos.includes(documento) && !fechaDocumentoPresentado(ins, documento)) {
+      presentados[documento] = { fecha, responsable: usuario.id };
+    }
+  }
+  return actualizar("inscripciones", ins.id, { documentosPresentados: presentados });
+}
+
+/**
+ * Valida la documentación presentada de toda la lista; los faltantes siguen pendientes.
+ * Conserva fechas de revisiones previas y registra al responsable de las nuevas.
+ * @param {string} equipoTemporadaId
+ * @param {string} fecha
+ * @param {import('../domain/modelos.js').Usuario} usuario
+ * @returns {Promise<number>} cantidad de documentos validados
+ */
+export async function validarListaBuenaFe(equipoTemporadaId, fecha, usuario) {
+  if (!puede(usuario, "validar:lista-buena-fe")) throw new Error("Solo el cuerpo neutral puede validar la lista.");
+  const inscripciones = await inscripcionesDeEquipo(equipoTemporadaId);
+  const pendientes = documentosParaValidar(inscripciones, fecha);
+  for (const ins of inscripciones) {
+    const documentos = pendientes.filter((p) => p.inscripcionId === ins.id);
+    if (!documentos.length) continue;
+    const cambios = { documentosValidadosPor: { ...ins.documentosValidadosPor } };
+    for (const { documento } of documentos) {
+      cambios[`${documento}ValidadaEl`] = fecha;
+      cambios.documentosValidadosPor[documento] = usuario.id;
+    }
+    await actualizar("inscripciones", ins.id, cambios);
+  }
+  return pendientes.length;
 }
 
 /**

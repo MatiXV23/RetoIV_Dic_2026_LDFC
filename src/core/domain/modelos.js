@@ -120,6 +120,8 @@
  * @property {string | null} cedulaValidadaEl  día en que el cuerpo neutral validó la cédula vigente. TODO(C-07)
  * @property {string | null} fotoValidadaEl  TODO(C-07)
  * @property {string | null} firmaValidadaEl  TODO(C-07)
+ * @property {Partial<Record<'cedula' | 'foto' | 'firma', { fecha: string, responsable: string }>>} [documentosPresentados]  entregas registradas por el delegado
+ * @property {Partial<Record<'cedula' | 'foto' | 'firma', string>>} [documentosValidadosPor]  usuario del cuerpo neutral que revisó cada documento
  * @property {boolean} penaOfi  tenía una pena de OFI mayor al máximo al inscribirse (bloquea). TODO(C-10)
  * @property {string | null} descartadoDesde  jugó en la liga oficial (marca manual). TODO(C-08)
  * @property {Baja | null} baja  dada de baja (por ejemplo, por pase)
