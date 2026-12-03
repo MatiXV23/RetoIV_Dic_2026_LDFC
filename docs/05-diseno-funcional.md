@@ -1,0 +1,121 @@
+# 05. Diseño funcional
+
+Borrador para revisar la navegación, la jerarquía y los formularios de la demo. Los bocetos de baja fidelidad representan pantallas propuestas con datos ficticios. La referencia visual y de interacción es [AGENTS.md](../AGENTS.md#estética-y-ux).
+
+## Navegación
+
+Las pestañas agrupan los accesos de uso frecuente. El buscador permanece visible en el encabezado y devuelve el estado para el partido o la fecha seleccionados. Acepta nombre o número, y cédula dentro de los permisos del perfil.
+
+| Pestaña | Contenido | Accesos |
+| --- | --- | --- |
+| Inicio | Próximos partidos y alertas. | Abre el legajo del encuentro. El delegado ve primero sus propios partidos. |
+| Fixture | Jornada actual y filtros por equipo y fecha. | Abre el legajo o sus acciones de programación. |
+| Jugadores | Lista de buena fe y búsqueda por datos permitidos. | Abre el detalle, la inscripción y los pases. |
+| Tabla | Posiciones y goleadores, con selector de competencia y jornada. | Lleva al legajo de origen del resultado. |
+| Más | Lista de pantallas adicionales disponibles para el perfil. | Agrupa temporada, clubes, canchas, contabilidad, sanciones, habilitaciones y deuda según la cuenta. |
+
+En escritorio se usa un menú lateral. En mobile se conserva el nombre y orden de las pestañas en la barra inferior. Las [reglas de UX](../AGENTS.md#reglas-de-ux) fijan la profundidad de navegación y la [matriz de permisos](03-ingenieria-de-requisitos.md#permisos-de-consulta-de-la-demo) determina qué acciones y datos se muestran.
+
+## Bocetos para revisar
+
+### Inicio del delegado en un celular
+
+```text
+┌────────────────────────────────────────┐
+│ Liga Comercial         Club Norte      │
+│ [ Buscar jugador                ]      │
+├────────────────────────────────────────┤
+│ Próximo partido                        │
+│ Club Norte – Club Río                  │
+│ Jornada 8 · Sábado, 14:00 · Cancha 1   │
+│ ! 2 jugadores no habilitados           │
+│ [ Ver legajo del partido ]             │
+│                                        │
+│ Mi equipo                              │
+│ Lista de buena fe        Deuda         │
+├────────────────────────────────────────┤
+│ Inicio  Fixture  Jugadores  Tabla  Más │
+└────────────────────────────────────────┘
+```
+
+El resumen inicial prioriza las tareas que el delegado puede resolver antes del encuentro.
+
+### Legajo en un celular
+
+```text
+┌───────────────────────────────────┐
+│ ‹ Fixture          Jornada 8      │
+│ Club Norte – Club Río             │
+│ Sábado, 14:00 · Cancha 1          │
+├───────────────────────────────────┤
+│ Habilitación para este partido    │
+│ Club Norte · 2 no habilitados     │
+│ N.º 12 · Falta firma              │
+│ Club Río · Ver estados            │
+├───────────────────────────────────┤
+│ [ Planilla local ]                │
+│ [ Planilla visitante ]            │
+│ [ Formulario arbitral ]           │
+│ Resultado · Pendiente de registro │
+├───────────────────────────────────┤
+│ [ Cargar planilla de mi equipo ]  │
+└───────────────────────────────────┘
+```
+
+El partido y su fecha quedan visibles sobre las alertas. La acción principal cambia según el perfil y el estado del legajo. Los motivos y campos visibles siguen la [política de alertas](03-ingenieria-de-requisitos.md#alertas-por-partido).
+
+### Consulta de habilitación y lista de buena fe
+
+```text
+┌────────────────────────────────────┐
+│ Jugadores · Club Norte             │
+│ [ Buscar por nombre o número     ] │
+│ Partido [ Jornada 8           ▾ ]  │
+│ Estado  [ Todos               ▾ ]  │
+├────────────────────────────────────┤
+│ N.º 12 · Jugador de ejemplo        │
+│ No habilitado · Falta firma        │
+│ [ Ver detalle e historial ]        │
+├────────────────────────────────────┤
+│ [ Inscribir jugador ]              │
+└────────────────────────────────────┘
+```
+
+Desde el detalle se entiende qué control falta, desde cuándo rige el estado y cuál es el siguiente paso.
+
+### Vista de escritorio del cuerpo neutral
+
+```text
+┌───────────────────────────────────────────────────────────────────────────┐
+│ Liga Comercial        [ Buscar jugador ]            Cuerpo neutral        │
+├───────────────┬───────────────────────────────────────────────────────────┤
+│ Inicio        │ Legajo · Club Norte – Club Río · Jornada 8                │
+│ Fixture       │ Alertas de habilitación por equipo                        │
+│ Jugadores     ├─────────────────────────────┬─────────────────────────────┤
+│ Tabla         │ Planillas de equipos        │ Formulario arbitral         │
+│ Más           │ Local · Visitante           │ Goles · Tarjetas · Terna    │
+│               │                             │ [ Cargar formulario ]       │
+│               ├─────────────────────────────┴─────────────────────────────┤
+│               │ Resultado registrado          [ Ver en tabla ]            │
+└───────────────┴───────────────────────────────────────────────────────────┘
+```
+
+La tabla sigue las [convenciones visuales de la Liga](../AGENTS.md#identidad-visual-minimalista-con-el-logo-y-poco-más).
+
+## Flujos y respuesta de la interfaz
+
+Estas rutas describen la interacción en pantalla. El [catálogo de casos de uso](04-modelado-del-sistema.md#casos-de-uso) contiene los actores y pasos del proceso.
+
+| Tarea | Recorrido | Resultado y recuperación |
+| --- | --- | --- |
+| Inscribir y consultar | Jugadores → Inscribir jugador → estado en lista de buena fe. | Mostrar qué control falta y quién puede resolverlo. Conservar la carga al corregir un campo inválido o si falla el guardado. |
+| Cargar una planilla | Fixture → Legajo → Planilla de mi equipo. | Mantener visible la fecha del encuentro al seleccionar firmantes. Ordenar los avisos debajo de la selección. |
+| Registrar tarjetas y resultado | Fixture → Legajo → Formulario arbitral. | Confirmar el registro, señalar los cambios derivados y permitir volver al legajo. Si existe una discrepancia, indicar que debe revisarse antes de usar el resultado como oficial. |
+| Consultar deuda propia | Más → Deuda de mi equipo. | Mostrar cargos y pagos autorizados con su fecha. Usar un mensaje específico si falta información para calcular el saldo. |
+| Reprogramar | Fixture → Partido → Cambiar programación. | Mostrar la fecha anterior y la nueva, los datos que faltan y el resultado del guardado antes de volver al fixture. |
+
+El estado vacío distingue ausencia de registros de un error de lectura. En un fallo de guardado se preserva lo ingresado y se ofrece reintentar. Al abrir una pantalla restringida se muestra el motivo permitido y un camino para volver. Los textos de confirmación nombran la acción completa.
+
+## Criterios de revisión
+
+Comprobá que la búsqueda, las alertas y la acción principal se alcancen desde los bocetos y después en la demo. Para medidas, teclado, contraste y preferencias de movimiento, seguí las [convenciones de accesibilidad](../AGENTS.md#accesibilidad-y-mobile) y las [reglas de animación](../AGENTS.md#reglas-de-animación). Los ejercicios con ambos perfiles y el registro de observaciones se encuentran en la [validación con la Liga](06-validacion-con-el-cliente.md#escenarios-para-revisar).
