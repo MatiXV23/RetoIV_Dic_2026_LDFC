@@ -1,0 +1,9 @@
+/* Inicio: estilos de la pantalla, siempre bajo .f-inicio */
+
+.f-inicio__pendiente {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-left: var(--space-5);
+  text-align: left;
+}

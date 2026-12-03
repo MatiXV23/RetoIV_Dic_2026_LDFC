@@ -1,0 +1,40 @@
+/* ui-campo: label, control, ayuda y error */
+
+.ui-campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.ui-campo__etiqueta {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.ui-campo__control {
+  width: 100%;
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.ui-campo__control:focus-visible {
+  border-color: var(--color-primary);
+}
+
+.ui-campo__ayuda {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.ui-campo__error {
+  font-size: var(--text-sm);
+  color: var(--color-danger);
+}
+
+.ui-campo--error .ui-campo__control {
+  border-color: var(--color-danger);
+}

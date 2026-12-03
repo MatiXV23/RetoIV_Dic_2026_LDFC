@@ -1,0 +1,89 @@
+/* Temporada: estilos de la pantalla, siempre bajo .f-temporada */
+
+.f-temporada__seccion-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.f-temporada__datos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.f-temporada__dato {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.f-temporada__etiqueta {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.f-temporada__valor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0);
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.f-temporada__nota {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-normal);
+  color: var(--color-text-muted);
+}
+
+/* Formularios de edición (dentro del diálogo) */
+
+.f-temporada__grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.f-temporada__leyenda {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-brand-2);
+}
+
+.f-temporada__errores:empty {
+  display: none;
+}
+
+.f-temporada__lista-errores {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-left: var(--space-5);
+}
+
+@media (min-width: 600px) {
+  .f-temporada__datos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .f-temporada__datos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

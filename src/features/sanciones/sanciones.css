@@ -1,0 +1,285 @@
+/*
+ * Sanciones: estilos de la pantalla con prefijo .f-sanciones.
+ * El detalle y los formularios se abren en un <dialog> fuera del contenedor, por eso los
+ * selectores son clases BEM planas (.f-sanciones__…) y no descendientes de .f-sanciones.
+ */
+
+/* ---------- Resumen ---------- */
+
+.f-sanciones__resumen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-3);
+}
+
+.f-sanciones__dato {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+}
+
+.f-sanciones__dato-numero {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-tight);
+}
+
+.f-sanciones__dato-texto {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  line-height: var(--leading-tight);
+}
+
+/* ---------- Filtros ---------- */
+
+.f-sanciones__filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.f-sanciones__filtro-equipo {
+  flex: 1 1 12rem;
+  max-width: var(--search-max);
+}
+
+/* Control segmentado sobre radios nativos */
+.f-sanciones__vistas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+}
+
+.f-sanciones__leyenda {
+  width: 100%;
+  margin-bottom: var(--space-1);
+  padding: 0 var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.f-sanciones__vista {
+  position: relative;
+  flex: 1 1 auto;
+}
+
+.f-sanciones__vista-input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.f-sanciones__vista-texto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.f-sanciones__vista-input:checked + .f-sanciones__vista-texto {
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+  box-shadow: var(--shadow-1);
+}
+
+.f-sanciones__vista-input:focus-visible + .f-sanciones__vista-texto {
+  outline: var(--focus-ring-width) solid var(--color-primary);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* ---------- Lista ---------- */
+
+.f-sanciones__sujeto {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--hit-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+}
+
+.f-sanciones__sujeto:hover .f-sanciones__sujeto-nombre {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.f-sanciones__sujeto-textos {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: var(--leading-tight);
+}
+
+.f-sanciones__sujeto-nombre {
+  font-weight: var(--weight-semibold);
+}
+
+.f-sanciones__sujeto-equipo {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-normal);
+  color: var(--color-text-muted);
+}
+
+.f-sanciones__mi-equipo {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: var(--space-0) var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.f-sanciones__reservado {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* ---------- Detalle (en el diálogo) ---------- */
+
+.f-sanciones__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.f-sanciones__cabecera-textos {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: var(--leading-tight);
+}
+
+.f-sanciones__datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+}
+
+.f-sanciones__datos dt {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.f-sanciones__datos dd {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+}
+
+.f-sanciones__dato-ancho {
+  grid-column: 1 / -1;
+}
+
+.f-sanciones__dato-ancho dd {
+  font-weight: var(--weight-normal);
+}
+
+.f-sanciones__seguimiento {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.f-sanciones__subtitulo {
+  font-size: var(--text-md);
+  color: var(--color-brand-2);
+}
+
+.f-sanciones__texto {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.f-sanciones__partidos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.f-sanciones__partido {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-height: var(--hit-min);
+  padding: var(--space-2) 0;
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.f-sanciones__partido-link {
+  font-size: var(--text-sm);
+}
+
+/* Acciones plegadas: las destructivas van al final y separadas */
+.f-sanciones__plegable {
+  border-top: var(--border-width) solid var(--color-border);
+  padding-top: var(--space-2);
+}
+
+.f-sanciones__plegable-titulo {
+  display: flex;
+  align-items: center;
+  min-height: var(--hit-min);
+  color: var(--color-primary);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.f-sanciones__plegable--peligro .f-sanciones__plegable-titulo {
+  color: var(--color-danger);
+}
+
+.f-sanciones__plegable[open] > .ui-dialogo__form {
+  padding-top: var(--space-2);
+}
+
+/* ---------- Formulario de nueva sanción ---------- */
+
+.f-sanciones__grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.f-sanciones__grupo[hidden] {
+  display: none;
+}

@@ -1,0 +1,14 @@
+/* Usuarios: estilos de la pantalla, siempre bajo .f-usuarios */
+
+.f-usuarios__equipo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.f-usuarios__form-acciones {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}

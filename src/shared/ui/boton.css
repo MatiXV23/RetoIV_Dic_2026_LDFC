@@ -1,0 +1,87 @@
+/* ui-boton: variantes primario, secundario, fantasma y peligro */
+
+.ui-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--hit-min);
+  min-width: var(--hit-min);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-md);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out);
+}
+
+.ui-boton:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+}
+
+.ui-boton:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.ui-boton--primario {
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+}
+
+.ui-boton--primario:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+  color: var(--color-primary-contrast);
+}
+
+.ui-boton--secundario {
+  background: var(--color-surface);
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+
+.ui-boton--secundario:hover:not(:disabled) {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+.ui-boton--fantasma {
+  background: transparent;
+  color: var(--color-primary);
+}
+
+.ui-boton--fantasma:hover:not(:disabled) {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-hover);
+}
+
+.ui-boton--peligro {
+  background: var(--color-danger);
+  color: var(--color-primary-contrast);
+}
+
+.ui-boton--peligro:hover:not(:disabled) {
+  background: var(--color-danger);
+  color: var(--color-primary-contrast);
+  opacity: 0.9;
+}
+
+.ui-boton--bloque {
+  display: flex;
+  width: 100%;
+}
+
+.ui-boton--grande {
+  min-height: calc(var(--hit-min) + var(--space-3));
+  font-size: var(--text-lg);
+}
+
+.ui-boton--icono {
+  padding: var(--space-2);
+}

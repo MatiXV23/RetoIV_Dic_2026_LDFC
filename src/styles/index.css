@@ -1,0 +1,43 @@
+/*
+ * ZONA COMPARTIDA: solo @import, en orden. Cada CSS nuevo se agrega al final de su grupo; no se reordena.
+ */
+
+/* Globales */
+@import url("./tokens.css");
+@import url("./base.css");
+@import url("./motion.css");
+@import url("./layout.css");
+
+/* Componentes compartidos (shared/ui) */
+@import url("../shared/ui/icono.css");
+@import url("../shared/ui/boton.css");
+@import url("../shared/ui/tarjeta.css");
+@import url("../shared/ui/estado.css");
+@import url("../shared/ui/escudo.css");
+@import url("../shared/ui/alerta.css");
+@import url("../shared/ui/campo.css");
+@import url("../shared/ui/vacio.css");
+@import url("../shared/ui/skeleton.css");
+@import url("../shared/ui/toast.css");
+@import url("../shared/ui/dialogo.css");
+@import url("../shared/ui/menu.css");
+@import url("../shared/ui/buscador.css");
+@import url("../shared/ui/lista-tabla.css");
+@import url("../shared/ui/input-cedula.css");
+@import url("../shared/ui/input-monto.css");
+
+/* Pantallas (features) */
+@import url("../features/login/login.css");
+@import url("../features/inicio/inicio.css");
+@import url("../features/fixture/fixture.css");
+@import url("../features/partidos/legajo.css");
+@import url("../features/lista-buena-fe/lista-buena-fe.css");
+@import url("../features/jugadores/jugador.css");
+@import url("../features/habilitaciones/habilitaciones.css");
+@import url("../features/tabla/tabla.css");
+@import url("../features/sanciones/sanciones.css");
+@import url("../features/pases/pases.css");
+@import url("../features/contabilidad/contabilidad.css");
+@import url("../features/temporada/temporada.css");
+@import url("../features/equipos/equipos.css");
+@import url("../features/usuarios/usuarios.css");
