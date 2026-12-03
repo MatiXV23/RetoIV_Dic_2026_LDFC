@@ -1,34 +1,140 @@
-/**
- * Pases. Pantalla vacía de la iteración 0: se arma en la iteración 3 (ver PLAN.md → Plan de iteraciones).
- */
-
+/** Pases firmes en el período habilitado; conservan inscripciones y cargos de origen. */
+import { equipoDelUsuario, puede } from "../../core/auth/permisos.js";
+import { usuarioActual } from "../../core/auth/sesion.js";
+import { contextoTemporada } from "../../core/data/habilitaciones.js";
+import { obtenerInscripcion } from "../../core/data/inscripciones.js";
+import { hacerPase, listarPases, anularPase } from "../../core/data/pases.js";
+import { listarTemporadas, temporadaActual } from "../../core/data/temporadas.js";
+import { periodoDePases } from "../../core/domain/pases.js";
+import { formatearFecha, formatearMonto, hoyIso, parsearFecha } from "../../core/formato.js";
 import { html, pintar } from "../../core/html.js";
+import { alerta } from "../../shared/ui/alerta.js";
+import { boton } from "../../shared/ui/boton.js";
+import { campo } from "../../shared/ui/campo.js";
+import { abrirDialogo, confirmar } from "../../shared/ui/dialogo.js";
+import { estado } from "../../shared/ui/estado.js";
+import { busquedaLista, listaTabla, normalizarBusqueda, ordenarPor } from "../../shared/ui/lista-tabla.js";
+import { skeleton } from "../../shared/ui/skeleton.js";
+import { mostrarToast } from "../../shared/ui/toast.js";
 import { vacio } from "../../shared/ui/vacio.js";
 
-/**
- * @param {HTMLElement} contenedor
- * @param {Record<string, string>} _params
- */
-export function render(contenedor, _params) {
-  const titulo = "Pases";
-  pintar(
-    contenedor,
-    html`<section class="l-pagina f-pases">
-      <header class="l-pagina__encabezado">
-        <div class="l-pagina__titulos">
-          <h1>${titulo}</h1>
-          <p class="l-pagina__subtitulo">Cambios de equipo entre temporadas y el día de pases.</p>
-        </div>
-      </header>
-      ${vacio({
-        icono: "pase",
-        titulo: "Esta pantalla se arma en la iteración 3",
-        texto: html`<ul class="f-pases__pendiente">
-          <li>El delegado solicita el pase en el período habilitado.</li>
-          <li>El pase genera su cargo.</li>
-          <li>Marca de descartado por jugar en la liga oficial.</li>
-        </ul>`,
-      })}
-    </section>`,
-  );
+/** @param {HTMLElement} contenedor @param {Record<string, string>} _params */
+export async function render(contenedor, _params) {
+  pintar(contenedor, skeleton());
+  const usuario = usuarioActual(), hoy = hoyIso();
+  const gestionar = puede(usuario, "gestionar:pases");
+  const temporadas = await listarTemporadas();
+  let temporada = await temporadaActual(hoy);
+  let ctx, pases;
+  let referencias = new Map();
+  let texto = "", mostrar = 25, orden = { clave: "fecha", desc: true };
+  const nombreEquipo = (etId) => ctx.equipos.get(ctx.equiposTemporada.get(etId)?.equipoId)?.nombre ?? "Sin equipo anterior";
+  const inscripcion = (id) => referencias.get(id);
+  const destinos = () => [...ctx.equiposTemporada.values()].filter((et) => et.temporadaId === temporada.id && (gestionar || puede(usuario, "solicitar:pase", { equipoId: et.equipoId }))).sort((a, b) => nombreEquipo(a.id).localeCompare(nombreEquipo(b.id), "es"));
+  async function cargar() {
+    [ctx, pases] = await Promise.all([contextoTemporada(temporada.id), listarPases()]);
+    const ids = [...new Set(pases.flatMap((p) => [p.inscripcionOrigenId, p.inscripcionDestinoId]).filter(Boolean))];
+    referencias = new Map(await Promise.all(ids.map(async (id) => [id, await obtenerInscripcion(id)])));
+  }
+
+  function pintarPagina() {
+    const periodo = periodoDePases(temporada, hoy);
+    pintar(contenedor, html`<section class="l-pagina f-pases">
+      <header class="l-pagina__encabezado"><div class="l-pagina__titulos"><h1>Pases</h1><p class="l-pagina__subtitulo">Cambios de equipo y su historial. La nueva inscripción requiere firma y pago del pase.</p></div>
+      ${destinos().length ? html`<div class="f-pases__principal">${boton({ texto: gestionar ? "Registrar pase" : "Solicitar pase", variante: "primario", accion: "nuevo", deshabilitado: !gestionar && !periodo.abierto, bloque: true })}</div>` : ""}</header>
+      ${campo({ id: "pases-temporada", etiqueta: "Temporada de destino", control: html`<select class="ui-campo__control" id="pases-temporada" name="temporada">${temporadas.map((t) => html`<option value="${t.id}" ${t.id === temporada.id ? "selected" : ""}>${t.nombre}</option>`)}</select>` })}
+      ${alerta({ tono: periodo.abierto ? "exito" : "info", titulo: periodo.abierto ? "Período de pases abierto" : "Período de pases cerrado", contenido: `${periodo.texto} Cargo por pase: ${formatearMonto(temporada.parametros.montoPase)}.${gestionar ? " Podés registrar un pase de una fecha anterior dentro de un período habilitado." : ""}` })}
+      ${busquedaLista({ id: "pases-buscar", etiqueta: "Buscar pases", placeholder: "Buscá por jugador o equipo", valor: texto })}<div data-lista></div>
+    </section>`);
+    pintarLista();
+  }
+
+  function pintarLista() {
+    let filas = pases.filter((p) => {
+      const destino = inscripcion(p.inscripcionDestinoId);
+      const origen = inscripcion(p.inscripcionOrigenId);
+      return destino && ctx.equiposTemporada.get(destino.equipoTemporadaId)?.temporadaId === temporada.id && (gestionar || [destino, origen].some((i) => i && ctx.equiposTemporada.get(i.equipoTemporadaId)?.equipoId === equipoDelUsuario(usuario)));
+    }).map((p) => {
+      const j = ctx.jugadores.get(p.jugadorId);
+      return { p, jugador: `${j?.nombre ?? ""} ${j?.apellido ?? ""}`, origen: nombreEquipo(inscripcion(p.inscripcionOrigenId)?.equipoTemporadaId), destino: nombreEquipo(inscripcion(p.inscripcionDestinoId)?.equipoTemporadaId), fecha: p.fecha };
+    }).filter((f) => !texto || normalizarBusqueda(`${f.jugador} ${f.origen} ${f.destino}`).includes(normalizarBusqueda(texto)));
+    filas = ordenarPor(filas, (f) => f[orden.clave], orden.desc);
+    pintar(contenedor.querySelector("[data-lista]"), listaTabla({ etiqueta: "Historial de pases", orden, total: filas.length,
+      columnas: [{ clave: "jugador", titulo: "Jugador", principal: true, ordenable: true }, { clave: "origen", titulo: "Origen", ordenable: true }, { clave: "destino", titulo: "Destino", ordenable: true }, { clave: "fecha", titulo: "Fecha", ordenable: true }, { clave: "tipo", titulo: "Período" }, { clave: "estado", titulo: "Estado" }, ...(gestionar ? [{ clave: "acciones", titulo: "Detalle" }] : [])],
+      filas: filas.slice(0, mostrar).map((f) => ({ id: f.p.id, href: `#/jugadores/${f.p.jugadorId}`, atenuada: !!f.p.anulacion, celdas: { ...f, fecha: formatearFecha(f.fecha), tipo: f.p.tipo === "dia-de-pases" ? "Día de pases" : "Entre temporadas", estado: estado(f.p.anulacion ? "anulada" : "cumplida", f.p.anulacion ? "Pase anulado" : "Pase registrado"), acciones: boton({ texto: "Ver detalle", accion: "detalle", valor: f.p.id }) } })),
+      vacio: vacio({ icono: "pase", titulo: "No hay pases para esta consulta", texto: "Los pases de tu equipo aparecen acá, incluidos los anulados." }),
+    }));
+  }
+
+  function abrirNuevo() {
+    if (!destinos().length || (!gestionar && !periodoDePases(temporada, hoy).abierto)) return;
+    const { dialogo, cerrar } = abrirDialogo({ titulo: gestionar ? "Registrar pase" : "Solicitar pase", contenido: html`<section class="f-pases"><form class="ui-dialogo__form">
+      ${alerta({ tono: "info", titulo: `Cargo del pase: ${formatearMonto(temporada.parametros.montoPase)}`, contenido: "Al guardarlo, el jugador pasa al destino y deja de estar activo en el origen. Se mantienen la cédula y la foto ya validadas; la firma se pide de nuevo." })}
+      ${gestionar ? campo({ id: "pase-fecha", etiqueta: "Fecha del pase", ayuda: "Debe ser anterior al inicio de la temporada o coincidir con el día de pases.", control: html`<input class="ui-campo__control" id="pase-fecha" name="fecha" value="${formatearFecha(hoy)}" required>` }) : html`<p>Fecha: ${formatearFecha(hoy)}</p>`}
+      ${campo({ id: "pase-busqueda", etiqueta: "Buscar jugador por nombre o número", control: html`<input class="ui-campo__control" id="pase-busqueda" type="search" autocomplete="off">` })}
+      ${campo({ id: "pase-jugador", etiqueta: "Jugador", ayuda: "Escribí para buscar. Se muestran hasta 25 coincidencias.", control: html`<select class="ui-campo__control" id="pase-jugador" name="jugador" required><option value="">Buscá un jugador arriba</option></select>` })}
+      ${campo({ id: "pase-destino", etiqueta: "Equipo de destino", control: html`<select class="ui-campo__control" id="pase-destino" name="destino" required>${destinos().map((et) => html`<option value="${et.id}">${nombreEquipo(et.id)}</option>`)}</select>` })}
+      ${campo({ id: "pase-cupo", etiqueta: "Cupo en el destino", control: html`<select class="ui-campo__control" id="pase-cupo" name="cupo"><option value="primera">Primera</option><option value="oriundo">Oriundo</option><option value="juvenil">Juvenil</option></select>` })}
+      <p data-error role="alert"></p><div class="ui-dialogo__acciones">${boton({ texto: "Cancelar", accion: "cerrar-dialogo" })}${boton({ texto: gestionar ? "Registrar pase" : "Solicitar pase", variante: "primario", tipo: "submit" })}</div>
+    </form></section>` });
+    const form = dialogo.querySelector("form");
+    form.addEventListener("input", (evento) => {
+      if (evento.target.id !== "pase-busqueda") return;
+      const q = normalizarBusqueda(evento.target.value);
+      const coincidencias = q ? [...ctx.jugadores.values()].filter((j) => normalizarBusqueda(`${j.nombre} ${j.apellido}`).includes(q) || ctx.inscripciones.some((i) => i.jugadorId === j.id && String(i.numero) === q)).slice(0, 25) : [];
+      pintar(form.elements.namedItem("jugador"), html`<option value="">${coincidencias.length ? "Elegí un jugador" : "No hay coincidencias"}</option>${coincidencias.map((j) => html`<option value="${j.id}">${j.nombre} ${j.apellido}</option>`)}`);
+    });
+    let guardando = false;
+    form.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      if (guardando) return;
+      const d = new FormData(form), error = form.querySelector("[data-error]");
+      const fecha = gestionar ? parsearFecha(String(d.get("fecha"))) : hoy;
+      if (!fecha) { error.textContent = "Revisá la fecha. Usá por ejemplo 1/8/2026."; return; }
+      const destino = destinos().find((et) => et.id === d.get("destino"));
+      if (!destino) return;
+      guardando = true;
+      form.querySelector('[type="submit"]').disabled = true;
+      try {
+        const resultado = await hacerPase({ jugadorId: String(d.get("jugador")), equipoDestinoId: destino.id, cupo: String(d.get("cupo")), fecha, usuarioId: usuario.id });
+        if (!resultado.ok) { error.textContent = resultado.errores.map((e) => e.texto).join(" "); return; }
+        cerrar(); await cargar(); pintarLista(); mostrarToast("Pase registrado. Se generó el cargo; falta la firma en el nuevo equipo.");
+      } catch (e) { error.textContent = e.message; }
+      finally { guardando = false; form.querySelector('[type="submit"]').disabled = false; }
+    });
+  }
+
+  function abrirDetalle(id) {
+    if (!gestionar) return;
+    const p = pases.find((p) => p.id === id);
+    if (!p) return;
+    const { dialogo, cerrar } = abrirDialogo({ titulo: "Detalle del pase", contenido: html`<section class="f-pases"><p>${nombreEquipo(inscripcion(p.inscripcionOrigenId)?.equipoTemporadaId)} → ${nombreEquipo(inscripcion(p.inscripcionDestinoId)?.equipoTemporadaId)} · ${formatearFecha(p.fecha)}</p>
+      ${p.anulacion ? alerta({ tono: "info", titulo: "Pase anulado", contenido: `${p.anulacion.motivo} · ${formatearFecha(p.anulacion.fecha)} · Responsable: ${p.anulacion.responsable}` }) : html`<details><summary>Anular pase</summary><form class="ui-dialogo__form">${campo({ id: "pase-motivo", etiqueta: "Motivo", control: html`<textarea class="ui-campo__control" id="pase-motivo" name="motivo" required></textarea>` })}${boton({ texto: "Anular pase", tipo: "submit", variante: "peligro" })}<p data-error role="alert"></p></form></details>`}
+    </section>` });
+    let anulando = false;
+    dialogo.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      const motivo = String(new FormData(evento.target).get("motivo") ?? "").trim();
+      if (!motivo || anulando) return;
+      anulando = true;
+      try {
+        if (!await confirmar({ titulo: "¿Anular el pase?", texto: "Se anulan el pase, la inscripción de destino y su cargo. Se restaura la inscripción de origen y se conserva el historial.", textoConfirmar: "Anular pase", peligro: true })) return;
+        await anularPase(id, { motivo, responsable: usuario.id });
+        cerrar(); await cargar(); pintarLista(); mostrarToast("El pase quedó anulado.");
+      } catch (e) { dialogo.querySelector("[data-error]").textContent = e.message; }
+      finally { anulando = false; }
+    });
+  }
+  contenedor.addEventListener("click", (evento) => {
+    const b = evento.target.closest("[data-accion]");
+    if (b?.dataset.accion === "nuevo") return abrirNuevo();
+    if (b?.dataset.accion === "detalle") return abrirDetalle(b.dataset.valor);
+    if (b?.dataset.accion === "mostrar-mas") mostrar += 25;
+    else if (b?.dataset.accion === "ordenar") orden = { clave: b.dataset.valor, desc: orden.clave === b.dataset.valor && !orden.desc };
+    else return;
+    pintarLista();
+  });
+  contenedor.addEventListener("input", (evento) => { if (evento.target.id === "pases-buscar") { texto = evento.target.value; mostrar = 25; pintarLista(); } });
+  contenedor.addEventListener("change", async (evento) => { if (evento.target.name === "temporada") { temporada = temporadas.find((t) => t.id === evento.target.value); mostrar = 25; await cargar(); pintarPagina(); } });
+  await cargar(); pintarPagina();
 }

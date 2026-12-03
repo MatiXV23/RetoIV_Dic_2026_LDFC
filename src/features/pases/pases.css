@@ -1,9 +1,27 @@
-/* Pases: estilos de la pantalla, siempre bajo .f-pases */
+.f-pases summary {
+  min-height: var(--hit-min);
+  padding: var(--space-3);
+  cursor: pointer;
+}
 
-.f-pases__pendiente {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding-left: var(--space-5);
-  text-align: left;
+.f-pases [data-error] {
+  color: var(--color-danger);
+}
+
+@media (max-width: 599px) {
+  .f-pases__principal {
+    position: fixed;
+    bottom: calc(var(--bottom-bar-height) + var(--space-2));
+    left: var(--space-4);
+    right: var(--space-4);
+    z-index: var(--z-nav);
+    padding: var(--space-2);
+    background: var(--color-surface);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-1);
+  }
+
+  .f-pases {
+    padding-bottom: calc(var(--hit-min) + var(--space-6));
+  }
 }
