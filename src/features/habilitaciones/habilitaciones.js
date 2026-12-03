@@ -34,11 +34,12 @@ export async function render(contenedor, _params) {
   function pintarPagina() {
     pintar(contenedor, html`<section class="l-pagina f-habilitaciones">
       <header class="l-pagina__encabezado"><div class="l-pagina__titulos"><h1>Habilitaciones</h1><p class="l-pagina__subtitulo">Consultá quién puede jugar y revisá el estado para una fecha anterior.</p></div></header>
-      <form class="f-habilitaciones__filtros" data-form="consulta">
+      <form class="f-habilitaciones__consulta" data-form="consulta">
         ${campo({ id: "hab-temporada", etiqueta: "Temporada", control: html`<select class="ui-campo__control" id="hab-temporada" name="temporada">${temporadas.map((t) => html`<option value="${t.id}" ${t.id === temporada.id ? "selected" : ""}>${t.nombre}</option>`)}</select>` })}
         ${campo({ id: "hab-equipo", etiqueta: "Equipo", control: html`<select class="ui-campo__control" id="hab-equipo" name="equipo"><option value="">Todos los equipos</option>${equipos().map((et) => html`<option value="${et.id}" ${et.id === equipoId ? "selected" : ""}>${nombreEquipo(et.id)}</option>`)}</select>` })}
-        ${campo({ id: "hab-dia", etiqueta: "Día de consulta (opcional)", ayuda: "Dejalo vacío para el próximo partido de cada equipo, o para hoy si no tiene.", control: html`<input class="ui-campo__control" id="hab-dia" name="dia" placeholder="dd/mm/aaaa" value="${fechaElegida ? formatearFecha(fechaElegida) : ""}">` })}
-        ${boton({ texto: "Consultar habilitaciones", tipo: "submit", variante: "secundario" })}
+        ${campo({ id: "hab-dia", etiqueta: "Día de consulta (opcional)", control: html`<input class="ui-campo__control" id="hab-dia" name="dia" placeholder="dd/mm/aaaa" aria-describedby="hab-dia-ayuda" value="${fechaElegida ? formatearFecha(fechaElegida) : ""}">` })}
+        <div class="f-habilitaciones__consultar">${boton({ texto: "Consultar habilitaciones", tipo: "submit", variante: "secundario" })}</div>
+        <p class="f-habilitaciones__ayuda" id="hab-dia-ayuda">Sin fecha: se consulta el próximo partido de cada equipo, o hoy si no tiene.</p>
       </form>
       <div data-alertas></div>
       <div class="f-habilitaciones__filtros">
