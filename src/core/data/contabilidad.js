@@ -1,6 +1,7 @@
 /** Repositorio de contabilidad: cargos (lo que se debe) y movimientos (ingresos y egresos). */
 
-import { anular, crear, listar } from "./almacen.js";
+import { validarMovimiento } from "../domain/contabilidad.js";
+import { anular, crear, listar, obtener } from "./almacen.js";
 
 /** @typedef {import('../domain/modelos.js').Cargo} Cargo */
 /** @typedef {import('../domain/modelos.js').Movimiento} Movimiento */
@@ -43,7 +44,12 @@ export function crearCargo(cargo) {
  * @param {Omit<Movimiento, 'id' | 'anulacion'>} movimiento
  * @returns {Promise<Movimiento>}
  */
-export function registrarMovimiento(movimiento) {
+export async function registrarMovimiento(movimiento) {
+  const errores = validarMovimiento(movimiento, {
+    cargo: movimiento.cargoId ? await obtener("cargos", movimiento.cargoId) : null,
+    movimientos: await listarMovimientos(),
+  });
+  if (errores.length) throw new Error(errores.map((e) => e.texto).join(" "));
   return crear("movimientos", { ...movimiento, anulacion: null });
 }
 

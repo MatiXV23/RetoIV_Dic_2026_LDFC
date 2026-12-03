@@ -6,7 +6,7 @@
 import { puede } from "../auth/permisos.js";
 import { normalizarCedula } from "../domain/cedula.js";
 import { listar, obtener, versionDatos } from "./almacen.js";
-import { contextoTemporada, habilitacionEnContexto, proximoPartido } from "./habilitaciones.js";
+import { contextoTemporada, habilitacionEnContexto, habilitacionVisible, proximoPartido } from "./habilitaciones.js";
 
 /** @typedef {import('../domain/modelos.js').Usuario} Usuario */
 
@@ -47,7 +47,7 @@ export async function buscarJugadores(texto, { usuario, temporadaId, hoy, limite
 
   const coincidencias = [];
   for (const inscripcion of ctx.inscripciones) {
-    if (inscripcion.anulacion || (inscripcion.baja && inscripcion.baja.fecha <= hoy)) continue;
+    if (inscripcion.fecha > hoy || inscripcion.anulacion || (inscripcion.baja && inscripcion.baja.fecha <= hoy)) continue;
     const jugador = ctx.jugadores.get(inscripcion.jugadorId);
     const et = ctx.equiposTemporada.get(inscripcion.equipoTemporadaId);
     const equipo = et && ctx.equipos.get(et.equipoId);
@@ -75,7 +75,7 @@ export async function buscarJugadores(texto, { usuario, temporadaId, hoy, limite
     const fecha = proximo?.dia ?? hoy;
     return {
       ...c,
-      habilitacion: habilitacionEnContexto(ctx, c.inscripcion, fecha),
+      habilitacion: habilitacionVisible(habilitacionEnContexto(ctx, c.inscripcion, fecha), usuario, c.equipo.id),
       fecha,
       esProximoPartido: !!proximo,
     };

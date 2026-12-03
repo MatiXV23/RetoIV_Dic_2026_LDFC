@@ -4,6 +4,7 @@
  * Los índices se arman una vez y se rehacen cuando cambian los datos.
  */
 
+import { puede } from "../auth/permisos.js";
 import { calcularHabilitacion, habilitacionEquipo } from "../domain/habilitacion.js";
 import { listar, versionDatos } from "./almacen.js";
 
@@ -144,4 +145,17 @@ export function proximoPartido(ctx, equipoTemporadaId, desde) {
       .filter((p) => p.estado === "programado" && p.dia && p.dia >= desde)
       .sort((a, b) => (a.dia ?? "").localeCompare(b.dia ?? ""))[0] ?? null
   );
+}
+
+/**
+ * Proyección para la vista pública: el estado es público; los motivos privados se reservan al equipo.
+ * TODO(C-18, C-21): confirmar el alcance de los motivos visibles para otros equipos.
+ * @param {Habilitacion} habilitacion
+ * @param {import('../domain/modelos.js').Usuario | null} usuario
+ * @param {string} equipoId
+ * @returns {Habilitacion}
+ */
+export function habilitacionVisible(habilitacion, usuario, equipoId) {
+  if (puede(usuario, "ver:datos-personales", { equipoId })) return habilitacion;
+  return { ...habilitacion, motivos: habilitacion.habilitado ? [] : [{ codigo: "restringido", texto: "Los motivos los ven su equipo y el cuerpo neutral." }], avisos: [] };
 }

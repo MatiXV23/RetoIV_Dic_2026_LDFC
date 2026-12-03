@@ -50,6 +50,8 @@ export async function hacerPase(datos) {
   ]);
   const destino = participaciones.find((p) => p.id === datos.equipoDestinoId);
   const temporada = temporadas.find((t) => t.id === destino?.temporadaId);
+  if (!await obtener("jugadores", datos.jugadorId)) return { ok: false, errores: [{ codigo: "sin-jugador", texto: "No encontramos ese jugador." }] };
+  if (!["primera", "oriundo", "juvenil"].includes(datos.cupo)) return { ok: false, errores: [{ codigo: "cupo", texto: "Elegí un cupo válido." }] };
   if (!destino || !temporada) return { ok: false, errores: [{ codigo: "sin-equipo", texto: "No encontramos el equipo en la temporada." }] };
 
   const idsDeLaTemporada = new Set(participaciones.filter((p) => p.temporadaId === temporada.id).map((p) => p.id));
@@ -66,10 +68,10 @@ export async function hacerPase(datos) {
   // La inscripción de origen: la activa de esta temporada o, entre temporadas, la última que tuvo.
   const origen =
     inscripcionesTemporada.find(
-      (i) => i.jugadorId === datos.jugadorId && !i.anulacion && !(i.baja && i.baja.fecha <= datos.fecha),
+      (i) => i.jugadorId === datos.jugadorId && !i.anulacion && i.fecha <= datos.fecha && !(i.baja && i.baja.fecha <= datos.fecha),
     ) ??
     inscripciones
-      .filter((i) => i.jugadorId === datos.jugadorId && !i.anulacion)
+      .filter((i) => i.jugadorId === datos.jugadorId && !i.anulacion && i.fecha <= datos.fecha)
       .sort((a, b) => b.fecha.localeCompare(a.fecha))[0] ??
     null;
   const esDeEstaTemporada = !!origen && idsDeLaTemporada.has(origen.equipoTemporadaId);
@@ -81,8 +83,8 @@ export async function hacerPase(datos) {
     numero: siguienteNumero(inscripciones.filter((i) => i.equipoTemporadaId === destino.id)),
     cupo: datos.cupo,
     fecha: datos.fecha,
-    cedulaValidadaEl: origen?.cedulaValidadaEl ? datos.fecha : null,
-    fotoValidadaEl: origen?.fotoValidadaEl ? datos.fecha : null,
+    cedulaValidadaEl: origen?.cedulaValidadaEl && origen.cedulaValidadaEl <= datos.fecha ? origen.cedulaValidadaEl : null,
+    fotoValidadaEl: origen?.fotoValidadaEl && origen.fotoValidadaEl <= datos.fecha ? origen.fotoValidadaEl : null,
     firmaValidadaEl: null,
     penaOfi: false,
     descartadoDesde: null,
@@ -130,6 +132,9 @@ export async function hacerPase(datos) {
 export async function anularPase(paseId, anulacion) {
   const pase = /** @type {Pase | null} */ (await obtener("pases", paseId));
   if (!pase) throw new Error(`No existe pases/${paseId}`);
+  if (pase.anulacion) return pase;
+  const posteriores = (await listarPases()).some((p) => !p.anulacion && p.inscripcionOrigenId === pase.inscripcionDestinoId);
+  if (posteriores) throw new Error("Este pase tiene otro pase posterior. Revisá primero el último pase para conservar la cadena del historial.");
   await anular("inscripciones", pase.inscripcionDestinoId, anulacion);
   if (pase.cargoId) await anular("cargos", pase.cargoId, anulacion);
   if (pase.inscripcionOrigenId) {
