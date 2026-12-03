@@ -155,6 +155,7 @@ async function cargarDatos(partidoId) {
  * @returns {string[]}
  */
 function textosMotivos(motivos, verDeuda) {
+  if (!verDeuda) return motivos.length ? ["Los motivos los ven su equipo y el cuerpo neutral."] : [];
   return motivos
     .filter((m) => m.codigo !== "deuda-equipo")
     .map((m) => (m.codigo === "deuda-jugador" && !verDeuda ? "Motivo administrativo (lo ven su equipo y el cuerpo neutral)." : m.texto));
@@ -177,7 +178,7 @@ function listaTextos(textos) {
  */
 function alertaEquipo(lado, jugado) {
   if (lado.habEquipo.habilitado) return "";
-  const motivo = lado.verDeuda ? lado.habEquipo.motivos.map((m) => m.texto).join(" ") : "Tiene deuda con la liga.";
+  const motivo = lado.verDeuda ? lado.habEquipo.motivos.map((m) => m.texto).join(" ") : "Los motivos los ven su equipo y el cuerpo neutral.";
   return alerta({
     tono: "peligro",
     titulo: `${jugado ? "Equipo no habilitado ese día" : "Equipo no habilitado"}: ${lado.equipo.nombre}`,
