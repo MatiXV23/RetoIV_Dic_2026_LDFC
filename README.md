@@ -2,7 +2,9 @@
 
 App web para gestionar la liga: temporadas, fixture, resultados, inscripciones de jugadores, sanciones, habilitaciones, pagos y alertas por partido.
 
-> **Estado:** etapa de planificación. Todavía no hay código.
+> **Estado:** iteraciones 0 a 3 listas (login simulado, temporada, fixture, equipos, lista de buena fe, legajo del partido, tabla, sanciones, habilitaciones, pases, contabilidad e historial del jugador). Falta la iteración 4: inicio por rol y pulido.
+>
+> Para verla: `python3 -m http.server 8080` y abrir `http://localhost:8080`. Tests de dominio: `node --test 'src/core/domain/*.test.js'`.
 >
 > La **demo** se hace en HTML, CSS y JavaScript puros, sin dependencias. El **producto final** lo hará el equipo de desarrollo en Angular. Ver [PLAN.md](PLAN.md#decisiones-técnicas).
 

@@ -1,6 +1,6 @@
 # Plan de la demo: gestión de la Liga Salteña de Fútbol Comercial
 
-> **Estado:** borrador para discusión del equipo. **Todavía no hay código.**
+> **Estado:** borrador para discusión del equipo. Están armadas las **iteraciones 0, 1, 2 y 3** (base, temporada, fixture, equipos, usuarios, lista de buena fe, legajo del partido, tabla, sanciones, habilitaciones, pases, contabilidad e historial del jugador). Falta la 4 (inicio por rol y pulido).
 > Fuentes: reunión interna del equipo y [Entrevista 1 con el cliente (02/12/2026)](docs/reuniones/2026-12-02-entrevista-1.md).
 > Para opinar, abrí un issue o una PR que modifique este archivo. Si cambiás el alcance o una suposición, actualizá también la tabla de pendientes.
 
@@ -20,7 +20,7 @@ Todo lo que no está confirmado se **supone** para poder avanzar con la demo. En
 | C-04 | Cupos | Primera (jugó el año anterior en una liga de OFI), Oriundo (3 últimas temporadas en ese equipo) y Juvenil (menor de 18 en el Consejo Único Juvenil). | El cupo es un dato de la inscripción y la app no lo valida. ¿Hay límites por equipo o por partido? ¿Existe un jugador "sin cupo"? | Cliente | 🟡 |
 | C-05 | Número de lista y N° LSF | En la lista de buena fe se asigna un número a cada jugador. | Suponemos que el "N° LSF" es ese número de lista. ¿Es así? ¿Se mantiene entre temporadas? | Cliente | ⏳ |
 | C-06 | Regla de habilitación | Ver [Regla de habilitación](#regla-de-habilitación). | Todas las condiciones de esa sección. | Cliente | 🟡 |
-| C-07 | Documentación | Cédula vigente, una foto distinta a la de la cédula (para el carné) y la firma del jugador en la planilla. Si no firma, no queda habilitado. | El cuerpo neutral marca tres checks: cédula, foto y firma. ¿Si la cédula vence durante la temporada el jugador queda inhabilitado? | Cliente | 🟡 |
+| C-07 | Documentación | El delegado reúne y presenta a la liga la cédula vigente, una foto distinta a la de la cédula (para el carné) y la firma del jugador. El cuerpo neutral las valida. Si no firma, no queda habilitado. | En la demo el delegado registra la entrega con checks y el cuerpo neutral puede revisar cada jugador o usar «Validar lista» para la documentación presentada. Los faltantes siguen pendientes. Adjuntar archivos queda fuera del MVP. ¿Si la cédula vence durante la temporada el jugador queda inhabilitado? | Cliente | 🟡 |
 | C-08 | Pases | Entre temporadas: hay que pagar el pase. Durante la temporada: un único día de pases, entre la primera y la segunda rueda; el trámite lo hace el delegado. Quien juega en la liga oficial durante la temporada queda **descartado** por el resto de esa temporada. | El día de pases se configura en la temporada. "Jugó en la liga oficial" es una marca manual del cuerpo neutral. | Cliente | 🟡 |
 | C-09 | Plazos de inscripción | La lista de buena fe se entrega antes de una fecha establecida. Se puede inscribir hasta el inicio de la Liguilla. | Ambas fechas se configuran en la temporada. Faltan las fechas reales. | Cliente | 🟡 |
 | C-10 | Tipos de sanción | Suspensión por fechas y multas al equipo. Un jugador con una pena mayor a 10 partidos (por ejemplo, de OFI) **no se puede inscribir**. | La pena de OFI es una marca manual al inscribir. ¿Cómo se consultan hoy las sanciones de OFI? El resto de los tipos espera al reglamento. | Reglamento | 🟡 |
@@ -29,7 +29,7 @@ Todo lo que no está confirmado se **supone** para poder avanzar con la demo. En
 | C-13 | Formularios del partido | Hay una **planilla de jugadores** por equipo: quien firma, jugó; también firman técnico, ayudante y delegado, y el rival firma. Hay un **formulario arbitral** con goles, amarillas, expulsiones, observaciones, terna, cancha y firmas. | El delegado carga la planilla de su equipo y el cuerpo neutral carga el formulario arbitral. ¿Son ejemplares separados para local y visitante? ¿Quién firma cada uno? | Cliente | 🟡 |
 | C-14 | Montos | Inscripción: $ 450 por jugador. Pase: $ 1.800, o 1 UM. Equipo nuevo: 4 UR. 1 UM = $ 1.800. También se cobran la confirmación de participación y el derecho de protesta. | Todos los montos son **parámetros de la temporada**, nunca fijos en el código. ¿El pase incluye los $ 450 o se suman? ¿La UM es la UR o un valor que fija la liga? Faltan los montos de la confirmación y del derecho de protesta. | Cliente | 🟡 |
 | C-15 | Deuda y habilitación | **Un equipo con deuda no juega**, y con una multa impaga no se le fija fecha. | Si un jugador tiene su inscripción o su pase sin pagar, ese jugador no juega (dicho por el equipo, falta confirmarlo con el cliente). | Cliente | 🟡 |
-| C-16 | Lista de buena fe | Es la **lista anual de jugadores** de cada equipo (número, nombre, cédula). La completa y la entrega el delegado. **No es por partido.** | — | Cliente | ✅ |
+| C-16 | Lista de buena fe | Es la **lista anual de jugadores** de cada equipo (número, nombre, cédula). El delegado carga los jugadores, genera y entrega la lista y gestiona documentos y pagos con la liga. La liga prácticamente no interactúa con los jugadores. **No es por partido.** | Botón «Validar lista» del cuerpo neutral; el estado se actualiza según la documentación validada de las inscripciones activas. | Cliente (aclaración del 03/12/2026) | ✅ |
 | C-17 | Formularios del delegado | Lista de buena fe, planilla de partido, pases y protestas o descargos. | Para el MVP: lista de buena fe, planilla de partido y pases. | Cliente | 🟡 |
 | C-18 | Qué ve cada delegado | Los datos personales de los jugadores son restringidos. | De los jugadores de otros equipos, el delegado ve solo nombre, número y estado de habilitación. **No** ve cédulas ni deudas. | Cliente | ⏳ |
 | C-19 | Multas por rojas | Cada 5 rojas, multa de 2 UM ($ 3.600). Si reincide, el monto se duplica. | Cuenta las rojas acumuladas del equipo en la temporada: la 5.ª roja genera 2 UM, la 10.ª 4 UM, la 15.ª 8 UM. ¿Qué otros conceptos generan deuda? | Cliente | 🟡 |
@@ -39,6 +39,7 @@ Todo lo que no está confirmado se **supone** para poder avanzar con la demo. En
 | C-23 | Equipos nuevos | Pagan 4 UR y presentan escudo, contactos, autoridades y directiva. Se aprueban en asamblea. | El equipo nuevo tiene un estado "pendiente de asamblea" que marca el cuerpo neutral. El flujo completo queda fuera del MVP. | Cliente | 🟡 |
 | C-24 | Logo y colores | Hay piezas de redes: logo blanco sobre naranja, versión circular naranja, y fixture y tabla sobre azul profundo. | Naranja `#FF6600` (medido sobre la imagen del logo) y azul `#0B2A7A` (a ojo). Hay un logo SVG **provisorio** recreado en `docs/branding/provisorio/`. Ver la identidad visual en AGENTS.md. **Falta el logo vectorial oficial, los códigos de color exactos y la tipografía del logotipo.** ¿Hay escudos de los 12 equipos en buena calidad? | Cliente | 🟡 |
 | C-25 | Planillas actuales | — | Usamos datos ficticios. Con las planillas reales ajustamos campos y armamos datos de demo realistas (anonimizados). | Cliente | ⏳ |
+| C-26 | Puntos y desempate de la tabla | — | 3 puntos por victoria y 1 por empate (parámetros de la temporada). Desempate: puntos, diferencia de gol y goles a favor. ¿Qué dice el reglamento? | Reglamento | ⏳ |
 
 ### Documentos que faltan
 
@@ -74,6 +75,7 @@ Se suben a [`docs/`](docs/README.md):
 - **La organiza el cuerpo neutral:** presidente, vicepresidente, tesorero, secretario y vocales.
 - **Reglas:** se rige por un **estatuto** (de 1981, casi no cambia) y un **reglamento** (cambia año a año). Por eso las reglas y los montos tienen que ser **parámetros por temporada**.
 - **Hoy:** usan papel (planillas de partido y formulario arbitral), un Excel y un Drive con escaneos. El fixture semanal se comunica por WhatsApp.
+- **Interlocutor ante la liga:** el delegado carga jugadores, arma la lista de buena fe y reúne la documentación. Los jugadores pueden pagarle al delegado y este paga a la liga. La demo registra lo recibido por la liga, sin administrar los cobros internos del equipo.
 
 ### Qué necesita el cliente
 
@@ -101,7 +103,7 @@ Pidió además algo **sencillo**: "Muy sencillo nada rebuscado". Apartados con p
 | Legajo del partido: formulario arbitral | Carga | Ve | Ve |
 | Legajo del partido: planilla de jugadores | Ve y corrige | Carga la de su equipo | Ve quién jugó |
 | Tabla y goleadores | Ve | Ve | Ve |
-| Lista de buena fe e inscripciones | Gestiona (cédula, foto, firma) | Ve todo y carga | Solo nombre, número y estado (C-18) |
+| Lista de buena fe e inscripciones | Revisa y valida la lista y la documentación; conserva acceso para correcciones | Carga jugadores, arma la lista y presenta documentación | Solo nombre, número y estado (C-18) |
 | Pases | Gestiona | Solicita en el período habilitado | — |
 | Sanciones | Gestiona | Ve | Ve |
 | Habilitaciones, alertas y buscador de jugador | Ve | Ve | Ve (con el límite de C-18) |
@@ -109,7 +111,7 @@ Pidió además algo **sencillo**: "Muy sencillo nada rebuscado". Apartados con p
 | Deudas | Gestiona | Ve **solo la de su equipo** | No ve (C-21) |
 | Usuarios, equipos y canchas | Gestiona | — | — |
 
-Lo que carga un delegado **queda firme** (no pasa por aprobación). Que un jugador quede habilitado depende igual de la cédula, la foto y la firma, que valida el cuerpo neutral (C-07).
+La carga del delegado queda guardada y visible, **pendiente de validación documental por el cuerpo neutral**. «Validar lista» confirma la revisión de los documentos presentados; no aprueba los faltantes. El estado de la lista se obtiene de la documentación de sus inscripciones activas: una nueva inscripción sin validar vuelve a dejarla pendiente. La habilitación sigue calculándose por jugador, partido y fecha, incluyendo deudas y sanciones (C-06, C-07). No se agrega una aprobación independiente que cambie esa regla.
 
 ## Modelo de datos (borrador)
 
@@ -199,8 +201,9 @@ Solo dentro de la app; no hay notificaciones externas.
 3. **Equipos, delegados y canchas** (gestiona el cuerpo neutral).
 4. ★ **Lista de buena fe e inscripciones**:
    - el delegado carga los jugadores dentro del plazo;
+   - el delegado reúne y presenta la documentación de sus jugadores;
    - búsqueda por cédula para reutilizar jugadores de temporadas anteriores;
-   - el cuerpo neutral valida cédula, foto y firma;
+   - el cuerpo neutral valida cédula, foto y firma por jugador o con «Validar lista»;
    - se bloquea la inscripción por pena OFI mayor a 10 partidos;
    - el cargo de inscripción se genera solo.
 5. **Pases**: entre temporadas y el día de pases. Generan su cargo. Incluye la marca de "descartado por liga oficial".
@@ -268,12 +271,12 @@ La navegación es plana por **pestañas**, como pidió el cliente. Cualquier dat
 - Sorteo de posiciones y programación semanal
 - Formulario arbitral
 - Equipos, delegados y canchas
-- Lista de buena fe: validación de cédula, foto y firma
+- Lista de buena fe: revisión de cédula, foto y firma y botón «Validar lista»
 - Contabilidad
 - Nueva sanción
 
 **Delegado**
-- Mi equipo: lista de buena fe con estados
+- Mi equipo: carga de jugadores, presentación de documentación y lista de buena fe con estados
 - Inscribir jugador
 - Planilla del partido
 - Solicitar pase
@@ -283,10 +286,11 @@ La navegación es plana por **pestañas**, como pidió el cliente. Cualquier dat
 
 1. **Entra un delegado:**
    - carga un jugador en la lista de buena fe;
+   - registra la documentación que entrega a la liga;
    - el jugador aparece como "no habilitado: falta firma";
    - se generó el cargo de $ 450.
 2. **Entra el cuerpo neutral:**
-   - valida la firma y registra el pago, y el jugador queda habilitado;
+   - revisa la documentación presentada y usa «Validar lista»; registra el pago recibido del delegado, y el jugador queda habilitado si cumple las demás condiciones;
    - carga el formulario arbitral de un partido con una roja;
    - se genera la suspensión automática;
    - era la 5.ª roja del equipo, así que se genera una **multa de 2 UM**.
@@ -339,3 +343,7 @@ Este repositorio es **público**. Las planillas reales tienen cédulas y datos p
 | Fecha | Cambio |
 |---|---|
 | 2026-12-03 | Primer borrador del plan a partir de la reunión interna y de la entrevista 1 con el cliente (02/12/2026). Demo en JS puro; logo provisorio recreado. |
+| 2026-12-03 | Iteración 0: esqueleto, tokens, layout con pestañas y buscador, `shared/ui`, reglas de dominio con tests, datos ficticios (temporada 2026 simulada) y login simulado con accesos rápidos por rol. Se agrega C-26. |
+| 2026-12-03 | Iteraciones 1 y 2: temporada y parámetros, fixture con programación semanal y sorteo, equipos y canchas, usuarios, lista de buena fe (inscripción y documentación), legajo del partido (planillas y formulario arbitral con sanciones automáticas), tabla y goleadores, y sanciones con seguimiento. Los pasos 1 a 3 del guion funcionan; el 4 (registrar el pago) espera a contabilidad, en la iteración 3. |
+| 2026-12-03 | Aclaración del flujo de la lista de buena fe: el delegado carga jugadores y gestiona documentos y pagos con la liga. Se agrega presentación de documentación por el delegado y «Validar lista» para el cuerpo neutral, conservando validaciones previas, faltantes pendientes y la regla de habilitación existente. C-07 y C-16 actualizados. |
+| 2026-12-03 | Iteración 3: consulta de habilitaciones por equipo y fecha, motivos según permisos en el buscador y el jugador, pases con cargo y anulación conservando el historial, contabilidad con pagos parciales, ingresos, egresos y balance, deuda propia del delegado e historial del jugador. Se verifican los flujos de pago de multa, habilitación histórica y anulación con tests de integración. |

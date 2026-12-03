@@ -42,7 +42,7 @@ python3 -m http.server 8080
 Y abrir `http://localhost:8080`. Para los tests de las reglas de dominio, con Node 20 o superior y el runner nativo de Node, sin dependencias:
 
 ```bash
-node --test src/core/domain/
+node --test 'src/core/domain/*.test.js'
 ```
 
 ## Estructura
@@ -51,7 +51,9 @@ node --test src/core/domain/
 index.html                    # ZONA COMPARTIDA: carga src/styles/index.css y src/main.js
 src/
 ├── main.js                   # arranque: sesión, layout y router
+├── layout.js                 # ZONA COMPARTIDA: header, buscador de jugador, menú lateral y barra inferior
 ├── rutas.js                  # ZONA COMPARTIDA: una línea por feature (se arma en iteración 0)
+├── assets/                   # logo provisorio (C-24)
 ├── styles/                   # ZONA COMPARTIDA: estilos globales
 │   ├── index.css             # solo @import de los demás CSS, en orden
 │   ├── tokens.css            # única fuente de colores, espacios, tipografía, sombras, motion
@@ -68,15 +70,19 @@ src/
 │   │   ├── habilitacion.js
 │   │   ├── sanciones.js
 │   │   ├── deuda.js
-│   │   └── tabla-posiciones.js
+│   │   ├── tabla-posiciones.js
+│   │   ├── fixture.js        # cruces por posición (plantilla supuesta, C-02)
+│   │   └── cedula.js         # normalización y dígito verificador
 │   └── data/                 # repositorios: funciones async sobre localStorage
-│       └── seed/             # datos ficticios, UN archivo por entidad
+│       ├── almacen.js        # única puerta a localStorage; no hay "eliminar", solo "anular"
+│       ├── habilitaciones.js # junta los datos y llama a la regla de dominio (no la reimplementa)
+│       └── seed/             # datos ficticios, UN archivo por entidad (simulacion.js arma el legajo de los partidos)
 ├── shared/ui/                # ZONA COMPARTIDA: componentes visuales reutilizables
 │   ├── boton.js              # función que devuelve el HTML del componente
 │   ├── boton.css             # sus estilos, solo con clases .ui-boton…
 │   └── …
 └── features/                 # una carpeta por feature; cada una es de quien la tiene asignada
-    ├── inicio/  temporada/  equipos/  lista-buena-fe/  pases/  jugadores/
+    ├── login/  inicio/  temporada/  equipos/  lista-buena-fe/  pases/  jugadores/
     ├── fixture/  partidos/  tabla/  sanciones/  habilitaciones/  contabilidad/  usuarios/
     └── <feature>/
         ├── <pantalla>.js     # export function render(contenedor, params)
@@ -362,7 +368,7 @@ El objetivo es que dos personas trabajen a la vez sin pisarse.
 
 ### Checklist antes de abrir una PR
 
-- [ ] `node --test src/core/domain/` pasa y la demo abre sin errores en consola.
+- [ ] `node --test 'src/core/domain/*.test.js'` pasa y la demo abre sin errores en consola.
 - [ ] Probado en 375 px y en desktop, con los **dos roles** (cuerpo neutral y delegado).
 - [ ] Sin montos ni umbrales fijos en el código: salen de los parámetros de la temporada.
 - [ ] Nada se borra: los registros se anulan con motivo.
