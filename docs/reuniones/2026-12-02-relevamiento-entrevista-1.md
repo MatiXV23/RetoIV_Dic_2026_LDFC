@@ -1,115 +1,49 @@
-# Sistema de gestión de la Liga Salteña de Fútbol Comercial
+# Evidencia y preguntas de la primera entrevista
 
-Relevamiento inicial para el análisis funcional, basado en la entrevista del 2 de diciembre de 2026. El documento sirve para revisar el alcance con la Liga, contrastar las reglas con sus fuentes y preparar casos verificables antes del desarrollo.
+La entrevista del 2 de diciembre de 2026 dio origen al [relevamiento del negocio](../01-relevamiento-de-informacion.md). Estas referencias ubican la evidencia en la transcripción automática y conservan las preguntas para la próxima reunión. La atribución de hablantes y las expresiones ambiguas requieren cotejo. [Notas originales de la entrevista](2026-12-02-entrevista-1.md)
 
-## Objetivos
+## Fuente y trazabilidad
 
-1. **Saber quién puede jugar el próximo partido.** Reunir los formularios oficiales, las participaciones y las sanciones para consultar la habilitación de un jugador con su motivo y respaldo. Es el problema principal señalado en la entrevista.
-2. **Publicar estadísticas coherentes.** Obtener posiciones, goles y otros indicadores del mismo registro de resultados y eventos validados, incluida la incidencia de correcciones y fallos.
-3. **Conservar el historial de la Liga.** Recuperar los registros disponibles sobre jugadores y competiciones, mantener la continuidad entre temporadas y facilitar la consulta de documentos.
-4. **Mejorar la gestión y la transparencia.** Facilitar la consulta de formularios, protestas, fallos y balances según el perfil de acceso, y reducir la recarga manual de información.
+| Referencia | Tramo | Temas principales |
+| --- | --- | --- |
+| E1 | 00:00–13:29 | Organización, gastos, transparencia, histórico, roles, equipos, listas, cupos y pases. |
+| E2 | 13:29–27:05 | Verificación externa, documentación, alta, habilitación, problemas prioritarios y programación. |
+| E3 | 27:05–40:38 | Formularios, protestas, normativa, tesorería, multas, acceso y navegación. |
+| E4 | 40:38–54:11 | Publicación, participación, planillas, sanciones, lista de buena fe, resultados y distintas tablas. |
 
-## Cómo trabaja la Liga hoy
+| Requisito | Tramo de respaldo |
+| --- | --- |
+| RF-01 | E1, E3, E4 |
+| RF-02 | E1 |
+| RF-03 y RF-04 | E1, E2, E4 |
+| RF-05 | E2, E3 |
+| RF-06, RF-07 y RF-08 | E2–E4 |
+| RF-09 y RF-12 | E1, E3, E4 |
+| RF-10 | E1, E3 |
+| RF-11 | E1–E4 |
 
-- Organiza una temporada anual. En la temporada descrita se mencionan 12 equipos, seis partidos por jornada y 22 fechas de fase regular. Se llevan Apertura, Clausura, acumulado y Liguilla. Estos datos sirven de referencia para el análisis.
-- Los delegados gestionan la participación de sus clubes y presentan las listas de buena fe. Secretaría recibe y conserva documentación. Tesorería registra cobros y movimientos. El cuerpo de neutrales organiza y supervisa el campeonato.
-- Se sortean los cruces y luego se asignan semanalmente horarios y canchas según disponibilidad. La coordinación se comunica por WhatsApp. Cada encuentro genera dos formularios de equipo y uno arbitral.
-- La participación se transcribe desde las firmas en papel. Varias planillas cruzan esa información con tarjetas, sanciones y resultados. Las publicaciones en redes pueden diferir de las cifras internas.
-- Se mencionan aproximadamente tres años de historial gestionado y, por separado, unos cinco años desde el inicio del escaneo de documentos en Drive. La cobertura real de ambas fuentes debe inventariarse. [E1–E4](#fuente-y-trazabilidad)
+## Matices por confirmar con la Liga
 
-## Requisitos funcionales
+- **E1, participación externa.** El ejemplo dice que basta con jugar un minuto en la liga oficial para afectar la habilitación el resto del año. Confirmar el alcance, la prueba admitida y si el acceso institucional a COMET es una opción (C-08, C-10).
+- **E1, ingreso de clubes.** El relato menciona votación por mayoría simple de la asamblea. Falta cotejar el procedimiento vigente y su constancia (C-23).
+- **E2, vigencia del documento.** Se describe el control de la cédula al inscribir. Según el relato, un vencimiento posterior no inhabilita automáticamente al jugador en el procedimiento observado. Confirmar la regla vigente (C-07).
+- **E3, protesta.** Se ejemplifica una reunión el jueves después de un partido el sábado y una victoria por tres goles de diferencia si prospera el reclamo. Confirmar si el jueves es habitual o reglamentario y cómo se fija el marcador final (C-20).
+- **E4, disciplina.** Además del ejemplo de amarillas acumuladas, se relata un caso por dos amonestaciones. Se menciona el reinicio de amarillas al terminar la temporada y en casos de expulsión. Conviene cotejar la regla con el reglamento y los fallos (C-11, C-12).
+- **E3–E4, órganos y publicación.** Se menciona un Tribunal de Penas para sanciones y un tribunal arbitral para protestas, habitualmente de tres integrantes en el ejemplo. En el sitio anterior se mencionan resultados, goleadores, fair play y fichas de clubes. Confirmar qué mantiene la Liga y quién lo autoriza (P10, P14, P17).
 
-La columna **Necesidad** recoge lo expresado en la entrevista o su traducción directa a una función del sistema. La columna **Decisión pendiente** indica qué debe acordarse antes de aplicar una regla o cerrar su alcance.
+## Diferencias entre las fuentes
 
-| ID | Necesidad | Decisión pendiente | Fuente |
+Los siguientes valores y fechas se conservan como evidencia de lo dicho. Para adoptar una regla se debe cotejar el respaldo oficial.
+
+| Tema | Notas del equipo | Transcripción automática | Pendiente |
 | --- | --- | --- | --- |
-| RF-01 | Gestionar temporadas, competencias o fases, jornadas, equipos participantes y resultados. Consultar las ediciones anteriores y asociar a cada temporada la versión del reglamento que corresponda. | Formato por fase, cupo de equipos, calendario, clasificación a Liguilla, desempates y procedimiento de apertura, cierre y regularización de temporadas. | [E1, E3, E4](#fuente-y-trazabilidad) |
-| RF-02 | Diferenciar la confirmación de un equipo existente y el ingreso de uno nuevo. Registrar pagos y entrega de la lista de buena fe. Para equipos nuevos, guardar escudo, contactos, autoridades y constancia de aprobación en asamblea por mayoría simple, según lo descrito. | Orden entre postulación, cobro, votación y alta. Documentación, quórum, registro del voto y tratamiento de solicitudes rechazadas. | [E1](#fuente-y-trazabilidad) |
-| RF-03 | Gestionar jugadores y su inscripción en la lista de buena fe por equipo y temporada. Registrar número de lista, nombre, cédula, cupos, pase cuando corresponda, carné con foto, firma, pago, estado y fecha de habilitación. Contemplar altas individuales posteriores a la lista inicial. | Plazos exactos, campos obligatorios, verificación de cédula y foto, forma de la firma, entrega del carné, autorización de altas tardías y todas las condiciones de habilitación. | [E1, E2, E4](#fuente-y-trazabilidad) |
-| RF-04 | Registrar cupos de primera, oriundo y juvenil, así como pases entre equipos, su fecha, procedencia, destino y cargos aplicables. Poder dejar constancia de una verificación de participación o sanción externa cuando incida en la inscripción. | Definiciones, topes, combinaciones, fechas de corte, autorización de pases y fuente institucional para la verificación externa. COMET se menciona como posible fuente, con acceso y uso por definir. | [E1, E2, E4](#fuente-y-trazabilidad) |
-| RF-05 | Registrar cruces y programar cada encuentro con fecha, hora, cancha y terna arbitral. Consultar la programación y sus cambios por jornada y por equipo. | Si el sistema ejecuta los sorteos o registra lo sorteado. Quién confirma disponibilidad, reprograma y comunica. Qué hacer si hay solapamientos, protesta abierta o impedimento de un club. | [E2, E3](#fuente-y-trazabilidad) |
-| RF-06 | Reunir los tres formularios oficiales en una ficha de partido, con carga estructurada de datos y acceso a documentos de respaldo según permisos. Registrar quién participó y los eventos relevantes. Permitir encontrar un partido por temporada, jornada o equipo. | Quién carga, valida, firma, cierra y corrige. Qué evidencia acredita participación si falta una firma o discrepan los formularios. Qué documento prevalece y cuándo se puede publicar. | [E2–E4](#fuente-y-trazabilidad) |
-| RF-07 | Registrar amonestaciones, expulsiones y resoluciones disciplinarias. Consultar por jugador y próximo encuentro el estado, motivo, artículos o antecedentes, jornadas cumplidas, saldo y arrastre a otra temporada. Generar avisos desde los datos del partido y las resoluciones. | Distinguir alerta, suspensión automática y fallo del Tribunal de Penas. Confirmar acumulación, reinicios, inicio y cómputo del cumplimiento, alcance entre fases y tratamiento de correcciones. | [E2–E4](#fuente-y-trazabilidad) |
-| RF-08 | Calcular posiciones por competencia y acumulado, goles a favor y en contra, goleadores y fair play si corresponde. Reflejar en las tablas los resultados y efectos de fallos una vez validados. | Puntos, desempates, definición de fair play, tratamiento de goles y estadísticas tras correcciones o protestas, responsable de publicación y visibilidad de cada reporte. Confirmar qué tablas sirven de base para la premiación. | [E2–E4](#fuente-y-trazabilidad) |
-| RF-09 | Mantener un expediente de protesta con arancel, escrito, pruebas, constancia de notificación al denunciado, descargo, resolución y efectos deportivos o económicos. Dar acceso a los documentos según el perfil. | Vencimientos, casos sin descargo, medidas mientras el expediente está abierto, recursos, firmeza, restitución del arancel y marcador o puntos resultantes. El fallo corresponde al órgano humano competente. | [E1, E3, E4](#fuente-y-trazabilidad) |
-| RF-10 | Registrar ingresos y egresos en pesos, recibos o comprobantes, pagos por club y balance a partir de los movimientos. Contemplar aranceles, multas, devoluciones y pagos a proveedores. Según la entrevista, una deuda puede motivar una protesta o impedir que se fije un partido. | Registro o emisión de recibos, conciliación, pagos parciales, vencimientos, reversas, alcance de la tesorería y quién aplica o levanta un impedimento económico. | [E1, E3](#fuente-y-trazabilidad) |
-| RF-11 | Conservar y consultar listas, formularios, fallos, resultados, documentos de la Liga e historial de jugadores y competiciones. Recuperar los datos de las planillas y documentos disponibles. | Años y fuentes a importar, datos mínimos, responsables de corregir o aceptar faltantes, retención de documentos personales y criterios para validar la migración. | [E1–E4](#fuente-y-trazabilidad) |
-| RF-12 | Ofrecer una zona de gestión para neutrales, un acceso de delegados y una sección pública. La entrevista propone noticias, posiciones y redes de clubes. Se mencionan resultados, goleadores, fair play y fichas de clubes como antecedentes de la web anterior. | Qué consulta o edita cada perfil, qué puede ver un delegado de otro club y qué contenido adicional se publica. Definir quién aprueba y corrige publicaciones. | [E1, E3, E4](#fuente-y-trazabilidad) |
+| Cupo Oriundo | Indican que el jugador jugó las tres últimas temporadas en el equipo. | El ejemplo considera haber jugado para el mismo equipo dentro de las últimas tres temporadas. | C-04 |
+| Cierre de inscripciones | Ubican el cierre de altas al inicio de la Liguilla. | Se describe un alta individual ante Secretaría hasta la reunión entre las fechas 21 y 22, con firma y pago. | C-09 |
+| Importe del pase | Consignan $1.800 por el pase. | Se menciona un cuarto de una UM de $1.800 por la inscripción y otro cuarto por el pase, equivalente a $450 por concepto en el ejemplo. | C-14 |
+| Ingreso de un equipo nuevo | Consignan 4 UR. | El relato menciona cuatro unidades y alterna entre reajustables y monetarias. | C-23 |
+| Versión del reglamento | Indican 2026. | La referencia es ambigua entre 2016 y 2020. | C-26 |
 
-### Perfiles y límites de acceso
-
-| Perfil | Tareas o consultas identificadas | Alcance por acordar |
-| --- | --- | --- |
-| Cuerpo de neutrales | Presidente, vicepresidente, secretario, tesorero y vocal. Se solicita acceso amplio para estos cargos. En la práctica, Secretaría administra documentos y Tesorería gestiona pagos. | Distinguir consulta, carga, aprobación, corrección y publicación. Resolver acumulación de cargos y acceso cuando alguien también es delegado. |
-| Delegados | Gestionan listas y pases de su club. Se plantea que consulten formularios y sanciones, y cierta información deportiva de otros equipos. Según la entrevista, solicitan información financiera a Secretaría o Tesorería. | Definir por campo qué pueden ver de su club y de otros, quién ve un expediente de protesta y qué resumen financiero se comparte. |
-| Órganos de resolución | Se menciona un Tribunal de Penas para sanciones y un tribunal arbitral para protestas, habitualmente de tres integrantes en este último caso. | Confirmar competencias, posible relación entre órganos, acceso directo al sistema y quién incorpora el fallo oficial. |
-| Árbitros | Registran y firman el formulario arbitral en el procedimiento actual. | Definir si cargan o firman en el sistema y quién valida el registro. |
-| Jugadores | Presentan cédula, foto y firma para su inscripción. | Definir si necesitan una cuenta o si toda la gestión pasa por el delegado y Secretaría. |
-| Público | Consulta contenido que la Liga autorice para publicación. | Confirmar el contenido deportivo que puede incluir nombres. Los documentos de identidad, las fotos de carné, las listas de habilitación y las sanciones pendientes requieren alcance restringido. |
-
-### Qué debe reunir una ficha de partido
-
-| Registro | Contenido identificado |
-| --- | --- |
-| Programación y resultado | Temporada, fase o competencia, jornada, fecha, cancha, horario programado, local, visitante, terna y resultado. Los formularios también recogen inicio y fin efectivos. |
-| Formularios de local y visitante | Listado de jugadores con casilla de firma, identificación del encuentro y firmas de técnico, ayudante y delegado. En el proceso actual, la firma del jugador se toma como evidencia de participación. |
-| Formulario arbitral | Goles, amarillas, expulsiones, observaciones, nombres y firmas de los árbitros, firmas de los delegados, cancha e inicio y fin. Puede quedar anunciada una nota posterior en observaciones. |
-| Registros vinculados | Participantes, eventos, acumulados, sanciones, protestas, resoluciones, documentos y, si corresponde, el cambio del resultado oficial. |
-
-La función principal de la ficha es poder ir del dato utilizado en una tabla o una alerta hasta el formulario o la resolución que lo respalda. [E2–E4](#fuente-y-trazabilidad)
-
-## Reglas citadas que requieren contraste documental
-
-Las cifras corresponden a ejemplos de la entrevista. La vigencia, las excepciones y el artículo aplicable deben confirmarse con la Liga antes de convertirlas en validaciones o cálculos.
-
-| Tema | Lo que figura en la entrevista | Incertidumbre que afecta el diseño |
-| --- | --- | --- |
-| Alta inicial y tardía | La lista inicial se presenta antes de empezar. Luego se describe un alta individual ante Secretaría en reunión semanal, con pago y firma, hasta la reunión entre las fechas 21 y 22 en el caso relatado. | Determinar a quién aplica el alta tardía, a qué fase corresponde el cierre y si existen excepciones. |
-| Habilitación y documento | Cédula vigente al momento de inscribirse, foto frontal para el carné, firma y pago. En el procedimiento actual la cédula que vence después del alta no deshabilita por sí sola. | Si el carné emitido, una revisión adicional u otra condición son obligatorios. Definir cómo se representa cada motivo por el que alguien no puede jugar. |
-| Cupos | Primera se relaciona con haber jugado la temporada anterior en Liga Salteña o una liga afiliada a OFI. Oriundo se relaciona con haber jugado en el mismo equipo dentro de las últimas tres temporadas. Juvenil se describe como menor de 18 años vinculado al ámbito juvenil de la Liga Salteña. | Confirmar nombres y definiciones, continuidad exigida a oriundos, corte de edad, fuentes y topes por plantel o partido. |
-| Pases y participación externa | Se mencionan pases entre temporadas y una ventana de un día entre ruedas para pases internos. Jugar al menos un minuto en una liga oficial impediría volver el resto de ese año. Se menciona una sanción externa mayor a diez partidos como impedimento para inscribirse. | Confirmar casos, umbrales, aranceles, excepciones, evidencias oficiales y acceso institucional. |
-| Tarjetas y sanciones | Cinco amarillas se citan como ejemplo de un partido de suspensión. Aparece un caso distinto por dos amonestaciones. Se habla de limpieza de amarillas al cierre de temporada y por expulsión, y de arrastre de suspensiones pendientes. | Diferenciar amarillas acumuladas, doble amarilla y roja directa. Verificar qué tarjetas se reinician, qué órgano decide y qué encuentros computan. El ejemplo de arrastre requiere revisar la planilla y el fallo. |
-| Protesta | Plazo hasta la siguiente reunión, habitualmente jueves después de un partido del sábado. Derecho de protesta, escrito y pruebas, copia al denunciado y 48 horas para el descargo. Se mencionan suspensión de programación, devolución si prospera y victoria por tres goles de diferencia. | Inicio y forma de contar el plazo, trámite sin respuesta, alcance del aplazamiento, resultado exacto y efectos sobre puntos y estadísticas. |
-| Cobros y multas | Se citan una UM de $1.800, un cuarto de UM por inscripción y otro cuarto por pase, un cargo tentativo de cuatro unidades para un equipo nuevo y multas por acumulación de 5, 10 y 15 rojas de un equipo. | Confirmar qué significa UM, cómo se fija su valor y su vigencia, el cargo de ingreso, la regla de duplicación o acumulación y qué deuda impide fijar fecha o jugar. |
-| Historial y normativa | El estatuto se describe como superior al reglamento, más estable y con mandato de conservar historial. El reglamento puede cambiar por temporada o por asamblea extraordinaria. | La versión vigente se escucha con referencias discrepantes a 2016 y 2020. Confirmar el documento oficial, vigencias y qué cambia al corregir registros históricos. |
-
-Para dimensionar la migración, se menciona primero un estimado de 700 jugadores y luego se muestra un registro con 523. Conviene confirmar el universo y la temporada de ambas cifras. [E1–E4](#fuente-y-trazabilidad)
-
-## Datos y reportes para el análisis
-
-- **Competición.** Temporada, reglamento vigente, fase, equipo, jornada, cancha, terna, programación y partido. Conservar las fechas originales y sus cambios cuando afecten plazos o sanciones.
-- **Personas e inscripciones.** Distinguir al jugador de cada alta en una lista. Usar un identificador interno es una propuesta para conservar su continuidad entre equipos y temporadas. El número de lista corresponde a una inscripción y su ámbito debe confirmarse.
-- **Disciplina.** Distinguir la tarjeta o el evento del partido, la resolución del órgano competente y el cumplimiento de cada jornada. Esto permite explicar el estado actual y reconstruirlo para una fecha anterior.
-- **Documentación y protestas.** Vincular formularios, anexos, avisos, descargos y resoluciones con el encuentro, el club o el jugador según corresponda. Conservar la versión del documento que respalda la decisión.
-- **Tesorería.** Registrar fecha, importe, responsable o contraparte, concepto, rubro, subrubro, comprobante y observaciones. Los conceptos citados incluyen inscripciones, confirmaciones, pases, cuotas y protestas, además de árbitros, canchas, administración, hosting, trofeos, fotografía, difusión y actividades de camaradería. Si se confirma el control de morosidad, distinguir lo adeudado del movimiento de dinero y su comprobante.
-- **Salidas.** Ficha y programación de partidos, informe de habilitados e impedidos por próximo encuentro, acumulados de tarjetas, suspensiones y saldo, expediente de protesta, tablas deportivas, balance anual y los reportes financieros que se autoricen. Definir filtros, formato de descarga y quién recibe cada salida.
-
-## Requisitos operativos y de calidad
-
-| Necesidad | Qué debe revisarse con la Liga |
-| --- | --- |
-| Uso sencillo | Acceso directo a la ficha de un partido y a los movimientos de tesorería. Validar con una persona delegada y las personas responsables de Secretaría y Tesorería. Confirmar dispositivos, conectividad en canchas y si hace falta captura móvil. |
-| Permisos y privacidad | Acordar una matriz por rol, acción y tipo de dato. Aplicarla también en búsquedas, archivos y exportaciones. Definir custodia, retención y acceso a cédulas, fotos, firmas y datos de menores. |
-| Trazabilidad e integridad | Para cambios que afectan habilitaciones, clasificaciones o saldos, se propone guardar autor, fecha, motivo y respaldo, con forma de saber qué versión se usó. Acordar quién puede corregir, cuándo se vuelve a calcular y cómo mostrar una habilitación pendiente de revisión por datos faltantes o en conflicto. |
-| Respaldo y continuidad | Proponer copias y comprobación de restauración de registros y adjuntos. La Liga debe acordar dónde se alojan, quién opera el sistema y cuánto tiempo puede quedar interrumpido o perderse en un incidente. |
-| Migración verificable | Inventariar planillas, carpetas, archivos escaneados y formatos. Importar primero una muestra anonimizada, conciliar totales y documentar duplicados, faltantes y discrepancias antes de la carga definitiva. |
-
-## Primera entrega propuesta
-
-El [alcance de la demo](../../PLAN.md#alcance) está documentado en el plan del equipo. La propuesta de esta sección orienta el análisis del sistema a partir de la entrevista.
-
-Priorizar el flujo completo de **lista de buena fe → ficha de partido → participación y tarjetas → habilitación para la próxima fecha**, junto con la **tabla interna basada en resultados validados**. Usar una temporada de muestra, permisos internos y datos suficientes para comprobar partidos, jugadores y fallos. Incorporar el dato mínimo de pago o impedimento si se confirma que condiciona la habilitación o la programación.
-
-Resolver con la Liga cuándo sumar la tramitación completa de protestas, el balance y los reportes de tesorería, la migración histórica completa y la sección pública. Para el calendario, la validación externa y los avisos, definir primero si basta con registrar el resultado del procedimiento vigente o si se necesita automatizarlo. Este orden de entrega es una propuesta de análisis.
-
-### Escenarios de aceptación para validar
-
-1. **Inscripción.** Una persona autorizada registra un jugador, consulta qué requisito falta y puede ver desde qué fecha queda habilitado al cumplirse las condiciones vigentes.
-2. **Partido.** A partir de una jornada se localiza un encuentro con sus tres formularios, su resultado y la evidencia de cada participación. Un jugador aparece una sola vez como participante aunque se vuelva a cargar el mismo dato.
-3. **Disciplina.** Con un caso real anonimizado, se reconstruye una suspensión desde las tarjetas o el fallo hasta las fechas cumplidas. Si queda saldo al final de la temporada, se verifica en qué jornada del año siguiente puede volver a jugar.
-4. **Corrección.** Cuando una persona autorizada corrige una tarjeta o un resultado, queda constancia del cambio y se actualizan las alertas y las tablas que dependían de ese dato, según el estado de validación acordado.
-5. **Protesta y tesorería.** Un caso validado muestra recepción, notificación, descargo y fallo. Los efectos sobre resultado, puntos o devolución se registran con respaldo del fallo y del movimiento correspondiente.
-6. **Acceso y publicación.** Un visitante ve el contenido aprobado, un delegado consulta solo los datos autorizados, y una persona de Tesorería puede reconstruir el balance a partir de los movimientos. Cuando se publica una tabla, sus cifras coinciden con el resultado validado de origen.
+Los [pendientes del plan](../../PLAN.md#pendiente-de-confirmar) indican qué falta resolver para cada caso. El [contexto del negocio](../01-relevamiento-de-informacion.md#contexto-del-negocio) reúne las cifras de padrón y antecedentes disponibles.
 
 ## Próxima entrevista
 
@@ -143,21 +77,11 @@ Resolver con la Liga cuándo sumar la tramitación completa de protestas, el bal
 | P19 | ¿Desde dónde se cargan actas y consultan avisos? ¿Qué operaciones deben funcionar desde el celular o con conexión limitada? ¿Quién será responsable del alojamiento, soporte, altas de usuarios y recuperación de datos? |
 | P20 | ¿Con qué partido, sanción y tabla reales se aceptará la primera entrega? ¿Quién representa a la Liga para validar las reglas y decidir qué queda dentro de esa entrega? |
 
-### Material para pedir en la próxima reunión
+Los [insumos pendientes](../../PLAN.md#documentos-que-faltan) aportarán la evidencia documental para responder estas preguntas. Los resultados y correcciones de la revisión se registrarán en [Validación con el cliente](../06-validacion-con-el-cliente.md).
 
-- Estatuto, reglamento vigente, versiones anteriores disponibles, calendario, tabla de aranceles y multas, ejemplo de fixture y criterios de desempate.
-- Lista de buena fe y carné de ejemplo, planillas de participación, tarjetas, control de sanciones y clasificación, y los tres formularios de un mismo encuentro.
-- Un fallo disciplinario con arrastre y una protesta completa con notificación, descargo, fallo y efectos deportivos o económicos.
-- Recibo, asiento, balance y reporte ofrecido a clubes. Una publicación deportiva que pueda cotejarse con su registro de origen.
-- Inventario inicial de archivos y muestras con los datos personales ocultos. Cuando un caso aparece en varias planillas, preservar identificadores ficticios coherentes para poder cruzarlo.
+## Referencias de trabajo
 
-## Fuente y trazabilidad
-
-La transcripción automática se usó como fuente para todo el relevamiento. La atribución por hablante, las expresiones confusas, los nombres propios, los montos y las referencias reglamentarias deben cotejarse con el audio o con la documentación oficial. Las notas del equipo son una fuente complementaria. Hay diferencias sobre el monto del pase, el criterio de oriundo, el cierre de inscripciones, la versión del reglamento y la cantidad de jugadores. Esos puntos siguen pendientes de validación. Las propuestas de implementación y de orden de entrega quedan sujetas a validación con la Liga. [Notas de la misma entrevista](2026-12-02-entrevista-1.md) · [Pendientes del proyecto](../../PLAN.md)
-
-| Referencia | Tramo | Temas principales |
-| --- | --- | --- |
-| E1 | 00:00–13:29 | Organización, gastos, transparencia, histórico, roles, equipos, listas, cupos y pases. |
-| E2 | 13:29–27:05 | Verificación externa, documentación, alta, habilitación, problemas prioritarios y programación. |
-| E3 | 27:05–40:38 | Formularios, protestas, normativa, tesorería, multas, acceso y navegación. |
-| E4 | 40:38–54:11 | Publicación, participación, planillas, sanciones, lista de buena fe, resultados y distintas tablas. |
+- [Análisis de los procesos actuales](../02-analisis-del-negocio.md#procesos-actuales).
+- [Catálogo de requisitos](../03-ingenieria-de-requisitos.md#requisitos-funcionales) y [permisos](../03-ingenieria-de-requisitos.md#permisos-de-consulta-de-la-demo).
+- [Modelo y caso de uso del legajo](../04-modelado-del-sistema.md#cu-05-completar-legajo-y-derivar-estadísticas).
+- [Alcance de la demo según el plan](../../PLAN.md#alcance) y [casos para revisar con la Liga](../06-validacion-con-el-cliente.md#escenarios-para-revisar).
