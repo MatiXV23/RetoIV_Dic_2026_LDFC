@@ -33,3 +33,17 @@
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
 }
+
+.f-jugadores__filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+@media (max-width: 599px) {
+  .f-jugadores__filtros {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
