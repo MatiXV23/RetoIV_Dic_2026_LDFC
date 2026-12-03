@@ -201,6 +201,7 @@
 
   .f-lista-buena-fe__accion {
     position: static;
+    z-index: auto;
     box-shadow: none;
   }
 
