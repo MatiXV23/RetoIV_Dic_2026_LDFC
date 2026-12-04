@@ -30,6 +30,8 @@ const TRAZOS = {
   salir: '<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>',
   reiniciar: '<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/>',
   derecha: '<path d="m9 6 6 6-6 6"/>',
+  "flecha-arriba": '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  "flecha-abajo": '<path d="M12 5v14M6 13l6 6 6-6"/>',
   anulada: '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
 };
 

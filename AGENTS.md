@@ -83,7 +83,7 @@ src/
 │   └── …
 └── features/                 # una carpeta por feature; cada una es de quien la tiene asignada
     ├── login/  inicio/  temporada/  equipos/  lista-buena-fe/  pases/  jugadores/
-    ├── fixture/  partidos/  tabla/  sanciones/  habilitaciones/  contabilidad/  usuarios/
+    ├── partidos/  tabla/  sanciones/  habilitaciones/  contabilidad/  usuarios/   (el fixture está dentro de inicio/)
     └── <feature>/
         ├── <pantalla>.js     # export function render(contenedor, params)
         └── <pantalla>.css    # estilos de esa pantalla, bajo la clase raíz .f-<feature>

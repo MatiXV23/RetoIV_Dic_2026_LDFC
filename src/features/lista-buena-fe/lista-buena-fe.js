@@ -1,6 +1,7 @@
 /**
- * Lista de buena fe (el delegado la ve como "Mi equipo").
- * - Lista anual de jugadores de un equipo con su estado de habilitación para el próximo partido.
+ * Listas de buena fe, por equipo, con la habilitación y las sanciones de cada jugador para el próximo partido.
+ * - Cuerpo neutral: "Listas de buena fe", con todos los equipos.
+ * - Delegado: "Mi equipo" (`#/lista-buena-fe`, solo el suyo) y "Rivales" (`#/rivales`, los demás equipos).
  * - El delegado inscribe jugadores y presenta documentación a la liga.
  * - El cuerpo neutral valida cédula, foto y firma, y marca a los descartados por la liga oficial.
  * - De otros equipos, el delegado ve solo nombre, número y estado. TODO(C-18)
@@ -11,6 +12,7 @@ import { usuarioActual } from "../../core/auth/sesion.js";
 import { esCedulaValida } from "../../core/domain/cedula.js";
 import { deudaTotal } from "../../core/domain/deuda.js";
 import { documentosParaValidar, fechaDocumentoPresentado } from "../../core/domain/lista-buena-fe.js";
+import { fechasPendientes } from "../../core/domain/sanciones.js";
 import { equiposDeTemporada } from "../../core/data/equipos.js";
 import { contextoTemporada, habilitacionEnContexto, habilitacionVisible, proximoPartido } from "../../core/data/habilitaciones.js";
 import { buscarJugadorPorCedula, inscribirJugador, marcarDescartado, presentarDocumentacion, validarDocumento, validarListaBuenaFe } from "../../core/data/inscripciones.js";
@@ -35,8 +37,12 @@ import { vacio } from "../../shared/ui/vacio.js";
 
 const POR_PAGINA = 25;
 
-/** TODO(C-04): el cupo es un dato de la inscripción; la app no lo valida. */
+/** TODO(C-04): el cupo es un dato de la inscripción; la app no lo valida. La mayoría no tiene cupo especial. */
 const CUPOS = { primera: "Primera", oriundo: "Oriundo", juvenil: "Juvenil" };
+const SIN_CUPO = "Sin cupo especial";
+
+/** @param {import('../../core/domain/modelos.js').Cupo | null} cupo */
+const textoCupo = (cupo) => (cupo ? CUPOS[cupo] : SIN_CUPO);
 
 const FILTROS = [
   ["todos", "Todos"],
@@ -59,6 +65,9 @@ const DOCUMENTOS = /** @type {const} */ ([
  * @property {Habilitacion | null} hab  null si está de baja
  * @property {number} deuda
  * @property {string[]} faltan  documentos sin validar
+ * @property {number} suspension  fechas de suspensión que le quedan para el día calculado
+ * @property {boolean} enCapilla  una amarilla más y suspende (solo si el usuario puede ver los avisos)
+ * @property {import('../../core/data/equipos.js').EquipoEnTemporada} et  equipo del jugador
  */
 
 /**
@@ -70,16 +79,25 @@ export async function render(contenedor, _params) {
   if (!usuario) return;
   const hoy = hoyIso();
   const temporada = await temporadaActual(hoy);
-  const equipos = await equiposDeTemporada(temporada.id);
+  const todos = await equiposDeTemporada(temporada.id);
+  const miEquipo = equipoDelUsuario(usuario);
+  const esRivales = location.hash.startsWith("#/rivales");
+  // El delegado ve su equipo en "Mi equipo" y los demás en "Rivales"; el cuerpo neutral ve todos.
+  const equipos = !miEquipo ? todos : todos.filter((e) => (e.equipoId === miEquipo) !== esRivales);
 
   if (!equipos.length) {
     pintar(contenedor, vacio({ icono: "lista", titulo: "No hay equipos en la temporada", texto: "Cuando el cuerpo neutral cargue los equipos, vas a ver sus listas acá." }));
     return;
   }
 
-  const miEquipo = equipoDelUsuario(usuario);
+  // En "Rivales" arranca por el rival del próximo partido.
+  const ctxInicial = await contextoTemporada(temporada.id);
+  const miEt = todos.find((e) => e.equipoId === miEquipo);
+  const proximoMio = miEt ? proximoPartido(ctxInicial, miEt.id, hoy) : null;
+  const rivalProximo = proximoMio ? (proximoMio.localId === miEt?.id ? proximoMio.visitanteId : proximoMio.localId) : "";
   const vista = {
-    equipoTemporadaId: (equipos.find((e) => e.equipoId === miEquipo) ?? equipos[0]).id,
+    // "" = todos los equipos (el cuerpo neutral arranca así).
+    equipoTemporadaId: miEquipo ? (equipos.find((e) => e.id === rivalProximo) ?? equipos.find((e) => e.equipoId === miEquipo) ?? equipos[0]).id : "",
     texto: "",
     filtro: "todos",
     orden: { clave: "numero", desc: false },
@@ -91,18 +109,22 @@ export async function render(contenedor, _params) {
 
   async function cargar() {
     const ctx = await contextoTemporada(temporada.id);
-    const et = /** @type {(typeof equipos)[number]} */ (equipos.find((e) => e.id === vista.equipoTemporadaId));
-    const proximo = proximoPartido(ctx, et.id, hoy);
+    const elegidos = vista.equipoTemporadaId ? equipos.filter((e) => e.id === vista.equipoTemporadaId) : equipos;
+    const et = vista.equipoTemporadaId ? elegidos[0] : null;
+    // Cada equipo se calcula para su próximo partido.
+    const proximo = et ? proximoPartido(ctx, et.id, hoy) : null;
     const fecha = proximo?.dia ?? hoy;
     let rival = "";
-    if (proximo) {
+    if (et && proximo) {
       const rivalId = proximo.localId === et.id ? proximo.visitanteId : proximo.localId;
       const etRival = ctx.equiposTemporada.get(rivalId);
       rival = (etRival && ctx.equipos.get(etRival.equipoId)?.nombre) ?? "";
     }
 
     /** @type {FilaJugador[]} */
-    const filas = ctx.inscripciones
+    const filas = elegidos.flatMap((et) => {
+      const fecha = proximoPartido(ctx, et.id, hoy)?.dia ?? hoy;
+      return ctx.inscripciones
       .filter((i) => i.equipoTemporadaId === et.id && !i.anulacion)
       .flatMap((ins) => {
         const jugador = ctx.jugadores.get(ins.jugadorId);
@@ -110,42 +132,59 @@ export async function render(contenedor, _params) {
         const deBaja = !!(ins.baja && ins.baja.fecha <= hoy);
         const cargos = ctx.cargosPorInscripcion.get(ins.id) ?? [];
         const movimientos = cargos.flatMap((c) => ctx.movimientosPorCargo.get(c.id) ?? []);
+        const hab = deBaja ? null : habilitacionVisible(habilitacionEnContexto(ctx, ins, fecha), usuario, et.equipoId);
+        const partidosEquipo = ctx.partidosPorEquipo.get(et.id) ?? [];
+        // Las sanciones son públicas: se muestran también para los rivales.
+        const suspension = (ctx.sancionesPorJugador.get(ins.jugadorId) ?? [])
+          .filter((s) => s.equipoTemporadaId === et.id)
+          .reduce((max, s) => Math.max(max, fechasPendientes(s, partidosEquipo, fecha)), 0);
         return [
           {
             ins,
             jugador,
             deBaja,
-            hab: deBaja ? null : habilitacionVisible(habilitacionEnContexto(ctx, ins, fecha), usuario, et.equipoId),
+            hab,
             deuda: deudaTotal(cargos, movimientos, hoy),
             faltan: DOCUMENTOS.filter(([clave]) => !ins[`${clave}ValidadaEl`]).map(([clave]) => clave === "cedula" ? "cédula" : clave),
+            suspension: deBaja ? 0 : suspension,
+            enCapilla: !!hab?.avisos.some((a) => a.codigo === "amarilla-mas"),
+            et,
           },
         ];
       });
+    });
 
+    const todosPueden = (/** @type {string} */ accion) => elegidos.every((e) => puede(usuario, accion, { equipoId: e.equipoId }));
     return {
       et,
       fecha,
       esProximo: !!proximo,
       rival,
       filas,
-      verDatos: puede(usuario, "ver:datos-personales", { equipoId: et.equipoId }),
-      verDeuda: puede(usuario, "ver:deuda", { equipoId: et.equipoId }),
-      puedeInscribir: puede(usuario, "inscribir:jugador", { equipoId: et.equipoId }),
+      verDatos: todosPueden("ver:datos-personales"),
+      verDeuda: todosPueden("ver:deuda"),
+      // Inscribir y validar se hacen sobre la lista de un equipo, no sobre "Todos".
+      puedeInscribir: !!et && puede(usuario, "inscribir:jugador", { equipoId: et.equipoId }),
       puedeValidar: puede(usuario, "validar:inscripcion"),
-      puedePresentar: puede(usuario, "presentar:documentacion", { equipoId: et.equipoId }),
+      puedeValidarLista: !!et && puede(usuario, "validar:inscripcion"),
+      puedePresentar: !!et && puede(usuario, "presentar:documentacion", { equipoId: et.equipoId }),
     };
   }
 
   // ---------- Pintado ----------
 
   function pintarPantalla() {
-    const { et, fecha, esProximo, rival, filas, verDatos, puedeInscribir, puedeValidar } = datos;
+    const { et, fecha, esProximo, rival, filas, verDatos, puedeInscribir, puedeValidarLista: puedeValidar } = datos;
     const activos = filas.filter((f) => !f.deBaja);
     const pendientes = documentosParaValidar(filas.map((f) => f.ins), hoy);
     const listaValidada = activos.length > 0 && activos.every((f) => !f.faltan.length);
-    const habilitados = activos.filter((f) => f.hab?.habilitado).length;
-    const titulo = et.equipoId === miEquipo ? "Mi equipo" : "Lista de buena fe";
-    const cuando = esProximo ? `para el ${formatearFechaCorta(fecha)}${rival ? ` contra ${rival}` : ""}` : "para hoy";
+    // «Validar lista» aparece solo si hay documentos presentados para validar; si no, la acción principal es inscribir.
+    const titulo = esRivales ? "Rivales" : et?.equipoId === miEquipo ? "Mi equipo" : "Listas de buena fe";
+    const cuando = !et
+      ? "para el próximo partido de cada equipo"
+      : esProximo
+        ? `para el ${formatearFechaCorta(fecha)}${rival ? ` contra ${rival}` : ""}`
+        : "para hoy";
 
     pintar(
       contenedor,
@@ -153,45 +192,45 @@ export async function render(contenedor, _params) {
         <header class="l-pagina__encabezado">
           <div class="l-pagina__titulos">
             <h1>${titulo}</h1>
-            <p class="l-pagina__subtitulo">${temporada.nombre} · ${et.equipo.nombre}</p>
+            <p class="l-pagina__subtitulo">${temporada.nombre} · Habilitación ${cuando}</p>
           </div>
-          ${puedeInscribir && puedeValidar ? boton({ texto: "Inscribir jugador", accion: "inscribir" }) : ""}
-          ${puedeValidar || puedeInscribir
-            ? html`<div class="f-lista-buena-fe__accion">
-                ${puedeValidar
-                  ? boton({ texto: "Validar lista", variante: "primario", accion: "validar-lista", bloque: true, deshabilitado: !pendientes.length })
-                  : boton({ texto: "Inscribir jugador", variante: "primario", accion: "inscribir", bloque: true })}
+          ${(puedeValidar && pendientes.length) || puedeInscribir
+            ? html`<div class="f-lista-buena-fe__botones">
+                ${puedeInscribir && puedeValidar && pendientes.length ? boton({ texto: "Inscribir jugador", accion: "inscribir" }) : ""}
+                <div class="f-lista-buena-fe__accion">
+                  ${puedeValidar && pendientes.length
+                    ? boton({ texto: `Validar lista (${pendientes.length})`, variante: "primario", accion: "validar-lista", bloque: true })
+                    : boton({ texto: "Inscribir jugador", variante: "primario", accion: "inscribir", bloque: true })}
+                </div>
               </div>`
             : ""}
         </header>
 
-        <div class="f-lista-buena-fe__equipo">
-          ${escudo(et.equipo, { tamano: "md" })}
-          <div class="f-lista-buena-fe__select">
-            ${campo({
-              id: "lbf-equipo",
-              etiqueta: "Equipo",
-              control: html`<select class="ui-campo__control" id="lbf-equipo">
-                ${equipos.map((e) => html`<option value="${e.id}" ${e.id === et.id ? "selected" : ""}>${e.equipo.nombre}</option>`)}
-              </select>`,
-            })}
-          </div>
-        </div>
-
-        ${verDatos
-          ? html`<div class="f-lista-buena-fe__validacion">
-              ${estadoUi(listaValidada ? "cumplida" : "pendiente", listaValidada ? "Lista validada" : "Lista pendiente de validación")}
-              <p class="f-lista-buena-fe__ayuda">El delegado carga los jugadores y reúne la documentación. El cuerpo neutral revisa y valida la lista.</p>
-              <p class="f-lista-buena-fe__ayuda">${pendientes.length} ${pendientes.length === 1 ? "documento presentado" : "documentos presentados"} por validar. La habilitación también depende de las deudas y sanciones.</p>
+        ${equipos.length > 1
+          ? html`<div class="f-lista-buena-fe__equipo">
+              ${et ? escudo(et.equipo, { tamano: "md" }) : ""}
+              <div class="f-lista-buena-fe__select">
+                ${campo({
+                  id: "lbf-equipo",
+                  etiqueta: esRivales ? "Rival" : "Equipo",
+                  control: html`<select class="ui-campo__control" id="lbf-equipo">
+                    <option value="" ${!et ? "selected" : ""}>${esRivales ? "Todos los rivales" : "Todos los equipos"}</option>
+                    ${equipos.map((e) => html`<option value="${e.id}" ${e.id === et?.id ? "selected" : ""}>${e.equipo.nombre}${e.id === rivalProximo ? " (próximo rival)" : ""}</option>`)}
+                  </select>`,
+                })}
+              </div>
             </div>`
-          : alerta({ tono: "info", titulo: "Ves la información pública de este equipo", contenido: "De los jugadores de otros equipos se muestran solo el nombre, el número y el estado." })}
+          : ""}
 
-        <ul class="f-lista-buena-fe__resumen" role="list">
-          <li><strong class="u-numeros">${activos.length}</strong> en la lista</li>
-          <li><strong class="u-numeros">${habilitados}</strong> habilitados</li>
-          <li><strong class="u-numeros">${activos.length - habilitados}</strong> no habilitados</li>
-          <li class="f-lista-buena-fe__cuando">Estado calculado ${cuando}</li>
-        </ul>
+        ${verDatos && et
+          ? html`<div class="f-lista-buena-fe__validacion">
+              ${listaValidada
+                ? estadoUi("cumplida", "Lista validada")
+                : pendientes.length
+                  ? estadoUi("pendiente", `${pendientes.length} ${pendientes.length === 1 ? "documento para validar" : "documentos para validar"}`)
+                  : estadoUi("aviso", "Faltan documentos por presentar")}
+            </div>`
+          : ""}
 
         <div class="f-lista-buena-fe__filtros">
           ${busquedaLista({
@@ -217,7 +256,7 @@ export async function render(contenedor, _params) {
   function pintarLista() {
     const region = contenedor.querySelector('[data-region="lista"]');
     if (!region) return;
-    const { filas, verDatos, verDeuda, puedeValidar, puedePresentar } = datos;
+    const { filas, verDatos, puedeValidar, puedePresentar } = datos;
 
     const consulta = normalizarBusqueda(vista.texto);
     const digitos = consulta.replace(/\D/g, "");
@@ -232,7 +271,7 @@ export async function render(contenedor, _params) {
       if (esNumerica) {
         return String(f.ins.numero) === digitos || (verDatos && digitos.length >= 4 && f.jugador.cedula.includes(digitos));
       }
-      const nombre = normalizarBusqueda(`${f.jugador.nombre} ${f.jugador.apellido}`);
+      const nombre = normalizarBusqueda(`${f.jugador.nombre} ${f.jugador.apellido} ${datos.et ? "" : f.et.equipo.nombre}`);
       return palabras.every((p) => nombre.includes(p));
     });
 
@@ -240,21 +279,22 @@ export async function render(contenedor, _params) {
     const valores = {
       numero: (f) => f.ins.numero,
       jugador: (f) => `${f.jugador.apellido} ${f.jugador.nombre}`,
-      cupo: (f) => CUPOS[f.ins.cupo],
+      equipo: (f) => f.et.equipo.nombre,
       estado: (f) => (f.hab?.habilitado ? 1 : 0),
-      deuda: (f) => f.deuda,
+      sancion: (f) => f.suspension * 2 + (f.enCapilla ? 1 : 0),
     };
     const ordenadas = ordenarPor(visibles, valores[vista.orden.clave] ?? valores.numero, vista.orden.desc);
     const mostradas = ordenadas.slice(0, vista.mostrar);
 
+    // Pocas columnas: lo que falta (documentos, deudas) ya lo dice el motivo de la habilitación.
+    // El cupo y los datos personales están en la ficha del jugador. TODO(C-18)
     const columnas = [
-      { clave: "numero", titulo: "N°", ordenable: true, numerica: true },
+      { clave: "numero", titulo: "N°", ordenable: true, numerica: true, soloDesktop: true },
       { clave: "jugador", titulo: "Jugador", ordenable: true, principal: true },
-      { clave: "cupo", titulo: "Cupo", ordenable: true },
-      { clave: "estado", titulo: "Estado", ordenable: true },
-      ...(verDatos ? [{ clave: "documentacion", titulo: "Documentación" }] : []),
-      ...(verDeuda ? [{ clave: "deuda", titulo: "Deuda", ordenable: true, numerica: true }] : []),
-      ...(puedeValidar || puedePresentar ? [{ clave: "acciones", titulo: "Acciones" }] : []),
+      ...(!datos.et ? [{ clave: "equipo", titulo: "Equipo", ordenable: true }] : []),
+      { clave: "estado", titulo: "Habilitación", ordenable: true },
+      { clave: "sancion", titulo: "Sanción", ordenable: true },
+      ...(datos.et && (puedeValidar || puedePresentar) ? [{ clave: "acciones", titulo: "Acciones", sinEtiqueta: true }] : []),
     ];
 
     pintar(
@@ -277,20 +317,26 @@ export async function render(contenedor, _params) {
             numero: f.ins.numero,
             jugador: html`<span class="f-lista-buena-fe__jugador">
               <span>${f.jugador.nombre} ${f.jugador.apellido}</span>
-              ${verDatos ? html`<span class="f-lista-buena-fe__ci">CI ${formatearCedula(f.jugador.cedula)}</span>` : ""}
+              <span class="f-lista-buena-fe__ci"><span class="f-lista-buena-fe__num-movil">N° ${f.ins.numero}${verDatos ? " · " : ""}</span>${verDatos ? `CI ${formatearCedula(f.jugador.cedula)}` : ""}</span>
             </span>`,
-            cupo: CUPOS[f.ins.cupo],
+            equipo: html`<span class="f-lista-buena-fe__equipo-celda">${escudo(f.et.equipo)}<span>${f.et.equipo.nombre}</span></span>`,
             estado: celdaEstado(f),
-            documentacion: f.faltan.length
-              ? html`<span class="f-lista-buena-fe__estado">
-                  ${estadoUi("pendiente", `Sin validar: ${f.faltan.join(", ")}`)}
-                  <span class="f-lista-buena-fe__motivo">${DOCUMENTOS.filter(([clave]) => !fechaDocumentoPresentado(f.ins, clave)).length
-                    ? `Sin presentar: ${DOCUMENTOS.filter(([clave]) => !fechaDocumentoPresentado(f.ins, clave)).map(([clave]) => clave === "cedula" ? "cédula" : clave).join(", ")}`
-                    : "Presentada a la liga"}</span>
-                </span>`
-              : estadoUi("cumplida", "Validada por la liga"),
-            deuda: f.deuda > 0 ? estadoUi("deuda", formatearMonto(f.deuda)) : "—",
-            acciones: f.deBaja ? "" : boton({ texto: "Documentación", variante: "secundario", accion: "documentacion", valor: f.ins.id }),
+            sancion: f.suspension > 0
+              ? estadoUi("vigente", `Suspendido: ${f.suspension === 1 ? "le queda 1 fecha" : `le quedan ${f.suspension} fechas`}`)
+              : f.enCapilla
+                ? estadoUi("aviso", "En capilla: una amarilla más")
+                : "",
+            // Un botón de tres puntos (ancho fijo) para que las filas no cambien de alto al reordenar.
+            acciones: f.deBaja
+              ? ""
+              : boton({
+                  texto: `Documentación de ${f.jugador.nombre} ${f.jugador.apellido}`,
+                  variante: "fantasma",
+                  icono: "mas",
+                  soloIcono: true,
+                  accion: "documentacion",
+                  valor: f.ins.id,
+                }),
           },
         })),
       }),
@@ -302,10 +348,13 @@ export async function render(contenedor, _params) {
     if (f.deBaja) return estadoUi("anulada", f.ins.baja?.motivo === "pase" ? "Baja por pase" : "Baja");
     const hab = /** @type {Habilitacion} */ (f.hab);
     if (hab.habilitado) return estadoUi("habilitado");
-    const extra = hab.motivos.length > 1 ? ` (y ${hab.motivos.length - 1} más)` : "";
+    // La suspensión ya está en la columna Sanción: acá van los otros motivos.
+    const motivos = f.suspension > 0 ? hab.motivos.filter((m) => m.codigo !== "sancion") : hab.motivos;
+    if (!motivos.length) return estadoUi("no-habilitado");
+    const extra = motivos.length > 1 ? ` (y ${motivos.length - 1} más)` : "";
     return html`<span class="f-lista-buena-fe__estado">
       ${estadoUi("no-habilitado")}
-      <span class="f-lista-buena-fe__motivo">${hab.motivos[0].texto}${extra}</span>
+      <span class="f-lista-buena-fe__motivo">${motivos[0].texto}${extra}</span>
     </span>`;
   }
 
@@ -395,8 +444,9 @@ export async function render(contenedor, _params) {
       ${campo({
         id: "ins-nacimiento",
         etiqueta: "Fecha de nacimiento",
-        // TODO(C-03): la fecha de nacimiento se pide para el cupo Juvenil.
-        control: html`<input class="ui-campo__control" id="ins-nacimiento" name="fechaNacimiento" type="date" required max="${hoy}">`,
+        // TODO(C-03): la liga casi no la registra; se pide solo para el cupo Juvenil.
+        control: html`<input class="ui-campo__control" id="ins-nacimiento" name="fechaNacimiento" type="date" max="${hoy}">`,
+        ayuda: "Obligatoria solo para el cupo Juvenil.",
       })}`;
 
     const formulario = html`<form class="ui-dialogo__form f-lista-buena-fe__form" data-form="inscribir">
@@ -405,20 +455,34 @@ export async function render(contenedor, _params) {
         ${formatearMonto(temporada.parametros.montoInscripcion)} a abonar a la liga por el delegado. Reuní la cédula, la foto y la firma para que el cuerpo neutral las valide.
       </p>
       <div data-region="errores"></div>
-      <div class="f-lista-buena-fe__cedula">
-        <div class="f-lista-buena-fe__cedula-campo" data-region="campo-cedula">${campoCedula("")}</div>
-        ${boton({ texto: "Buscar", icono: "buscar", accion: "buscar-cedula" })}
-      </div>
-      <div class="f-lista-buena-fe__jugador-nuevo" data-region="jugador">${camposJugadorNuevo()}</div>
-      ${campo({
-        id: "ins-cupo",
-        etiqueta: "Cupo",
-        control: html`<select class="ui-campo__control" id="ins-cupo" name="cupo" required>
-          ${Object.entries(CUPOS).map(([valor, texto]) => html`<option value="${valor}">${texto}</option>`)}
-        </select>`,
-        ayuda: "Primera: jugó el año pasado en una liga de OFI. Oriundo: 3 temporadas en el equipo. Juvenil: menor de 18.",
-      })}
-      <div data-region="campo-pena">${campoPena(0)}</div>
+      <fieldset class="f-lista-buena-fe__fieldset f-lista-buena-fe__fieldset--form">
+        <legend class="f-lista-buena-fe__legend">Jugador</legend>
+        <div class="f-lista-buena-fe__cedula">
+          <div class="f-lista-buena-fe__cedula-campo" data-region="campo-cedula">${campoCedula("")}</div>
+          ${boton({ texto: "Buscar", icono: "buscar", accion: "buscar-cedula" })}
+        </div>
+        <div class="f-lista-buena-fe__jugador-nuevo" data-region="jugador">${camposJugadorNuevo()}</div>
+      </fieldset>
+      <fieldset class="f-lista-buena-fe__fieldset f-lista-buena-fe__fieldset--form">
+        <legend class="f-lista-buena-fe__legend">Inscripción</legend>
+        ${campo({
+          id: "ins-cupo",
+          etiqueta: "Cupo",
+          control: html`<select class="ui-campo__control" id="ins-cupo" name="cupo">
+            <option value="">${SIN_CUPO}</option>
+            ${Object.entries(CUPOS).map(([valor, texto]) => html`<option value="${valor}">${texto}</option>`)}
+          </select>`,
+          ayuda: "La mayoría no tiene cupo especial. Primera: jugó el año pasado en una liga de OFI. Oriundo: 3 temporadas en el equipo. Juvenil: menor de 18.",
+        })}
+        ${campo({
+          id: "ins-procedencia",
+          etiqueta: "Viene de (opcional)",
+          control: html`<input class="ui-campo__control" id="ins-procedencia" name="procedencia" autocomplete="off" list="ins-procedencias">
+            <datalist id="ins-procedencias">${equipos.filter((e) => e.id !== et.id).map((e) => html`<option value="${e.equipo.nombre}"></option>`)}</datalist>`,
+          ayuda: "Equipo o liga donde jugó antes, si corresponde.",
+        })}
+        <div data-region="campo-pena">${campoPena(0)}</div>
+      </fieldset>
       <div class="f-lista-buena-fe__form-acciones">
         ${boton({ texto: "Cancelar", variante: "secundario", accion: "cerrar-dialogo" })}
         ${boton({ texto: "Inscribir jugador", variante: "primario", tipo: "submit" })}
@@ -430,6 +494,13 @@ export async function render(contenedor, _params) {
     const inputDeCedula = () => /** @type {HTMLInputElement} */ (dialogo.querySelector("#ins-cedula"));
     conectarInputCedula(inputDeCedula());
     inputDeCedula().focus();
+
+    // La fecha de nacimiento es obligatoria solo con el cupo Juvenil. TODO(C-03, C-04)
+    dialogo.addEventListener("change", (evento) => {
+      if (/** @type {HTMLElement} */ (evento.target).id !== "ins-cupo") return;
+      const nacimiento = /** @type {HTMLInputElement | null} */ (dialogo.querySelector("#ins-nacimiento"));
+      if (nacimiento) nacimiento.required = /** @type {HTMLSelectElement} */ (evento.target).value === "juvenil";
+    });
 
     let revisada = "";
     let existente = /** @type {Jugador | null} */ (null);
@@ -489,7 +560,8 @@ export async function render(contenedor, _params) {
         nombre: String(fd.get("nombre") ?? ""),
         apellido: String(fd.get("apellido") ?? ""),
         fechaNacimiento: String(fd.get("fechaNacimiento") ?? ""),
-        cupo: /** @type {import('../../core/domain/modelos.js').Cupo} */ (String(fd.get("cupo"))),
+        cupo: /** @type {import('../../core/domain/modelos.js').Cupo | null} */ (String(fd.get("cupo") ?? "") || null),
+        procedencia: String(fd.get("procedencia") ?? ""),
         penaOfiPartidos: Number.isFinite(pena) ? pena : 0,
         fecha: hoy,
         usuarioId: usuario.id,
@@ -639,4 +711,9 @@ export async function render(contenedor, _params) {
   }
 
   pintarPantalla();
+  // Desde el inicio se llega con `#/lista-buena-fe?inscribir` para abrir directo el formulario.
+  if (location.hash.includes("?inscribir")) {
+    history.replaceState(null, "", "#/lista-buena-fe");
+    if (datos.puedeInscribir) abrirInscripcion();
+  }
 }

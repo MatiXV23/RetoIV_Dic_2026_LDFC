@@ -39,8 +39,11 @@ export function validarFechasClave(t) {
 /** Parámetros que tienen que ser enteros mayores que cero. */
 const ENTEROS_POSITIVOS = /** @type {const} */ ([
   ["amarillasPorFecha", "Amarillas para suspender"],
+  ["amarillasPorFechaLiguilla", "Amarillas para suspender en la Liguilla"],
   ["fechasPorRoja", "Fechas por roja"],
-  ["rojasPorMulta", "Rojas para la multa"],
+  ["rojasPorMulta", "Expulsados para la multa"],
+  ["rojasPorMultaLiguilla", "Expulsados para la multa en la Liguilla"],
+  ["expulsadosParaObservacion", "Expulsados en un partido para quedar observado"],
 ]);
 
 /** Parámetros que pueden ser cero pero no negativos. */
@@ -77,6 +80,14 @@ export function validarParametros(p) {
     const v = p[clave];
     if (v !== null && (typeof v !== "number" || !Number.isFinite(v) || v < 0)) {
       errores.push({ codigo: clave, texto: `${nombre}: dejalo vacío si no está definido, o poné un monto mayor o igual a 0.` });
+    }
+  }
+  if (typeof p.rojaReiniciaAmarillas !== "boolean") {
+    errores.push({ codigo: "rojaReiniciaAmarillas", texto: "Indicá si la roja vuelve a cero las amarillas." });
+  }
+  for (const multa of p.multas ?? []) {
+    if (typeof multa.cantidad !== "number" || !Number.isFinite(multa.cantidad) || multa.cantidad < 0) {
+      errores.push({ codigo: `multa-${multa.id}`, texto: `${multa.concepto}: tiene que ser un número mayor o igual a 0.` });
     }
   }
   if (p.puntosEmpate > p.puntosVictoria) {

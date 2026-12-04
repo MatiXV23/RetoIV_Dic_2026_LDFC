@@ -9,7 +9,7 @@ import { usuarioActual } from "../../core/auth/sesion.js";
 import { listarFechas } from "../../core/data/partidos.js";
 import { actualizarTemporada, listarTorneos, temporadaActual } from "../../core/data/temporadas.js";
 import { validarFechasClave, validarParametros } from "../../core/domain/parametros-temporada.js";
-import { formatearFecha, formatearMonto, hoyIso, parsearMonto } from "../../core/formato.js";
+import { formatearFecha, formatearMonto, formatearNumero, hoyIso, parsearMonto } from "../../core/formato.js";
 import { html, pintar } from "../../core/html.js";
 import { alerta } from "../../shared/ui/alerta.js";
 import { boton } from "../../shared/ui/boton.js";
@@ -63,6 +63,23 @@ function dato(etiqueta, valor, nota) {
     <dt class="f-temporada__etiqueta">${etiqueta}</dt>
     <dd class="f-temporada__valor">${valor}${nota ? html`<span class="f-temporada__nota">${nota}</span>` : ""}</dd>
   </div>`;
+}
+
+/**
+ * Sección plegada (cerrada al entrar) para lo que se consulta poco: montos, reglas y multas.
+ * @param {string} titulo
+ * @param {string | null} accion
+ * @param {string} textoBoton
+ * @param {import('../../core/html.js').HtmlSeguro} contenido
+ */
+function plegable(titulo, accion, textoBoton, contenido) {
+  return html`<details class="f-temporada__plegable">
+    <summary class="f-temporada__plegable-titulo">${titulo}</summary>
+    <div class="f-temporada__plegable-cuerpo">
+      ${accion ? html`<div class="f-temporada__plegable-accion">${boton({ texto: textoBoton, variante: "secundario", accion })}</div>` : ""}
+      ${contenido}
+    </div>
+  </details>`;
 }
 
 /**
@@ -134,8 +151,7 @@ export async function render(contenedor, _params) {
           <dl class="f-temporada__datos">${torneos.map(resumenTorneo)}</dl>
         </section>
 
-        <section class="l-pagina__seccion">
-          ${encabezadoSeccion(puedeGestionar ? "Montos" : "Lo que se cobra", puedeGestionar ? "editar-montos" : null, "Editar montos")}
+        ${plegable(puedeGestionar ? "Montos" : "Lo que se cobra", puedeGestionar ? "editar-montos" : null, "Editar montos", html`
           <dl class="f-temporada__datos">
             ${dato("Inscripción por jugador", formatearMonto(p.montoInscripcion))}
             ${dato("Pase", formatearMonto(p.montoPase), p.valorUm > 0 ? `${+(p.montoPase / p.valorUm).toFixed(2)} UM` : undefined)}
@@ -146,24 +162,37 @@ export async function render(contenedor, _params) {
                   ${dato("Valor de la UM", formatearMonto(p.valorUm))}
                   ${dato("Valor de la UR", formatearMonto(p.valorUr))}`
               : ""}
-          </dl>
-        </section>
+          </dl>`)}
 
         ${puedeGestionar
-          ? html`<section class="l-pagina__seccion">
-              ${encabezadoSeccion("Tarjetas, multas y tabla", "editar-reglas", "Editar reglas")}
+          ? html`${plegable("Tarjetas, multas y tabla", "editar-reglas", "Editar reglas", html`
               <dl class="f-temporada__datos">
-                ${dato("Acumulación de amarillas", `${p.amarillasPorFecha} amarillas = 1 fecha`)}
-                ${dato("Roja", `${p.fechasPorRoja} ${p.fechasPorRoja === 1 ? "fecha" : "fechas"} de suspensión`, "El cuerpo neutral la puede ampliar")}
                 ${dato(
-                  "Multa por rojas",
-                  `Cada ${p.rojasPorMulta} rojas: ${p.umMultaRojas} UM`,
-                  `${formatearMonto(p.umMultaRojas * p.valorUm)} la primera; se duplica si reincide`,
+                  "Acumulación de amarillas",
+                  `${p.amarillasPorFecha} amarillas = 1 fecha`,
+                  `En la Liguilla, ${p.amarillasPorFechaLiguilla}.${p.rojaReiniciaAmarillas ? " Una roja vuelve la cuenta a cero." : ""}`,
                 )}
+                ${dato("Roja", `${p.fechasPorRoja} ${p.fechasPorRoja === 1 ? "fecha" : "fechas"} de suspensión automática`, "Hasta el fallo del Tribunal de Penas")}
+                ${dato(
+                  "Multa por expulsados",
+                  `Cada ${p.rojasPorMulta} expulsados: ${p.umMultaRojas} UM`,
+                  `${formatearMonto(p.umMultaRojas * p.valorUm)} la primera; se duplica si reincide. En la Liguilla, cada ${p.rojasPorMultaLiguilla}, contando de cero.`,
+                )}
+                ${dato("Equipo observado", `${p.expulsadosParaObservacion} expulsados en un partido`, "Queda observado por el Tribunal de Penas")}
                 ${dato("Pena de OFI", `Más de ${p.penaOfiMaxima} partidos`, "No se puede inscribir")}
                 ${dato("Puntos", `${p.puntosVictoria} por victoria · ${p.puntosEmpate} por empate`)}
-              </dl>
-            </section>`
+              </dl>`)}
+
+            ${plegable("Multas del estatuto", "editar-multas", "Editar multas", html`
+              <dl class="f-temporada__datos">
+                ${(p.multas ?? []).map((m) =>
+                  dato(
+                    m.concepto,
+                    `${formatearNumero(m.cantidad)} ${m.unidad}`,
+                    `${formatearMonto(m.cantidad * (m.unidad === "UR" ? p.valorUr : p.valorUm))} · ${m.articulo}`,
+                  ),
+                )}
+              </dl>`)}`
           : ""}
       </section>`,
     );
@@ -242,14 +271,14 @@ export async function render(contenedor, _params) {
    * @param {string} nombre
    * @param {string} etiqueta
    * @param {number} valor
-   * @param {{ min?: number, ayuda?: string }} [opciones]
+   * @param {{ min?: number, ayuda?: string, paso?: number }} [opciones]
    */
-  const campoNumero = (nombre, etiqueta, valor, { min = 0, ayuda } = {}) =>
+  const campoNumero = (nombre, etiqueta, valor, { min = 0, ayuda, paso = 1 } = {}) =>
     campo({
       id: `temporada-${nombre}`,
       etiqueta,
       ayuda,
-      control: html`<input class="ui-campo__control" id="temporada-${nombre}" name="${nombre}" type="number" inputmode="numeric" min="${min}" step="1" value="${valor}" required>`,
+      control: html`<input class="ui-campo__control" id="temporada-${nombre}" name="${nombre}" type="number" inputmode="${paso === 1 ? "numeric" : "decimal"}" min="${min}" step="${paso}" value="${valor}" required>`,
     });
 
   /**
@@ -362,9 +391,22 @@ export async function render(contenedor, _params) {
         html`<fieldset class="f-temporada__grupo">
             <legend class="f-temporada__leyenda">Tarjetas y multas</legend>
             ${campoNumero("amarillasPorFecha", "Amarillas para suspender 1 fecha", p.amarillasPorFecha, { min: 1 })}
-            ${campoNumero("fechasPorRoja", "Fechas de suspensión por roja", p.fechasPorRoja, { min: 1 })}
-            ${campoNumero("rojasPorMulta", "Rojas del equipo para la multa", p.rojasPorMulta, { min: 1 })}
-            ${campoNumero("umMultaRojas", "UM de la primera multa por rojas", p.umMultaRojas, { ayuda: "Se duplica en cada reincidencia." })}
+            ${campoNumero("amarillasPorFechaLiguilla", "Amarillas para suspender en la Liguilla", p.amarillasPorFechaLiguilla, { min: 1 })}
+            <label class="f-temporada__check">
+              <input type="checkbox" name="rojaReiniciaAmarillas" ${p.rojaReiniciaAmarillas ? "checked" : ""}>
+              <span>Una roja vuelve a cero la cuenta de amarillas</span>
+            </label>
+            ${campoNumero("fechasPorRoja", "Fechas de suspensión automática por roja", p.fechasPorRoja, { min: 1, ayuda: "Hasta que falle el Tribunal de Penas." })}
+          </fieldset>
+          <fieldset class="f-temporada__grupo">
+            <legend class="f-temporada__leyenda">Expulsados del equipo</legend>
+            ${campoNumero("rojasPorMulta", "Expulsados para la multa", p.rojasPorMulta, { min: 1 })}
+            ${campoNumero("rojasPorMultaLiguilla", "Expulsados para la multa en la Liguilla", p.rojasPorMultaLiguilla, { min: 1, ayuda: "En la Liguilla se cuenta de cero." })}
+            ${campoNumero("umMultaRojas", "UM de la primera multa", p.umMultaRojas, { ayuda: "Se duplica en cada reincidencia." })}
+            ${campoNumero("expulsadosParaObservacion", "Expulsados en un partido para quedar observado", p.expulsadosParaObservacion, { min: 1 })}
+          </fieldset>
+          <fieldset class="f-temporada__grupo">
+            <legend class="f-temporada__leyenda">Inscripción</legend>
             ${campoNumero("penaOfiMaxima", "Pena de OFI máxima (partidos)", p.penaOfiMaxima, { ayuda: "Con una pena mayor no se puede inscribir." })}
           </fieldset>
           <fieldset class="f-temporada__grupo">
@@ -376,12 +418,32 @@ export async function render(contenedor, _params) {
         async (datos) =>
           guardarParametros({
             amarillasPorFecha: entero(datos, "amarillasPorFecha"),
+            amarillasPorFechaLiguilla: entero(datos, "amarillasPorFechaLiguilla"),
+            rojaReiniciaAmarillas: datos.get("rojaReiniciaAmarillas") === "on",
             fechasPorRoja: entero(datos, "fechasPorRoja"),
             rojasPorMulta: entero(datos, "rojasPorMulta"),
+            rojasPorMultaLiguilla: entero(datos, "rojasPorMultaLiguilla"),
             umMultaRojas: entero(datos, "umMultaRojas"),
+            expulsadosParaObservacion: entero(datos, "expulsadosParaObservacion"),
             penaOfiMaxima: entero(datos, "penaOfiMaxima"),
             puntosVictoria: entero(datos, "puntosVictoria"),
             puntosEmpate: entero(datos, "puntosEmpate"),
+          }),
+      );
+    }
+
+    if (accion === "editar-multas") {
+      const multas = p.multas ?? [];
+      editar(
+        "Multas del estatuto",
+        html`<fieldset class="f-temporada__grupo">
+          <legend class="f-temporada__leyenda">Cantidad de cada multa</legend>
+          ${multas.map((m) => campoNumero(`multa-${m.id}`, `${m.concepto} (${m.unidad})`, m.cantidad, { paso: 0.5, ayuda: m.articulo }))}
+        </fieldset>`,
+        "Guardar multas",
+        async (datos) =>
+          guardarParametros({
+            multas: multas.map((m) => ({ ...m, cantidad: Number(String(datos.get(`multa-${m.id}`) ?? "").replace(",", ".")) })),
           }),
       );
     }

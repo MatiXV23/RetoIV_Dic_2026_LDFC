@@ -1,181 +1,336 @@
-/** Cargos y movimientos del tesorero; el delegado consulta exclusivamente su deuda. */
-import { equipoDelUsuario, puede } from "../../core/auth/permisos.js";
+/**
+ * Pagos (solo cuerpo neutral): los cobros y pagos de la liga, nada más.
+ * - Cobro (ingreso): flecha verde hacia arriba. Si corresponde a algo que un equipo debe (inscripción,
+ *   multa…), se elige y queda asociado: así se actualiza la habilitación.
+ * - Pago (egreso): flecha roja hacia abajo.
+ * Lo que se debe (cargos) se genera solo: inscripciones, pases y multas. Nada se borra: se anula.
+ */
+
 import { usuarioActual } from "../../core/auth/sesion.js";
-import { cargosDeTemporada, listarMovimientos, crearCargo, registrarMovimiento, anularCargo, anularMovimiento } from "../../core/data/contabilidad.js";
+import { anularMovimiento, cargosDeTemporada, listarMovimientos, registrarMovimiento } from "../../core/data/contabilidad.js";
 import { contextoTemporada } from "../../core/data/habilitaciones.js";
-import { listarTemporadas, temporadaActual } from "../../core/data/temporadas.js";
+import { temporadaActual } from "../../core/data/temporadas.js";
 import { listarUsuarios } from "../../core/data/usuarios.js";
 import { resumenMovimientos } from "../../core/domain/contabilidad.js";
-import { deudaTotal, saldoCargo } from "../../core/domain/deuda.js";
-import { formatearFecha, formatearMonto, hoyIso, parsearMonto, parsearFecha } from "../../core/formato.js";
+import { saldoCargo } from "../../core/domain/deuda.js";
+import { formatearFecha, formatearMonto, hoyIso, parsearFecha, parsearMonto } from "../../core/formato.js";
 import { html, pintar } from "../../core/html.js";
 import { alerta } from "../../shared/ui/alerta.js";
 import { boton } from "../../shared/ui/boton.js";
 import { campo } from "../../shared/ui/campo.js";
 import { abrirDialogo, confirmar } from "../../shared/ui/dialogo.js";
-import { estado } from "../../shared/ui/estado.js";
+import { icono } from "../../shared/ui/icono.js";
 import { inputMonto } from "../../shared/ui/input-monto.js";
 import { busquedaLista, listaTabla, normalizarBusqueda, ordenarPor } from "../../shared/ui/lista-tabla.js";
 import { skeleton } from "../../shared/ui/skeleton.js";
 import { mostrarToast } from "../../shared/ui/toast.js";
 import { vacio } from "../../shared/ui/vacio.js";
 
+/** @typedef {import('../../core/domain/modelos.js').Movimiento} Movimiento */
+/** @typedef {import('../../core/domain/modelos.js').Cargo} Cargo */
+
+const POR_PAGINA = 25;
+const TIPOS = { ingreso: "Cobro", egreso: "Pago" };
+
 /** @param {HTMLElement} contenedor @param {Record<string, string>} _params */
 export async function render(contenedor, _params) {
   pintar(contenedor, skeleton());
   const usuario = usuarioActual();
-  const gestionar = puede(usuario, "gestionar:contabilidad");
+  if (!usuario) return;
   const hoy = hoyIso();
-  const temporadas = await listarTemporadas();
-  let temporada = await temporadaActual(hoy);
+  const temporada = await temporadaActual(hoy);
   const usuarios = new Map((await listarUsuarios()).map((u) => [u.id, u.nombre]));
-  let ctx, cargos, movimientos;
-  let vista = "cargos", equipoId = "", texto = "", filtro = "pendientes", mostrar = 25;
-  let orden = { clave: "fecha", desc: true };
-  const nombreEquipo = (id) => ctx.equipos.get(ctx.equiposTemporada.get(id)?.equipoId)?.nombre ?? "";
-  const nombreJugador = (id) => {
-    const i = ctx.inscripciones.find((i) => i.id === id);
-    const j = i && ctx.jugadores.get(i.jugadorId);
-    return j ? `N° ${i.numero} · ${j.nombre} ${j.apellido}` : "Equipo";
-  };
-  const equipos = () => [...ctx.equiposTemporada.values()].filter((et) => et.temporadaId === temporada.id && puede(usuario, "ver:deuda", { equipoId: et.equipoId })).sort((a, b) => nombreEquipo(a.id).localeCompare(nombreEquipo(b.id), "es"));
-  const cargosVisibles = () => cargos.filter((c) => equipos().some((et) => et.id === c.equipoTemporadaId) && (!equipoId || c.equipoTemporadaId === equipoId));
-  const campoTexto = (id, etiqueta, valor = "", requerido = true) => campo({ id, etiqueta, control: html`<input class="ui-campo__control" id="${id}" name="${id}" value="${valor}" ${requerido ? "required" : ""}>` });
+
+  /** @type {Awaited<ReturnType<typeof contextoTemporada>>} */ let ctx;
+  /** @type {Cargo[]} */ let cargos = [];
+  /** @type {Movimiento[]} */ let movimientos = [];
+  const filtros = { tipo: "todos", texto: "", orden: { clave: "fecha", desc: true }, mostrar: POR_PAGINA };
 
   async function cargar() {
     [ctx, cargos, movimientos] = await Promise.all([contextoTemporada(temporada.id), cargosDeTemporada(temporada.id), listarMovimientos()]);
   }
 
+  const nombreEquipo = (/** @type {string} */ etId) => ctx.equipos.get(ctx.equiposTemporada.get(etId)?.equipoId ?? "")?.nombre ?? "";
+  const equiposOrdenados = () =>
+    [...ctx.equiposTemporada.values()]
+      .filter((et) => et.temporadaId === temporada.id)
+      .sort((a, b) => nombreEquipo(a.id).localeCompare(nombreEquipo(b.id), "es"));
+
+  /** Lo que se le puede cobrar a un equipo: lo que deben el equipo y sus jugadores. */
+  function pendientesDe(/** @type {string} */ etId) {
+    return cargos
+      .filter((c) => c.equipoTemporadaId === etId && !c.anulacion && c.fecha <= hoy)
+      .map((cargo) => ({ cargo, saldo: saldoCargo(cargo, movimientos, "9999-12-31") }))
+      .filter((x) => x.saldo > 0)
+      .map((x) => {
+        const ins = x.cargo.inscripcionId ? ctx.inscripciones.find((i) => i.id === x.cargo.inscripcionId) : null;
+        const j = ins ? ctx.jugadores.get(ins.jugadorId) : null;
+        return { ...x, detalle: ins && j ? `${x.cargo.concepto} de ${j.nombre} ${j.apellido} (N° ${ins.numero})` : x.cargo.concepto };
+      });
+  }
+
+  /** @param {Movimiento} m */
+  const celdaTipo = (m) =>
+    html`<span class="f-contabilidad__tipo f-contabilidad__tipo--${m.tipo}">${icono(m.tipo === "ingreso" ? "flecha-arriba" : "flecha-abajo")}<span>${TIPOS[m.tipo]}</span></span>`;
+
+  /** @param {Movimiento} m */
+  const celdaMonto = (m) =>
+    html`<span class="f-contabilidad__monto f-contabilidad__monto--${m.tipo}">${m.tipo === "ingreso" ? "+" : "−"} ${formatearMonto(m.monto)}</span>`;
+
   function pintarPagina() {
-    pintar(contenedor, html`<section class="l-pagina f-contabilidad">
-      <header class="l-pagina__encabezado"><div class="l-pagina__titulos"><h1>${gestionar ? "Contabilidad" : "Deuda de mi equipo"}</h1><p class="l-pagina__subtitulo">${gestionar ? "Cargos, pagos parciales e ingresos y egresos del tesorero." : "Consultá los cargos del equipo y de sus jugadores, con el saldo pendiente."}</p></div>
-      ${gestionar ? html`<div class="f-contabilidad__acciones"><div class="f-contabilidad__principal">${boton({ texto: "Registrar movimiento", variante: "primario", accion: "nuevo-movimiento", bloque: true })}</div><details><summary>Más</summary>${boton({ texto: "Crear cargo", accion: "nuevo-cargo" })}</details></div>` : ""}</header>
-      <div class="f-contabilidad__filtros">
-        ${campo({ id: "cont-temporada", etiqueta: "Temporada de los cargos", control: html`<select class="ui-campo__control" id="cont-temporada" name="temporada">${temporadas.map((t) => html`<option value="${t.id}" ${t.id === temporada.id ? "selected" : ""}>${t.nombre}</option>`)}</select>` })}
-        ${gestionar ? campo({ id: "cont-equipo", etiqueta: "Equipo de los cargos", control: html`<select class="ui-campo__control" id="cont-equipo" name="equipo"><option value="">Todos los equipos</option>${equipos().map((et) => html`<option value="${et.id}">${nombreEquipo(et.id)}</option>`)}</select>` }) : ""}
-      </div>
-      <div data-resumen></div>
-      ${gestionar ? html`<div class="f-contabilidad__acciones" aria-label="Vista de contabilidad">${boton({ texto: "Cargos y deudas", accion: "vista", valor: "cargos" })}${boton({ texto: "Movimientos", accion: "vista", valor: "movimientos" })}</div>` : ""}
-      <div class="f-contabilidad__filtros">${busquedaLista({ id: "cont-buscar", etiqueta: "Buscar en contabilidad", placeholder: "Buscá por concepto, equipo o jugador" })}
-      ${campo({ id: "cont-estado", etiqueta: "Mostrar", control: html`<select class="ui-campo__control" id="cont-estado" name="estado"><option value="pendientes">Cargos pendientes</option><option value="todos">Todo el historial</option><option value="anulados">Anulados</option></select>` })}</div>
-      <h2 class="l-pagina__seccion-titulo" data-titulo-lista></h2><div data-lista></div>
-    </section>`);
+    const balance = resumenMovimientos(movimientos, hoy);
+    pintar(
+      contenedor,
+      html`<section class="l-pagina f-contabilidad">
+        <header class="l-pagina__encabezado">
+          <div class="l-pagina__titulos">
+            <h1>Pagos</h1>
+            <p class="l-pagina__subtitulo">Cobros y pagos de la liga.</p>
+          </div>
+          <div class="f-contabilidad__acciones">
+            ${boton({ texto: "Registrar pago", icono: "flecha-abajo", accion: "nuevo", valor: "egreso" })}
+            ${boton({ texto: "Registrar cobro", variante: "primario", icono: "flecha-arriba", accion: "nuevo", valor: "ingreso" })}
+          </div>
+        </header>
+
+        <dl class="f-contabilidad__balance">
+          <div><dt>Cobros</dt><dd class="f-contabilidad__monto--ingreso">${formatearMonto(balance.ingresos)}</dd></div>
+          <div><dt>Pagos</dt><dd class="f-contabilidad__monto--egreso">${formatearMonto(balance.egresos)}</dd></div>
+          <div><dt>Saldo de caja</dt><dd>${formatearMonto(balance.saldo)}</dd></div>
+        </dl>
+
+        <div class="f-contabilidad__filtros">
+          ${busquedaLista({ id: "cont-buscar", etiqueta: "Buscar", placeholder: "Buscá por concepto", valor: filtros.texto })}
+          <div class="f-contabilidad__chips" role="group" aria-label="Qué mostrar">
+            ${[["todos", "Todos"], ["ingreso", "Cobros"], ["egreso", "Pagos"], ["anulados", "Anulados"]].map(
+              ([valor, texto]) => html`<button class="f-contabilidad__chip" type="button" data-accion="filtrar" data-valor="${valor}" aria-pressed="${String(filtros.tipo === valor)}">${texto}</button>`,
+            )}
+          </div>
+        </div>
+
+        <div data-lista></div>
+      </section>`,
+    );
     pintarLista();
   }
 
   function pintarLista() {
-    const visibles = cargosVisibles();
-    const deuda = deudaTotal(visibles, movimientos, hoy);
-    const balance = resumenMovimientos(movimientos, hoy);
-    pintar(contenedor.querySelector("[data-resumen]"), html`${alerta({ tono: deuda > 0 ? "aviso" : "exito", titulo: `Deuda al ${formatearFecha(hoy)}: ${formatearMonto(deuda)}`, contenido: "Incluye cargos del equipo y de sus jugadores. Los pagos actualizan la habilitación desde su fecha." })}
-      ${gestionar ? html`<dl class="f-contabilidad__balance"><div><dt>Ingresos</dt><dd>${formatearMonto(balance.ingresos)}</dd></div><div><dt>Egresos</dt><dd>${formatearMonto(balance.egresos)}</dd></div><div><dt>Saldo de caja (todas las temporadas)</dt><dd>${formatearMonto(balance.saldo)}</dd></div></dl>` : ""}`);
-    contenedor.querySelector('#cont-estado option[value="pendientes"]').textContent = vista === "cargos" ? "Cargos pendientes" : "Movimientos vigentes";
-    contenedor.querySelector("[data-titulo-lista]").textContent = vista === "cargos" ? "Cargos y deudas" : "Movimientos de todas las temporadas";
-    let filas = (vista === "cargos" ? visibles : movimientos).map((r) => {
-      const saldo = vista === "cargos" ? saldoCargo(r, movimientos, hoy) : 0;
-      return { ...r, registro: r, saldo, equipo: vista === "cargos" ? nombreEquipo(r.equipoTemporadaId) : "", jugador: vista === "cargos" ? nombreJugador(r.inscripcionId) : "", estado: r.anulacion ? "Anulado" : vista === "cargos" ? (saldo > 0 ? "Pendiente" : r.fecha > hoy ? "Futuro" : "Pagado") : "Registrado" };
-    }).filter((r) => (filtro === "todos" || (filtro === "anulados" ? !!r.anulacion : vista === "cargos" ? r.saldo > 0 : !r.anulacion)) && (!texto || normalizarBusqueda(`${r.concepto} ${r.equipo} ${r.jugador} ${r.rubro ?? ""} ${r.comprobante ?? ""}`).includes(normalizarBusqueda(texto))));
-    filas = ordenarPor(filas, (r) => r[orden.clave] ?? "", orden.desc);
-    const columnas = vista === "cargos"
-      ? [{ clave: "concepto", titulo: "Cargo", principal: true, ordenable: true }, { clave: "equipo", titulo: "Equipo", ordenable: true }, { clave: "jugador", titulo: "Corresponde a", ordenable: true }, { clave: "fecha", titulo: "Fecha", ordenable: true }, { clave: "monto", titulo: "Monto", numerica: true, ordenable: true }, { clave: "saldo", titulo: "Saldo", numerica: true, ordenable: true }, { clave: "estado", titulo: "Estado", ordenable: true }, { clave: "acciones", titulo: "Detalle" }]
-      : [{ clave: "concepto", titulo: "Concepto", principal: true, ordenable: true }, { clave: "tipo", titulo: "Tipo", ordenable: true }, { clave: "fecha", titulo: "Fecha", ordenable: true }, { clave: "rubro", titulo: "Rubro", ordenable: true }, { clave: "monto", titulo: "Monto", numerica: true, ordenable: true }, { clave: "estado", titulo: "Estado", ordenable: true }, { clave: "acciones", titulo: "Detalle" }];
-    pintar(contenedor.querySelector("[data-lista]"), listaTabla({ etiqueta: vista === "cargos" ? "Cargos" : "Movimientos", columnas, orden, total: filas.length, filas: filas.slice(0, mostrar).map((r) => ({ id: r.id, atenuada: !!r.anulacion, celdas: { ...r, fecha: formatearFecha(r.fecha), monto: formatearMonto(r.monto), saldo: formatearMonto(r.saldo), tipo: r.tipo === "egreso" ? "Egreso" : "Ingreso", estado: estado(r.anulacion ? "anulada" : r.saldo > 0 ? "deuda" : "cumplida", r.estado), acciones: boton({ texto: "Ver detalle", accion: "detalle", valor: r.id }) } })), vacio: vacio({ icono: "dinero", titulo: "No hay registros para estos filtros", texto: "Probá con todo el historial o cambiá la búsqueda." }) }));
+    const lugar = contenedor.querySelector("[data-lista]");
+    if (!lugar) return;
+    const texto = normalizarBusqueda(filtros.texto);
+    let lista = movimientos.filter((m) => {
+      if (filtros.tipo === "anulados" ? !m.anulacion : !!m.anulacion) return false;
+      if ((filtros.tipo === "ingreso" || filtros.tipo === "egreso") && m.tipo !== filtros.tipo) return false;
+      return !texto || normalizarBusqueda(m.concepto).includes(texto);
+    });
+    /** @type {Record<string, (m: Movimiento) => string | number>} */
+    const valores = {
+      fecha: (m) => m.fecha,
+      concepto: (m) => m.concepto,
+      monto: (m) => (m.tipo === "ingreso" ? m.monto : -m.monto),
+      tipo: (m) => m.tipo,
+    };
+    lista = ordenarPor(lista, valores[filtros.orden.clave] ?? valores.fecha, filtros.orden.desc);
+
+    pintar(
+      lugar,
+      listaTabla({
+        etiqueta: "Cobros y pagos",
+        orden: filtros.orden,
+        total: lista.length,
+        columnas: [
+          { clave: "tipo", titulo: "Tipo", ordenable: true },
+          { clave: "concepto", titulo: "Concepto", principal: true, ordenable: true },
+          { clave: "fecha", titulo: "Fecha", ordenable: true },
+          { clave: "monto", titulo: "Monto", numerica: true, ordenable: true },
+        ],
+        filas: lista.slice(0, filtros.mostrar).map((m) => ({
+          id: m.id,
+          atenuada: !!m.anulacion,
+          celdas: {
+            tipo: celdaTipo(m),
+            concepto: html`<button class="f-contabilidad__concepto" type="button" data-accion="detalle" data-valor="${m.id}">${m.concepto}</button>`,
+            fecha: formatearFecha(m.fecha),
+            monto: celdaMonto(m),
+          },
+        })),
+        vacio: vacio({ icono: "dinero", titulo: "No hay movimientos con esos filtros", texto: "Probá con otro filtro o borrá la búsqueda." }),
+      }),
+    );
   }
 
-  function abrirRegistro(tipo, cargo = null) {
-    if (!gestionar) return;
-    const esCargo = tipo === "cargo";
-    const contenido = html`<section class="f-contabilidad"><form class="ui-dialogo__form">
-      ${cargo ? alerta({ tono: "info", titulo: `${cargo.concepto} · ${nombreEquipo(cargo.equipoTemporadaId)}`, contenido: `Saldo: ${formatearMonto(saldoCargo(cargo, movimientos, hoy))}. Podés registrar un pago parcial.` }) : ""}
-      <fieldset class="f-contabilidad__grupo"><legend>Datos del ${esCargo ? "cargo" : "movimiento"}</legend>
-      ${!esCargo ? campo({ id: "tipo", etiqueta: "Tipo", control: html`<select class="ui-campo__control" id="tipo" name="tipo" ${cargo ? "disabled" : ""}><option value="ingreso">Ingreso</option><option value="egreso">Egreso</option></select>` }) : ""}
-      ${campoTexto("concepto", "Concepto", cargo ? `Pago de ${cargo.concepto}` : "")}
-      ${campo({ id: "monto", etiqueta: "Monto en pesos", control: inputMonto({ id: "monto", valor: cargo ? String(saldoCargo(cargo, movimientos, hoy)).replace(".", ",") : "" }) })}
-      ${campoTexto("fecha", "Fecha", formatearFecha(hoy))}
-      </fieldset>
-      ${esCargo ? html`<fieldset class="f-contabilidad__grupo"><legend>A quién corresponde</legend>
-        ${campo({ id: "equipo", etiqueta: "Equipo", control: html`<select class="ui-campo__control" id="equipo" name="equipo" required><option value="">Elegí un equipo</option>${equipos().map((et) => html`<option value="${et.id}">${nombreEquipo(et.id)}</option>`)}</select>` })}
-        ${campo({ id: "inscripcion", etiqueta: "Jugador (opcional)", control: html`<select class="ui-campo__control" id="inscripcion" name="inscripcion"><option value="">Cargo del equipo</option></select>` })}
-      </fieldset>` : html`<fieldset class="f-contabilidad__grupo"><legend>Clasificación y comprobante</legend>
-        ${campoTexto("rubro", "Rubro", cargo ? "Cobros de cargos" : "")}${campoTexto("subrubro", "Subrubro (opcional)", "", false)}${campoTexto("comprobante", "Número de comprobante (opcional)", "", false)}
-        ${campo({ id: "observaciones", etiqueta: "Observaciones (opcional)", control: html`<textarea class="ui-campo__control" id="observaciones" name="observaciones" rows="2"></textarea>` })}
-      </fieldset>`}
-      <p data-error role="alert"></p><div class="ui-dialogo__acciones">${boton({ texto: "Cancelar", accion: "cerrar-dialogo" })}${boton({ texto: esCargo ? "Guardar cargo" : "Guardar movimiento", tipo: "submit", variante: "primario" })}</div>
-    </form></section>`;
-    const { dialogo, cerrar } = abrirDialogo({ titulo: esCargo ? "Crear cargo" : cargo ? "Registrar pago del cargo" : "Registrar movimiento", contenido });
-    const form = dialogo.querySelector("form");
+  /** @param {'ingreso' | 'egreso'} tipo */
+  function abrirRegistro(tipo) {
+    const esCobro = tipo === "ingreso";
+    const contenido = html`<form class="ui-dialogo__form" novalidate>
+      ${esCobro
+        ? campo({
+            id: "mov-equipo",
+            etiqueta: "Equipo (opcional)",
+            ayuda: "Si el equipo paga algo que debe, elegilo: así se actualiza la habilitación.",
+            control: html`<select class="ui-campo__control" id="mov-equipo" name="equipo">
+              <option value="">Ninguno</option>
+              ${equiposOrdenados().map((et) => html`<option value="${et.id}">${nombreEquipo(et.id)}</option>`)}
+            </select>`,
+          })
+        : ""}
+      ${esCobro
+        ? html`<div data-region="cargo" hidden>
+            ${campo({
+              id: "mov-cargo",
+              etiqueta: "Qué paga",
+              control: html`<select class="ui-campo__control" id="mov-cargo" name="cargo"></select>`,
+            })}
+          </div>`
+        : ""}
+      ${campo({
+        id: "mov-concepto",
+        etiqueta: "Concepto",
+        control: html`<input class="ui-campo__control" id="mov-concepto" name="concepto" required autocomplete="off"
+          placeholder="${esCobro ? "Por ejemplo: Entradas del sábado" : "Por ejemplo: Pago a los árbitros"}">`,
+      })}
+      ${campo({ id: "mov-monto", etiqueta: "Monto", control: inputMonto({ id: "mov-monto" }) })}
+      ${campo({
+        id: "mov-fecha",
+        etiqueta: "Fecha",
+        control: html`<input class="ui-campo__control" id="mov-fecha" name="fecha" value="${formatearFecha(hoy)}" required inputmode="numeric">`,
+      })}
+      <p class="f-contabilidad__error" data-error role="alert"></p>
+      <div class="ui-dialogo__acciones">
+        ${boton({ texto: "Cancelar", accion: "cerrar-dialogo" })}
+        ${boton({ texto: esCobro ? "Guardar cobro" : "Guardar pago", tipo: "submit", variante: "primario" })}
+      </div>
+    </form>`;
+    const { dialogo, cerrar } = abrirDialogo({ titulo: esCobro ? "Registrar cobro" : "Registrar pago", contenido });
+    const form = /** @type {HTMLFormElement} */ (dialogo.querySelector("form"));
+    const el = (/** @type {string} */ n) => /** @type {HTMLInputElement & HTMLSelectElement} */ (form.elements.namedItem(n));
+    /** @type {ReturnType<typeof pendientesDe>} */
+    let pendientes = [];
+
+    const elegirCargo = () => {
+      const elegido = pendientes.find((p) => p.cargo.id === el("cargo").value);
+      if (!elegido) return;
+      el("concepto").value = elegido.detalle;
+      el("monto").value = formatearMonto(elegido.saldo).replace(/^\$\s*/, "");
+    };
+
     form.addEventListener("change", (evento) => {
-      if (evento.target.name !== "equipo") return;
-      pintar(form.elements.namedItem("inscripcion"), html`<option value="">Cargo del equipo</option>${ctx.inscripciones.filter((i) => i.equipoTemporadaId === evento.target.value && !i.anulacion && !i.baja).map((i) => html`<option value="${i.id}">${nombreJugador(i.id)}</option>`)}`);
+      const objetivo = /** @type {HTMLSelectElement} */ (evento.target);
+      if (objetivo.name === "equipo") {
+        pendientes = objetivo.value ? pendientesDe(objetivo.value) : [];
+        /** @type {HTMLElement} */ (form.querySelector('[data-region="cargo"]')).hidden = !objetivo.value;
+        pintar(
+          el("cargo"),
+          html`${pendientes.map((p) => html`<option value="${p.cargo.id}">${p.detalle}: debe ${formatearMonto(p.saldo)}</option>`)}
+            <option value="">Otro concepto</option>`,
+        );
+        elegirCargo();
+      }
+      if (objetivo.name === "cargo") elegirCargo();
     });
+
     let guardando = false;
     form.addEventListener("submit", async (evento) => {
       evento.preventDefault();
       if (guardando) return;
-      const d = new FormData(form), valor = (n) => String(d.get(n) ?? "").trim();
-      const monto = parsearMonto(valor("monto")), fecha = parsearFecha(valor("fecha"));
-      const error = form.querySelector("[data-error]");
-      if (!monto || monto <= 0 || !fecha) { error.textContent = "Revisá el monto y la fecha. Usá por ejemplo $ 1.500 y 1/12/2026."; return; }
+      const d = new FormData(form);
+      const valor = (/** @type {string} */ n) => String(d.get(n) ?? "").trim();
+      const monto = parsearMonto(valor("monto"));
+      const fecha = parsearFecha(valor("fecha"));
+      const error = /** @type {HTMLElement} */ (form.querySelector("[data-error]"));
+      if (!valor("concepto")) return void (error.textContent = "Escribí el concepto.");
+      if (!monto || monto <= 0) return void (error.textContent = "Escribí un monto, por ejemplo 1.500.");
+      if (!fecha) return void (error.textContent = "Revisá la fecha. Usá por ejemplo 1/12/2026.");
       guardando = true;
-      form.querySelector('[type="submit"]').disabled = true;
       try {
-        if (esCargo) await crearCargo({ temporadaId: temporada.id, concepto: valor("concepto"), monto, equipoTemporadaId: valor("equipo"), inscripcionId: valor("inscripcion") || null, origen: "manual", origenId: null, fecha });
-        else await registrarMovimiento({ tipo: cargo ? "ingreso" : valor("tipo"), fecha, monto, concepto: valor("concepto"), rubro: valor("rubro"), subrubro: valor("subrubro"), comprobante: valor("comprobante"), observaciones: valor("observaciones"), responsable: usuario.id, cargoId: cargo?.id ?? null });
-        cerrar(); await cargar(); pintarLista(); mostrarToast(esCargo ? "Cargo guardado." : "Movimiento guardado. La habilitación ya está actualizada.");
-      } catch (e) { error.textContent = e.message; }
-      finally { guardando = false; form.querySelector('[type="submit"]').disabled = false; }
+        await registrarMovimiento({
+          tipo,
+          fecha,
+          monto,
+          concepto: valor("concepto"),
+          rubro: esCobro ? "Cobros" : "Pagos",
+          subrubro: "",
+          comprobante: "",
+          observaciones: "",
+          responsable: usuario.id,
+          cargoId: (esCobro && valor("cargo")) || null,
+        });
+        cerrar();
+        await cargar();
+        pintarPagina();
+        mostrarToast(`Registraste ${esCobro ? "un cobro" : "un pago"} de ${formatearMonto(monto)}.`);
+      } catch (e) {
+        error.textContent = /** @type {Error} */ (e).message;
+      } finally {
+        guardando = false;
+      }
     });
   }
 
+  /** @param {string} id */
   function abrirDetalle(id) {
-    const esCargo = vista === "cargos";
-    const r = (esCargo ? cargosVisibles() : movimientos).find((r) => r.id === id);
-    if (!r || (!gestionar && !esCargo)) return;
-    const relacionados = esCargo ? movimientos.filter((m) => m.cargoId === r.id) : [];
-    const dato = (titulo, valor) => html`<div><dt>${titulo}</dt><dd>${valor || "—"}</dd></div>`;
-    const { dialogo, cerrar } = abrirDialogo({ titulo: r.concepto, contenido: html`<section class="f-contabilidad">
-      <dl class="f-contabilidad__datos">${dato("Fecha", formatearFecha(r.fecha))}${dato("Monto", formatearMonto(r.monto))}
-      ${esCargo ? html`${dato("Equipo", nombreEquipo(r.equipoTemporadaId))}${dato("Corresponde a", nombreJugador(r.inscripcionId))}${dato("Saldo", formatearMonto(saldoCargo(r, movimientos, hoy)))}` : html`${dato("Tipo", r.tipo === "ingreso" ? "Ingreso" : "Egreso")}${dato("Responsable", usuarios.get(r.responsable))}${dato("Rubro", r.rubro)}${dato("Subrubro", r.subrubro)}${dato("Comprobante", r.comprobante)}${dato("Observaciones", r.observaciones)}`}</dl>
-      ${r.anulacion ? alerta({ tono: "info", titulo: "Registro anulado", contenido: `${r.anulacion.motivo} · ${formatearFecha(r.anulacion.fecha)} · ${usuarios.get(r.anulacion.responsable) ?? r.anulacion.responsable}` }) : ""}
-      ${gestionar && esCargo && !r.anulacion && saldoCargo(r, movimientos, hoy) > 0 ? boton({ texto: "Registrar pago", accion: "pagar" }) : ""}
-      ${esCargo && relacionados.length ? html`<h3>Historial de pagos</h3><ul class="f-contabilidad__historial">${relacionados.map((m) => html`<li>${formatearFecha(m.fecha)} · ${formatearMonto(m.monto)} ${m.anulacion ? estado("anulada", "Pago anulado") : estado("cumplida", "Pago registrado")}${gestionar ? html` · Comprobante: ${m.comprobante || "Sin comprobante"}` : ""}</li>`)}</ul>` : ""}
-      ${gestionar && !r.anulacion ? html`<details><summary>Anular ${esCargo ? "cargo" : "movimiento"}</summary><form class="ui-dialogo__form">${campo({ id: "anular-motivo", etiqueta: "Motivo de la anulación", control: html`<textarea class="ui-campo__control" id="anular-motivo" name="motivo" required></textarea>` })}${boton({ texto: "Anular registro", tipo: "submit", variante: "peligro" })}<p data-error role="alert"></p></form></details>` : ""}
-    </section>` });
-    dialogo.addEventListener("click", (evento) => { if (evento.target.closest('[data-accion="pagar"]')) { cerrar(); abrirRegistro("movimiento", r); } });
-    let anulando = false;
+    const m = movimientos.find((x) => x.id === id);
+    if (!m) return;
+    const { dialogo, cerrar } = abrirDialogo({
+      titulo: m.concepto,
+      contenido: html`<div class="ui-dialogo__form">
+        <dl class="f-contabilidad__datos">
+          <div><dt>Tipo</dt><dd>${celdaTipo(m)}</dd></div>
+          <div><dt>Monto</dt><dd>${celdaMonto(m)}</dd></div>
+          <div><dt>Fecha</dt><dd>${formatearFecha(m.fecha)}</dd></div>
+          <div><dt>Registró</dt><dd>${usuarios.get(m.responsable) ?? "—"}</dd></div>
+        </dl>
+        ${m.anulacion
+          ? alerta({ tono: "info", titulo: "Anulado", contenido: `${m.anulacion.motivo} · ${formatearFecha(m.anulacion.fecha)} · ${usuarios.get(m.anulacion.responsable) ?? ""}` })
+          : html`<details class="f-contabilidad__anular">
+              <summary>Anular</summary>
+              <form class="ui-dialogo__form" novalidate>
+                <p class="l-pagina__subtitulo">No se borra: queda en el historial como anulado.${m.cargoId ? " Lo que se había pagado vuelve a quedar como deuda." : ""}</p>
+                ${campo({ id: "anular-motivo", etiqueta: "Motivo", control: html`<textarea class="ui-campo__control" id="anular-motivo" name="motivo" rows="2" required></textarea>` })}
+                <div class="ui-dialogo__acciones">${boton({ texto: "Anular", tipo: "submit", variante: "peligro" })}</div>
+              </form>
+            </details>`}
+      </div>`,
+    });
     dialogo.addEventListener("submit", async (evento) => {
       evento.preventDefault();
-      const motivo = String(new FormData(evento.target).get("motivo") ?? "").trim();
-      if (!motivo || anulando) return;
-      anulando = true;
-      try {
-        if (!await confirmar({ titulo: "¿Anular este registro?", texto: "Se conserva con motivo, responsable y fecha. Si anulás un pago, su cargo vuelve a tener saldo.", textoConfirmar: "Anular registro", peligro: true })) return;
-        await (esCargo ? anularCargo : anularMovimiento)(r.id, { motivo, responsable: usuario.id });
-        cerrar(); await cargar(); pintarLista(); mostrarToast("El registro quedó anulado y se conserva en el historial.");
-      } catch (e) { dialogo.querySelector("[data-error]").textContent = e.message; }
-      finally { anulando = false; }
+      const motivo = String(new FormData(/** @type {HTMLFormElement} */ (evento.target)).get("motivo") ?? "").trim();
+      if (!motivo) return;
+      const ok = await confirmar({ titulo: "¿Anular este movimiento?", texto: "Se conserva con el motivo, quién lo anuló y la fecha.", textoConfirmar: "Anular", peligro: true });
+      if (!ok) return;
+      await anularMovimiento(m.id, { motivo, responsable: usuario.id });
+      cerrar();
+      await cargar();
+      pintarPagina();
+      mostrarToast("El movimiento quedó anulado.");
     });
   }
 
   contenedor.addEventListener("click", (evento) => {
-    const b = evento.target.closest("[data-accion]");
+    const b = /** @type {HTMLElement} */ (evento.target).closest("[data-accion]");
     if (!b) return;
-    if (b.dataset.accion === "nuevo-movimiento") return abrirRegistro("movimiento");
-    if (b.dataset.accion === "nuevo-cargo") return abrirRegistro("cargo");
-    if (b.dataset.accion === "detalle") return abrirDetalle(b.dataset.valor);
-    if (b.dataset.accion === "vista" && gestionar) { vista = b.dataset.valor; mostrar = 25; }
-    else if (b.dataset.accion === "mostrar-mas") mostrar += 25;
-    else if (b.dataset.accion === "ordenar") orden = { clave: b.dataset.valor, desc: orden.clave === b.dataset.valor && !orden.desc };
+    const accion = b.getAttribute("data-accion");
+    const valor = b.getAttribute("data-valor") ?? "";
+    if (accion === "nuevo") return abrirRegistro(/** @type {'ingreso' | 'egreso'} */ (valor));
+    if (accion === "detalle") return abrirDetalle(valor);
+    if (accion === "filtrar") {
+      filtros.tipo = valor;
+      contenedor.querySelectorAll(".f-contabilidad__chip").forEach((c) => c.setAttribute("aria-pressed", String(c.getAttribute("data-valor") === valor)));
+    } else if (accion === "mostrar-mas") filtros.mostrar += POR_PAGINA;
+    else if (accion === "ordenar") filtros.orden = { clave: valor, desc: filtros.orden.clave === valor ? !filtros.orden.desc : valor === "fecha" };
     else return;
+    if (accion !== "mostrar-mas") filtros.mostrar = POR_PAGINA;
     pintarLista();
   });
-  contenedor.addEventListener("input", (evento) => { if (evento.target.id === "cont-buscar") { texto = evento.target.value; mostrar = 25; pintarLista(); } });
-  contenedor.addEventListener("change", async (evento) => {
-    const el = evento.target;
-    if (el.name === "temporada") { temporada = temporadas.find((t) => t.id === el.value); equipoId = ""; texto = ""; filtro = "pendientes"; mostrar = 25; await cargar(); pintarPagina(); }
-    else if (el.name === "equipo") { equipoId = el.value; mostrar = 25; pintarLista(); }
-    else if (el.name === "estado") { filtro = el.value; mostrar = 25; pintarLista(); }
+
+  contenedor.addEventListener("input", (evento) => {
+    const objetivo = /** @type {HTMLInputElement} */ (evento.target);
+    if (objetivo.id !== "cont-buscar") return;
+    filtros.texto = objetivo.value;
+    filtros.mostrar = POR_PAGINA;
+    pintarLista();
   });
+
   await cargar();
   pintarPagina();
 }

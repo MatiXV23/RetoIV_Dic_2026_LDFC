@@ -55,7 +55,7 @@ function tituloCortoDeRuta(ruta, usuario) {
  * @returns {HTMLElement}
  */
 export function pintarLayout(raiz, { usuario, equipo, temporadaId, rutas, alAccion }) {
-  const enMenu = rutas.filter((r) => r.menu && puede(usuario, r.permiso));
+  const enMenu = rutas.filter((r) => r.menu && puede(usuario, r.permiso) && (!r.permisoMenu || puede(usuario, r.permisoMenu)));
   const enBarra = enMenu.length <= ITEMS_EN_BARRA + 1 ? enMenu : enMenu.slice(0, ITEMS_EN_BARRA);
   const enMas = enMenu.length <= ITEMS_EN_BARRA + 1 ? [] : enMenu.slice(ITEMS_EN_BARRA);
   const detalleUsuario = usuario.cargo ?? equipo?.nombre ?? nombreRol(usuario);

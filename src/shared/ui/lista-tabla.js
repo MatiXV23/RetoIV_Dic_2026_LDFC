@@ -20,6 +20,7 @@ import { icono } from "./icono.js";
  * @property {boolean} [numerica]  alinea a la derecha con números tabulares
  * @property {boolean} [principal]  en mobile es el título de la tarjeta
  * @property {boolean} [soloDesktop]  se oculta en mobile
+ * @property {boolean} [sinEtiqueta]  en mobile no muestra el rótulo (por ejemplo, un botón de tres puntos)
  */
 
 /**
@@ -89,7 +90,7 @@ export function listaTabla({ etiqueta, columnas, filas, orden = null, total, vac
                 .filter(Boolean)
                 .join(" ");
               const valor = f.celdas[c.clave] ?? "";
-              return html`<td class="${clases}" data-etiqueta="${c.principal ? "" : c.titulo}">${
+              return html`<td class="${clases}" data-etiqueta="${c.principal || c.sinEtiqueta ? "" : c.titulo}">${
                 c.principal && f.href ? html`<a class="ui-lista-tabla__link" href="${f.href}">${valor}</a>` : valor
               }</td>`;
             })}

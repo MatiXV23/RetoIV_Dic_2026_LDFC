@@ -29,13 +29,11 @@
 /* Pantallas (features) */
 @import url("../features/login/login.css");
 @import url("../features/inicio/inicio.css");
-@import url("../features/fixture/fixture.css");
 @import url("../features/partidos/legajo.css");
 @import url("../features/lista-buena-fe/lista-buena-fe.css");
 @import url("../features/jugadores/jugador.css");
 @import url("../features/habilitaciones/habilitaciones.css");
 @import url("../features/tabla/tabla.css");
-@import url("../features/sanciones/sanciones.css");
 @import url("../features/pases/pases.css");
 @import url("../features/contabilidad/contabilidad.css");
 @import url("../features/temporada/temporada.css");

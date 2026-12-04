@@ -85,6 +85,15 @@ export function formatearTelefono(telefono) {
 }
 
 /**
+ * Número con el formato de Uruguay: `0,5`, `1.500`. Para cantidades como las UM de una multa.
+ * @param {number} n
+ * @returns {string}
+ */
+export function formatearNumero(n) {
+  return new Intl.NumberFormat("es-UY", { maximumFractionDigits: 2 }).format(n);
+}
+
+/**
  * Lee un monto escrito de cualquier forma razonable: `1500`, `1.500`, `$ 1500`, `1.500,50`.
  * @param {string} texto
  * @returns {number | null} null si no se puede leer

@@ -22,7 +22,6 @@ const PARA_TODOS = new Set([
   "ver:jugadores",
   "ver:lista-buena-fe",
   "ver:pases",
-  "ver:contabilidad", // el delegado ve solo la deuda de su equipo (ver `ver:deuda`)
   "ver:temporada",
   "reiniciar:demo",
 ]);
@@ -32,6 +31,7 @@ const SOLO_CUERPO_NEUTRAL = new Set([
   "ver:equipos",
   "ver:usuarios",
   "ver:movimientos",
+  "ver:contabilidad", // Pagos: cobros y pagos de la liga
   "gestionar:temporada",
   "gestionar:fixture",
   "gestionar:equipos",
@@ -55,6 +55,9 @@ const SOBRE_SU_EQUIPO = new Set([
   "ver:deuda", // TODO(C-21): el delegado ve solo la deuda de su equipo
 ]);
 
+/** Acciones solo de los delegados (el cuerpo neutral ya ve todas las listas). */
+const SOLO_DELEGADOS = new Set(["ver:rivales"]);
+
 /** Acciones solo del delegado de ese equipo. */
 const SOLO_DELEGADO_DEL_EQUIPO = new Set([
   "solicitar:pase",
@@ -76,6 +79,7 @@ export function puede(usuario, accion, recurso = {}) {
   if (SOLO_CUERPO_NEUTRAL.has(accion)) return esCuerpoNeutral;
   if (SOBRE_SU_EQUIPO.has(accion)) return esCuerpoNeutral || esSuEquipo;
   if (SOLO_DELEGADO_DEL_EQUIPO.has(accion)) return esSuEquipo;
+  if (SOLO_DELEGADOS.has(accion)) return usuario.rol === ROL_DELEGADO;
 
   console.warn(`Permiso desconocido: ${accion}`);
   return false;

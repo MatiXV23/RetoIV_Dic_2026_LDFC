@@ -1,91 +1,150 @@
-/* Contabilidad: estilos propios de la pantalla. */
-
-.f-contabilidad__filtros {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-3);
-}
+/* Pagos: estilos de la pantalla, siempre bajo .f-contabilidad */
 
 .f-contabilidad__acciones {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
-.f-contabilidad__historial {
-  padding-left: var(--space-5);
-}
-
-.f-contabilidad__grupo {
-  display: grid;
-  gap: var(--space-3);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-4);
-  min-width: 0;
-}
-
-.f-contabilidad__datos {
-  display: grid;
-  gap: var(--space-3);
-  margin-block: var(--space-4);
-}
-
-.f-contabilidad__datos dt {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
-.f-contabilidad__datos dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-  font-variant-numeric: tabular-nums;
-}
-
-.f-contabilidad summary {
-  min-height: var(--hit-min);
-  padding: var(--space-3);
-  cursor: pointer;
-}
-
-.f-contabilidad [data-error] {
-  color: var(--color-danger);
-}
-
+/* Totales: cobros, pagos y saldo */
 .f-contabilidad__balance {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-3);
-  margin-top: var(--space-4);
+  padding: var(--space-4);
+  margin: 0;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.f-contabilidad__balance dt {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }
 
 .f-contabilidad__balance dd {
   margin: 0;
+  font-size: var(--text-lg);
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 599px) {
-  .f-contabilidad__principal {
-    position: fixed;
-    bottom: calc(var(--bottom-bar-height) + var(--space-2));
-    left: var(--space-4);
-    right: var(--space-4);
-    z-index: var(--z-nav);
-    padding: var(--space-2);
-    background: var(--color-surface);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-1);
-  }
+/* Filtros: búsqueda y fichas, como en las listas */
+.f-contabilidad__filtros {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
 
-  .f-contabilidad {
-    padding-bottom: calc(var(--hit-min) + var(--space-6));
-  }
+.f-contabilidad__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
 
+.f-contabilidad__chip {
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.f-contabilidad__chip:hover {
+  background: var(--color-surface-2);
+}
+
+.f-contabilidad__chip[aria-pressed="true"] {
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--color-surface);
+}
+
+/* Tipo: flecha verde hacia arriba (cobro) o roja hacia abajo (pago), siempre con texto */
+.f-contabilidad__tipo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.f-contabilidad__tipo--ingreso,
+.f-contabilidad__monto--ingreso {
+  color: var(--color-success);
+}
+
+.f-contabilidad__tipo--egreso,
+.f-contabilidad__monto--egreso {
+  color: var(--color-danger);
+}
+
+.f-contabilidad__monto {
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* El concepto abre el detalle */
+.f-contabilidad__concepto {
+  min-height: var(--hit-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  text-align: left;
+  cursor: pointer;
+}
+
+.f-contabilidad__concepto:hover {
+  text-decoration: underline;
+}
+
+/* Detalle */
+.f-contabilidad__datos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.f-contabilidad__datos dt {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.f-contabilidad__datos dd {
+  margin: 0;
+}
+
+.f-contabilidad__anular summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--hit-min);
+  color: var(--color-danger);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.f-contabilidad__error {
+  color: var(--color-danger);
+}
+
+.f-contabilidad__error:empty {
+  display: none;
+}
+
+@media (min-width: 600px) {
   .f-contabilidad__filtros {
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
   }
 }

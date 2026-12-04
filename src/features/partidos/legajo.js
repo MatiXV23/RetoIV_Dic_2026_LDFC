@@ -14,6 +14,7 @@ import { guardarFormulario, guardarPlanilla } from "../../core/data/legajo.js";
 import { formularioDePartido, listarFechas, obtenerPartido, planillasDePartido } from "../../core/data/partidos.js";
 import { listarTemporadas, listarTorneos } from "../../core/data/temporadas.js";
 import { listarUsuarios } from "../../core/data/usuarios.js";
+import { equiposObservados, fechasPendientes } from "../../core/domain/sanciones.js";
 import { formatearFecha, formatearFechaCorta, formatearMonto, hoyIso } from "../../core/formato.js";
 import { html, pintar } from "../../core/html.js";
 import { alerta } from "../../shared/ui/alerta.js";
@@ -269,9 +270,47 @@ function seccionAlertas(datos) {
     ${!jugado && !partido.dia
       ? html`<p class="l-pagina__subtitulo">Calculado para el día previsto de la fecha (${fechaLarga(datos.dia)}): todavía no tiene día ni cancha.</p>`
       : ""}
+    ${jugado ? alertaObservados(datos) : alertaCuerpoTecnico(datos)}
     ${datos.lados.map((lado) => (jugado ? alertasProtesta(lado) : alertasPrevias(lado)))}
     ${jugado ? "" : alertaAvisos(datos)}
   </section>`;
+}
+
+/**
+ * Equipo con muchos expulsados en el partido: queda observado por el Tribunal de Penas (estatuto, art. 70 f).
+ * @param {Datos} datos
+ */
+function alertaObservados(datos) {
+  if (!datos.formulario || !datos.temporada) return "";
+  const observados = equiposObservados(datos.formulario.eventos, datos.temporada.parametros);
+  return html`${observados.map((etId) => {
+    const lado = datos.lados.find((l) => l.etId === etId);
+    return alerta({
+      tono: "aviso",
+      titulo: `${lado?.equipo.nombre ?? "Un equipo"}: ${datos.temporada?.parametros.expulsadosParaObservacion} o más expulsados en este partido`,
+      contenido: "Queda observado por el Tribunal de Penas ante el Consejo Superior. Si reincide, puede perder 3 puntos.",
+    });
+  })}`;
+}
+
+/**
+ * Integrantes del cuerpo técnico o delegados suspendidos para este partido (no pueden estar en el banco).
+ * @param {Datos} datos
+ */
+function alertaCuerpoTecnico(datos) {
+  const items = datos.lados.flatMap((lado) =>
+    (datos.ctx.sancionesCuerpoTecnico.get(lado.etId) ?? [])
+      .map((s) => ({ s, lado, pendientes: fechasPendientes(s, datos.ctx.partidosPorEquipo.get(lado.etId) ?? [], datos.dia) }))
+      .filter((x) => x.pendientes > 0),
+  );
+  if (!items.length) return "";
+  return alerta({
+    tono: "peligro",
+    titulo: items.length === 1 ? "Cuerpo técnico suspendido" : "Cuerpos técnicos suspendidos",
+    contenido: html`<ul class="f-partidos__lista-alerta">
+      ${items.map(({ s, lado, pendientes }) => html`<li><strong>${s.persona?.nombre}</strong> (${lado.equipo.nombre}): le ${pendientes === 1 ? "queda 1 fecha" : `quedan ${pendientes} fechas`} de suspensión.</li>`)}
+    </ul>`,
+  });
 }
 
 /** @param {Datos} datos */
@@ -319,6 +358,7 @@ function tarjetaPlanilla(datos, lado, esPrimario) {
   const sePuedeCargar =
     lado.puedeCargarPlanilla && datos.partido.estado !== "sin-programar" && datos.partido.estado !== "suspendido";
   const versiones = planilla?.versiones?.length ?? 0;
+  // En la planilla solo se marca a quien no estaba habilitado: los demás no necesitan cartel.
 
   return html`<article class="f-partidos__planilla">
     <header class="f-partidos__planilla-encabezado">
@@ -332,10 +372,7 @@ function tarjetaPlanilla(datos, lado, esPrimario) {
               (f) => html`<li class="f-partidos__firmante">
                 <span class="f-partidos__numero">${f.inscripcion.numero}</span>
                 <span class="f-partidos__firmante-nombre">${f.jugador ? `${f.jugador.nombre} ${f.jugador.apellido}` : "—"}</span>
-                ${estado(
-                  f.habilitacion.habilitado ? "habilitado" : "no-habilitado",
-                  jugado ? (f.habilitacion.habilitado ? "Estaba habilitado" : "No estaba habilitado") : undefined,
-                )}
+                ${f.habilitacion.habilitado ? "" : estado("no-habilitado", jugado ? "No estaba habilitado" : undefined)}
               </li>`,
             )}
           </ul>
@@ -424,7 +461,7 @@ function vista(datos) {
   const primarioPlanilla = !puedeFormulario;
 
   return html`<section class="l-pagina f-partidos">
-    <div class="f-partidos__volver">${boton({ texto: "Volver al fixture", variante: "fantasma", href: "#/fixture" })}</div>
+    <div class="f-partidos__volver">${boton({ texto: "Volver al fixture", variante: "fantasma", href: "#/inicio" })}</div>
     <header class="l-pagina__encabezado">
       <div class="l-pagina__titulos">
         <h1>${local.equipo.nombre} vs ${visitante.equipo.nombre}</h1>
@@ -802,7 +839,7 @@ export async function render(contenedor, { id }) {
           icono: "calendario",
           titulo: "No encontramos ese partido",
           texto: "Puede que el link esté mal. Buscalo en el fixture.",
-          accion: boton({ texto: "Ir al fixture", href: "#/fixture" }),
+          accion: boton({ texto: "Ir al fixture", href: "#/inicio" }),
         }),
       );
       return;

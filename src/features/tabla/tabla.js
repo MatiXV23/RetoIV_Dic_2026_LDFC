@@ -19,9 +19,9 @@ import { vacio } from "../../shared/ui/vacio.js";
 
 /** TODO(C-01): suponemos que la tabla se arma por rueda o por toda la temporada; la Liguilla va aparte. */
 const FILTROS = [
-  { valor: "todo", texto: "Toda la temporada", tipos: ["rueda1", "rueda2"] },
-  { valor: "rueda1", texto: "Primera rueda", tipos: ["rueda1"] },
-  { valor: "rueda2", texto: "Segunda rueda", tipos: ["rueda2"] },
+  { valor: "todo", texto: "Temporada", tipos: ["rueda1", "rueda2"] },
+  { valor: "rueda1", texto: "1.ª rueda", tipos: ["rueda1"] },
+  { valor: "rueda2", texto: "2.ª rueda", tipos: ["rueda2"] },
 ];
 
 const GOLEADORES_POR_PAGINA = 20;

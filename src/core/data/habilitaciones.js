@@ -47,6 +47,9 @@ async function armarContexto(temporadaId) {
 
   const sancionesPorJugador = new Map();
   for (const s of sanciones) if (s.jugadorId && s.temporadaId === temporadaId) agregar(sancionesPorJugador, s.jugadorId, s);
+  /** Suspensiones al cuerpo técnico y a delegados, por equipo: no inhabilitan jugadores, pero se avisan. */
+  const sancionesCuerpoTecnico = new Map();
+  for (const s of sanciones) if (s.persona && s.temporadaId === temporadaId) agregar(sancionesCuerpoTecnico, s.equipoTemporadaId, s);
 
   const cargosPorInscripcion = new Map();
   const cargosPorEquipo = new Map();
@@ -57,13 +60,27 @@ async function armarContexto(temporadaId) {
   const movimientosPorCargo = new Map();
   for (const m of movimientos) if (m.cargoId) agregar(movimientosPorCargo, m.cargoId, m);
 
-  /** Eventos con el día del partido, para los avisos de sanciones. */
+  /**
+   * Eventos con el día del partido, en orden cronológico, para los avisos y el control de amarillas.
+   * `liguilla` marca los de la Liguilla, que cuenta aparte (estatuto, art. 70 c y e).
+   */
   const diaDePartido = new Map(partidosTemporada.map((p) => [p.id, p.dia]));
+  const torneoDeFecha = new Map(fechas.filter((f) => fechasIds.has(f.id)).map((f) => [f.id, f.torneoId]));
+  const tipoDeTorneo = new Map(torneos.map((t) => [t.id, t.tipo]));
+  const esDeLiguilla = new Map(partidosTemporada.map((p) => [p.id, tipoDeTorneo.get(torneoDeFecha.get(p.fechaId)) === "liguilla"]));
   const eventosPorJugador = new Map();
-  for (const f of formularios) {
-    const dia = diaDePartido.get(f.partidoId);
-    if (!dia) continue;
-    for (const e of f.eventos) agregar(eventosPorJugador, e.jugadorId, { ...e, dia });
+  /** @type {(import('../domain/modelos.js').EventoPartido & { dia: string, liguilla: boolean })[]} */
+  const eventosTemporada = [];
+  const ordenados = formularios
+    .filter((f) => diaDePartido.get(f.partidoId))
+    .sort((a, b) => (diaDePartido.get(a.partidoId) ?? "").localeCompare(diaDePartido.get(b.partidoId) ?? "") || a.cargadoEl.localeCompare(b.cargadoEl));
+  for (const f of ordenados) {
+    const dia = /** @type {string} */ (diaDePartido.get(f.partidoId));
+    for (const e of f.eventos) {
+      const conDia = { ...e, dia, liguilla: !!esDeLiguilla.get(f.partidoId) };
+      agregar(eventosPorJugador, e.jugadorId, conDia);
+      eventosTemporada.push(conDia);
+    }
   }
 
   return {
@@ -72,10 +89,12 @@ async function armarContexto(temporadaId) {
     temporada,
     partidosPorEquipo,
     sancionesPorJugador,
+    sancionesCuerpoTecnico,
     cargosPorInscripcion,
     cargosPorEquipo,
     movimientosPorCargo,
     eventosPorJugador,
+    eventosTemporada,
     inscripciones: inscripciones.filter((i) => equiposTemporadaIds.has(i.equipoTemporadaId)),
     jugadores: new Map(jugadores.map((j) => [j.id, j])),
     equiposTemporada: new Map(equiposTemporada.map((et) => [et.id, et])),
@@ -103,7 +122,8 @@ export async function contextoTemporada(temporadaId) {
 export function habilitacionEnContexto(ctx, inscripcion, fecha) {
   const cargosJugador = ctx.cargosPorInscripcion.get(inscripcion.id) ?? [];
   const cargosEquipo = ctx.cargosPorEquipo.get(inscripcion.equipoTemporadaId) ?? [];
-  const eventos = (ctx.eventosPorJugador.get(inscripcion.jugadorId) ?? []).filter((e) => e.dia < fecha);
+  // TODO(C-01): los avisos de amarillas usan el acumulado; la Liguilla cuenta aparte.
+  const eventos = (ctx.eventosPorJugador.get(inscripcion.jugadorId) ?? []).filter((e) => e.dia < fecha && !e.liguilla);
   return calcularHabilitacion(
     {
       inscripcion,

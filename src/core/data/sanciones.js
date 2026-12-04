@@ -34,7 +34,7 @@ export async function crearSancion(borrador) {
 
   const cargo = await crearCargo({
     temporadaId: sancion.temporadaId,
-    concepto: sancion.origen === "multa-rojas" ? "Multa por rojas" : "Multa",
+    concepto: sancion.origen === "multa-rojas" ? "Multa por expulsados" : sancion.motivo ? `Multa: ${sancion.motivo}` : "Multa",
     monto: sancion.monto,
     equipoTemporadaId: sancion.equipoTemporadaId,
     inscripcionId: null,
@@ -46,14 +46,14 @@ export async function crearSancion(borrador) {
 }
 
 /**
- * Amplía (o corrige) las fechas de una suspensión, por ejemplo una roja que el cuerpo neutral agrava.
+ * Registra el fallo del Tribunal de Penas sobre una suspensión: la pena definitiva en fechas, el artículo
+ * y el motivo. La pena automática de la roja se reemplaza por la del fallo (estatuto, art. 46, 47 y 71).
  * @param {string} id
- * @param {number} fechas
- * @param {string} observaciones
+ * @param {{ fechas: number, articulo: string | null, motivo: string | null, falloEl: string, observaciones: string }} fallo
  * @returns {Promise<Sancion>}
  */
-export function cambiarFechasSancion(id, fechas, observaciones) {
-  return actualizar("sanciones", id, { fechas, observaciones });
+export function registrarFallo(id, { fechas, articulo, motivo, falloEl, observaciones }) {
+  return actualizar("sanciones", id, { fechas, articulo, motivo, falloEl, observaciones });
 }
 
 /**

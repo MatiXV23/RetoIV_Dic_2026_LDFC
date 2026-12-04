@@ -15,12 +15,14 @@ const { entero, probabilidad, mezclar } = crearAzar(7);
 /** Cantidad de jugadores por equipo: sin tope; uno llega a 65 como el año pasado. */
 const TAMANOS = equiposTemporada.map((_, i) => (i === 6 ? 65 : entero(46, 60)));
 
-/** @param {string} fechaNacimiento @returns {import('../../domain/modelos.js').Cupo} */
+/** @param {string} fechaNacimiento @returns {import('../../domain/modelos.js').Cupo | null} */
 function cupoSegunEdad(fechaNacimiento) {
   // TODO(C-04): el cupo es un dato de la inscripción y la app no lo valida. Acá solo se inventa uno coherente.
+  // Como en la planilla de control 2026: la mayoría no tiene cupo especial (87 %), algunos Primera u Oriundo.
   const edadAlInicio = Number(temporada.inicio.slice(0, 4)) - Number(fechaNacimiento.slice(0, 4));
   if (edadAlInicio < 18) return "juvenil";
-  return probabilidad(0.55) ? "primera" : "oriundo";
+  if (!probabilidad(0.14)) return null;
+  return Number(fechaNacimiento.slice(-2)) % 3 === 0 ? "oriundo" : "primera";
 }
 
 /** @type {import('../../domain/modelos.js').Inscripcion[]} */
@@ -63,6 +65,16 @@ lista.forEach((ins, i) => (ins.id = `ins-${pad(i + 1, 4)}`));
 // Un descartado por jugar en la liga oficial (Pistoleros FC). TODO(C-08): es una marca manual.
 const descartado = lista.find((i) => i.equipoTemporadaId === "et-2026-07" && i.numero === 5);
 if (descartado) descartado.descartadoDesde = "2026-09-12";
+
+// Documentación presentada por el delegado y todavía sin validar, para que «Validar lista» tenga qué revisar.
+// En los equipos pares, lo que falta ya se presentó; en los impares, todavía no (falta presentarlo).
+for (const ins of lista) {
+  if (Number(ins.equipoTemporadaId.slice(-2)) % 2 !== 0) continue;
+  for (const doc of /** @type {const} */ (["cedula", "foto", "firma"])) {
+    if (ins[`${doc}ValidadaEl`]) continue;
+    ins.documentosPresentados = { ...ins.documentosPresentados, [doc]: { fecha: ins.fecha, responsable: ins.cargadaPor } };
+  }
+}
 
 /** @type {import('../../domain/modelos.js').Pase[]} */
 export const pases = [];

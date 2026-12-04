@@ -97,6 +97,7 @@
   font-weight: var(--weight-normal);
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .f-lista-buena-fe__estado {
@@ -153,6 +154,10 @@
   gap: var(--space-1);
   padding: 0;
   border: 0;
+}
+
+.f-lista-buena-fe__fieldset--form {
+  gap: var(--space-3);
 }
 
 .f-lista-buena-fe__legend {
@@ -213,5 +218,27 @@
 
   .f-lista-buena-fe__cuando {
     flex-basis: auto;
+  }
+}
+
+/* Columna Equipo cuando se ven todos los equipos */
+.f-lista-buena-fe__equipo-celda {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Botones del encabezado, juntos a la derecha */
+.f-lista-buena-fe__botones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* En mobile el número va junto a la cédula; en desktop tiene su propia columna */
+@media (min-width: 900px) {
+  .f-lista-buena-fe__num-movil {
+    display: none;
   }
 }

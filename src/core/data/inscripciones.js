@@ -64,8 +64,9 @@ export async function buscarJugadorPorCedula(cedula) {
  * @property {string} cedula
  * @property {string} nombre  si el jugador es nuevo
  * @property {string} apellido  si el jugador es nuevo
- * @property {string} fechaNacimiento  si el jugador es nuevo
- * @property {import('../domain/modelos.js').Cupo} cupo
+ * @property {string} fechaNacimiento  si el jugador es nuevo; vacío si no se sabe (obligatoria para Juvenil)
+ * @property {import('../domain/modelos.js').Cupo | null} cupo  null: sin cupo especial
+ * @property {string} [procedencia]  equipo o liga de donde viene
  * @property {number} penaOfiPartidos  0 si no tiene
  * @property {string} fecha  día de la inscripción
  * @property {string} usuarioId  quién la carga
@@ -99,6 +100,8 @@ export async function inscribirJugador(datos) {
     jugadorId: existente?.id ?? null,
     penaOfiPartidos: datos.penaOfiPartidos,
     inscripcionesTemporada,
+    cupo: datos.cupo,
+    fechaNacimiento: existente?.fechaNacimiento || datos.fechaNacimiento || null,
   });
   if (errores.length) return { ok: false, errores };
 
@@ -108,14 +111,18 @@ export async function inscribirJugador(datos) {
       cedula: normalizarCedula(datos.cedula),
       nombre: datos.nombre.trim(),
       apellido: datos.apellido.trim(),
-      fechaNacimiento: datos.fechaNacimiento,
+      fechaNacimiento: datos.fechaNacimiento || null,
     }));
+  if (existente && !existente.fechaNacimiento && datos.fechaNacimiento) {
+    await actualizar("jugadores", existente.id, { fechaNacimiento: datos.fechaNacimiento });
+  }
 
   const inscripcion = await crear("inscripciones", {
     jugadorId: jugador.id,
     equipoTemporadaId: et.id,
     numero: siguienteNumero(inscripciones.filter((i) => i.equipoTemporadaId === et.id)),
     cupo: datos.cupo,
+    procedencia: datos.procedencia?.trim() || null,
     fecha: datos.fecha,
     cedulaValidadaEl: null,
     fotoValidadaEl: null,

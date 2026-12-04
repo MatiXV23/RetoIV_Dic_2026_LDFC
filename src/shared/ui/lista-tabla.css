@@ -99,6 +99,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* En las tarjetas de mobile, una celda sin contenido no ocupa lugar ni muestra su rótulo. */
+.ui-lista-tabla__celda:empty {
+  display: none;
+}
+
 .ui-lista-tabla__celda--desktop {
   display: none;
 }

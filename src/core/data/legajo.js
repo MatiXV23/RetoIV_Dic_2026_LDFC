@@ -74,12 +74,17 @@ export async function guardarFormulario(datos, usuarioId) {
   const temporada = temporadas.find((t) => t.id === torneo?.temporadaId);
   if (!temporada) return { ok: false, error: "No encontramos la temporada del partido." };
 
-  // Eventos previos: los de los formularios de la temporada (de partidos anteriores o del mismo día).
-  const torneosTemporada = new Set(torneos.filter((t) => t.temporadaId === temporada.id).map((t) => t.id));
-  const fechasTemporada = new Set(fechas.filter((f) => torneosTemporada.has(f.torneoId)).map((f) => f.id));
-  const diaPorPartido = new Map(partidos.filter((p) => fechasTemporada.has(p.fechaId)).map((p) => [p.id, p.dia]));
+  // Eventos previos de la misma competencia (la Liguilla cuenta aparte), en orden cronológico:
+  // los de los formularios de partidos anteriores o del mismo día.
+  const esLiguilla = torneo?.tipo === "liguilla";
+  const torneosCompetencia = new Set(
+    torneos.filter((t) => t.temporadaId === temporada.id && (t.tipo === "liguilla") === esLiguilla).map((t) => t.id),
+  );
+  const fechasCompetencia = new Set(fechas.filter((f) => torneosCompetencia.has(f.torneoId)).map((f) => f.id));
+  const diaPorPartido = new Map(partidos.filter((p) => fechasCompetencia.has(p.fechaId)).map((p) => [p.id, p.dia]));
   const eventosPrevios = formularios
     .filter((f) => diaPorPartido.has(f.partidoId) && (diaPorPartido.get(f.partidoId) ?? "") <= partido.dia)
+    .sort((a, b) => (diaPorPartido.get(a.partidoId) ?? "").localeCompare(diaPorPartido.get(b.partidoId) ?? "") || a.cargadoEl.localeCompare(b.cargadoEl))
     .flatMap((f) => f.eventos);
 
   const formulario = await crear("formularios", {
@@ -99,7 +104,7 @@ export async function guardarFormulario(datos, usuarioId) {
   });
 
   const sanciones = [];
-  for (const borrador of sancionesAutomaticas({ temporada, partido, eventos: datos.eventos, eventosPrevios })) {
+  for (const borrador of sancionesAutomaticas({ temporada, partido, eventos: datos.eventos, eventosPrevios, esLiguilla })) {
     sanciones.push(await crearSancion(borrador));
   }
   return { ok: true, formulario, sanciones };

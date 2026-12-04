@@ -36,6 +36,7 @@ export function inscripcionActiva(inscripciones, jugadorId, fecha) {
  * - Se puede inscribir hasta el inicio de la Liguilla. TODO(C-09)
  * - Si tiene una pena de OFI mayor al máximo de la temporada, no se puede inscribir. TODO(C-10)
  * - Si ya tiene una inscripción activa en la temporada, no se puede: para cambiar de equipo es un pase. TODO(C-08)
+ * - El cupo Juvenil necesita la fecha de nacimiento. La mayoría de los jugadores no tiene cupo especial. TODO(C-03, C-04)
  *
  * @param {Object} datos
  * @param {Temporada} datos.temporada
@@ -44,9 +45,11 @@ export function inscripcionActiva(inscripciones, jugadorId, fecha) {
  * @param {string | null} datos.jugadorId  si el jugador ya existe (de otra temporada)
  * @param {number} datos.penaOfiPartidos  partidos de pena de OFI (0 si no tiene)
  * @param {Inscripcion[]} datos.inscripcionesTemporada
+ * @param {import('./modelos.js').Cupo | null} [datos.cupo]  null: sin cupo especial
+ * @param {string | null} [datos.fechaNacimiento]  la cargada o la que ya tenía el jugador
  * @returns {Motivo[]}
  */
-export function validarInscripcion({ temporada, fecha, cedula, jugadorId, penaOfiPartidos, inscripcionesTemporada }) {
+export function validarInscripcion({ temporada, fecha, cedula, jugadorId, penaOfiPartidos, inscripcionesTemporada, cupo = null, fechaNacimiento = null }) {
   /** @type {Motivo[]} */
   const errores = [];
   if (!esCedulaValida(cedula)) {
@@ -63,6 +66,9 @@ export function validarInscripcion({ temporada, fecha, cedula, jugadorId, penaOf
       codigo: "pena-ofi",
       texto: `Tiene una pena de OFI de ${penaOfiPartidos} partidos: con más de ${temporada.parametros.penaOfiMaxima} no se puede inscribir.`,
     });
+  }
+  if (cupo === "juvenil" && !fechaNacimiento) {
+    errores.push({ codigo: "nacimiento-juvenil", texto: "Para el cupo Juvenil cargá la fecha de nacimiento." });
   }
   if (jugadorId && inscripcionActiva(inscripcionesTemporada, jugadorId, fecha)) {
     errores.push({

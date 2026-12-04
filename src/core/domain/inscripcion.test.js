@@ -49,3 +49,10 @@ test("el número sigue al más alto de la lista", () => {
   assert.equal(siguienteNumero([inscripcion({ numero: 4 }), inscripcion({ numero: 12 })]), 13);
   assert.equal(siguienteNumero([]), 1);
 });
+
+test("sin cupo especial no hace falta la fecha de nacimiento; para Juvenil sí", () => {
+  assert.deepEqual(validarInscripcion({ ...base, cupo: null, fechaNacimiento: null }), []);
+  assert.deepEqual(validarInscripcion({ ...base, cupo: "primera", fechaNacimiento: null }), []);
+  assert.deepEqual(codigos(validarInscripcion({ ...base, cupo: "juvenil", fechaNacimiento: null })), ["nacimiento-juvenil"]);
+  assert.deepEqual(validarInscripcion({ ...base, cupo: "juvenil", fechaNacimiento: "2009-05-01" }), []);
+});

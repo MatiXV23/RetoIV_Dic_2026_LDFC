@@ -26,13 +26,28 @@
  * @property {number | null} montoConfirmacion  confirmación de participación del equipo. TODO(C-14): falta el monto
  * @property {number | null} montoDerechoProtesta  TODO(C-14): falta el monto
  * @property {number} urEquipoNuevo  cuántas UR paga un equipo nuevo
- * @property {number} amarillasPorFecha  cada cuántas amarillas acumuladas se suspende 1 fecha. TODO(C-11)
- * @property {number} fechasPorRoja  suspensión automática por roja. TODO(C-11)
- * @property {number} rojasPorMulta  cada cuántas rojas del equipo hay multa. TODO(C-19)
- * @property {number} umMultaRojas  UM de la primera multa por rojas; se duplica si reincide. TODO(C-19)
+ * @property {number} amarillasPorFecha  cada cuántas amarillas acumuladas se suspende 1 fecha (estatuto, art. 70 a)
+ * @property {number} amarillasPorFechaLiguilla  lo mismo en la Liguilla, que cuenta aparte (estatuto, art. 70 c)
+ * @property {boolean} rojaReiniciaAmarillas  una roja vuelve a cero la cuenta de amarillas (estatuto, art. 70 b)
+ * @property {number} fechasPorRoja  pena automática por roja hasta el fallo del Tribunal de Penas (doble amarilla: 1)
+ * @property {number} rojasPorMulta  cada cuántos expulsados del equipo hay multa en el acumulado (estatuto, art. 70 d)
+ * @property {number} rojasPorMultaLiguilla  lo mismo en la Liguilla, que empieza de cero (estatuto, art. 70 e)
+ * @property {number} umMultaRojas  UM de la primera multa por expulsados; se duplica si reincide (estatuto, art. 70 d y e)
+ * @property {number} expulsadosParaObservacion  expulsados de un equipo en un mismo partido para quedar observado (estatuto, art. 70 f)
+ * @property {MultaTipificada[]} multas  multas del estatuto que se aplican automáticamente (art. 72)
  * @property {number} penaOfiMaxima  pena de OFI (en partidos) a partir de la cual no se puede inscribir. TODO(C-10)
  * @property {number} puntosVictoria  TODO(C-27)
  * @property {number} puntosEmpate  TODO(C-27)
+ */
+
+/**
+ * Una multa tipificada en el estatuto, con su valor en UM o UR. Cambia con el estatuto de cada temporada.
+ * @typedef {Object} MultaTipificada
+ * @property {string} id  estable, por ejemplo `no-presentacion`
+ * @property {string} concepto  "No presentarse a jugar un partido"
+ * @property {number} cantidad  por ejemplo 3
+ * @property {'UM' | 'UR'} unidad
+ * @property {string} articulo  referencia al estatuto, por ejemplo "Art. 72"
  */
 
 /**
@@ -95,11 +110,12 @@
  * @property {string} cedula  solo dígitos, con el verificador
  * @property {string} nombre
  * @property {string} apellido
- * @property {string} fechaNacimiento  TODO(C-03)
+ * @property {string | null} fechaNacimiento  obligatoria solo para el cupo Juvenil. TODO(C-03)
  */
 
 /**
- * @typedef {'primera' | 'oriundo' | 'juvenil'} Cupo  TODO(C-04)
+ * Cupo especial de la inscripción. La mayoría de los jugadores no tiene (en la inscripción va `null`). TODO(C-04)
+ * @typedef {'primera' | 'oriundo' | 'juvenil'} Cupo
  */
 
 /**
@@ -115,7 +131,8 @@
  * @property {string} jugadorId
  * @property {string} equipoTemporadaId
  * @property {number} numero  número en la lista de buena fe. TODO(C-05): ¿es el N° LSF?
- * @property {Cupo} cupo
+ * @property {Cupo | null} cupo  null: sin cupo especial
+ * @property {string | null} [procedencia]  equipo o liga de donde viene, si corresponde
  * @property {string} fecha  día de la inscripción
  * @property {string | null} cedulaValidadaEl  día en que el cuerpo neutral validó la cédula vigente. TODO(C-07)
  * @property {string | null} fotoValidadaEl  TODO(C-07)
@@ -211,19 +228,27 @@
 
 /**
  * @typedef {'suspension' | 'multa'} TipoSancion
- * @typedef {'roja' | 'acumulacion' | 'multa-rojas' | 'manual'} OrigenSancion
+ * @typedef {'roja' | 'acumulacion' | 'multa-rojas' | 'multa-estatuto' | 'manual'} OrigenSancion
  * @typedef {'vigente' | 'cumplida' | 'anulada'} EstadoSancion
  */
 
 /**
+ * Integrante del cuerpo técnico o delegado sancionado (no está en la lista de buena fe).
+ * @typedef {Object} PersonaSancionada
+ * @property {string} nombre
+ * @property {'tecnico' | 'ayudante' | 'delegado'} rol
+ */
+
+/**
  * @typedef {Object} Sancion
- * Suspensión por fechas a un jugador, o multa a un equipo.
+ * Suspensión por fechas a un jugador o a un integrante del cuerpo técnico, o multa a un equipo.
  * El estado (vigente, cumplida) no se guarda: se calcula con `estadoSancion` para una fecha.
  * @property {string} id
  * @property {string} temporadaId
  * @property {TipoSancion} tipo
  * @property {OrigenSancion} origen
- * @property {string | null} jugadorId  solo en suspensiones
+ * @property {string | null} jugadorId  solo en suspensiones a jugadores
+ * @property {PersonaSancionada | null} [persona]  solo en suspensiones al cuerpo técnico o al delegado
  * @property {string | null} inscripcionId  solo en suspensiones
  * @property {string} equipoTemporadaId
  * @property {number} fechas  fechas de suspensión (0 en multas)
@@ -231,6 +256,9 @@
  * @property {string | null} partidoId  partido que la originó
  * @property {string} fecha  día desde el que corre (el del partido que la originó)
  * @property {string} observaciones
+ * @property {string | null} [motivo]  por ejemplo "Doble amonestación" o "Agresión"
+ * @property {string | null} [articulo]  del código de penas o del estatuto, por ejemplo "8" o "9.10"
+ * @property {string | null} [falloEl]  día del fallo del Tribunal de Penas, si ya falló
  * @property {string | null} cargoId  en multas, el cargo que generó
  * @property {Anulacion | null} anulacion
  */
