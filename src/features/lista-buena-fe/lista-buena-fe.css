@@ -1,0 +1,244 @@
+/* Lista de buena fe: estilos de la pantalla, siempre bajo .f-lista-buena-fe */
+
+.f-lista-buena-fe {
+  /* Lugar para el botón fijo de "Inscribir jugador" en mobile */
+  padding-bottom: calc(var(--hit-min) + var(--space-5));
+}
+
+/* Acción primaria: en mobile, fija al pie, al alcance del pulgar */
+.f-lista-buena-fe__accion {
+  position: fixed;
+  inset-inline: var(--space-4);
+  bottom: calc(var(--bottom-bar-height) + var(--space-3));
+  z-index: var(--z-nav);
+  box-shadow: var(--shadow-2);
+  border-radius: var(--radius-md);
+}
+
+.f-lista-buena-fe__equipo {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.f-lista-buena-fe__equipo > .ui-escudo {
+  margin-bottom: var(--space-1);
+}
+
+.f-lista-buena-fe__select {
+  flex: 1;
+  max-width: var(--search-max);
+}
+
+.f-lista-buena-fe__resumen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.f-lista-buena-fe__validacion {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.f-lista-buena-fe__resumen strong {
+  color: var(--color-text);
+}
+
+.f-lista-buena-fe__cuando {
+  flex-basis: 100%;
+}
+
+.f-lista-buena-fe__filtros {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.f-lista-buena-fe__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.f-lista-buena-fe__chip {
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.f-lista-buena-fe__chip:hover {
+  background: var(--color-surface-2);
+}
+
+.f-lista-buena-fe__chip[aria-pressed="true"] {
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--color-surface);
+}
+
+.f-lista-buena-fe__jugador {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--space-0);
+}
+
+.f-lista-buena-fe__ci {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-normal);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.f-lista-buena-fe__estado {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.f-lista-buena-fe__motivo {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+/* Diálogos */
+
+.f-lista-buena-fe__ayuda {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.f-lista-buena-fe__cedula {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.f-lista-buena-fe__cedula-campo {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Alinea el botón "Buscar" con el input (debajo de la etiqueta) */
+.f-lista-buena-fe__cedula > .ui-boton {
+  margin-top: calc(var(--text-sm) * var(--leading-normal) + var(--space-1));
+}
+
+.f-lista-buena-fe__jugador-nuevo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.f-lista-buena-fe__form-acciones {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.f-lista-buena-fe__fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0;
+  border: 0;
+}
+
+.f-lista-buena-fe__fieldset--form {
+  gap: var(--space-3);
+}
+
+.f-lista-buena-fe__legend {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-brand-2);
+}
+
+.f-lista-buena-fe__check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-height: var(--hit-min);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.f-lista-buena-fe__check:hover {
+  background: var(--color-surface-2);
+}
+
+.f-lista-buena-fe__check-control {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  margin-top: var(--space-0);
+  accent-color: var(--color-primary);
+}
+
+.f-lista-buena-fe__check-texto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0);
+}
+
+.f-lista-buena-fe__check-ayuda {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 900px) {
+  .f-lista-buena-fe {
+    padding-bottom: 0;
+  }
+
+  .f-lista-buena-fe__accion {
+    position: static;
+    z-index: auto;
+    box-shadow: none;
+  }
+
+  .f-lista-buena-fe__filtros {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .f-lista-buena-fe__cuando {
+    flex-basis: auto;
+  }
+}
+
+/* Columna Equipo cuando se ven todos los equipos */
+.f-lista-buena-fe__equipo-celda {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Botones del encabezado, juntos a la derecha */
+.f-lista-buena-fe__botones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* En mobile el número va junto a la cédula; en desktop tiene su propia columna */
+@media (min-width: 900px) {
+  .f-lista-buena-fe__num-movil {
+    display: none;
+  }
+}

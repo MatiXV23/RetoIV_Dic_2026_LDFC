@@ -1,0 +1,43 @@
+/**
+ * ZONA COMPARTIDA: una línea por feature. Se agregan, no se reordenan.
+ * El orden de las que tienen `menu: true` es el orden del menú; en mobile, las 4 primeras van en la
+ * barra inferior y el resto en "Más".
+ */
+
+/**
+ * @typedef {Object} Ruta
+ * @property {string} patron  por ejemplo `partidos/:id`
+ * @property {string} titulo
+ * @property {string} [tituloDelegado]  si el delegado lo ve con otro nombre
+ * @property {string} [tituloCorto]  para la barra inferior de mobile, si el título no entra
+ * @property {import('./shared/ui/icono.js').NombreIcono} [icono]
+ * @property {boolean} [menu]  aparece en el menú
+ * @property {string} [seccion]  patrón del ítem del menú que se marca como activo (para rutas de detalle)
+ * @property {string} permiso  acción de `puede(...)` necesaria para entrar
+ * @property {string} [permisoMenu]  si para aparecer en el menú hace falta otra acción (por ejemplo, solo el cuerpo neutral)
+ * @property {() => Promise<{ render: (contenedor: HTMLElement, params: Record<string, string>) => unknown }>} cargar
+ */
+
+/** @type {Ruta[]} */
+export const rutas = [
+  // El inicio incluye el fixture, con acciones distintas según el rol.
+  { patron: "inicio", titulo: "Inicio", icono: "inicio", menu: true, permiso: "ver:inicio", cargar: () => import("./features/inicio/inicio.js") },
+  { patron: "fixture", titulo: "Fixture", seccion: "inicio", permiso: "ver:fixture", cargar: () => import("./features/inicio/inicio.js") },
+  // Listas de buena fe: la habilitación y las sanciones se ven en la misma lista, por equipo.
+  // El delegado ve "Mi equipo" (solo el suyo) y "Rivales" (la información pública de los demás).
+  { patron: "lista-buena-fe", titulo: "Listas de buena fe", tituloDelegado: "Mi equipo", tituloCorto: "Listas", icono: "lista", menu: true, permiso: "ver:lista-buena-fe", cargar: () => import("./features/lista-buena-fe/lista-buena-fe.js") },
+  { patron: "rivales", titulo: "Rivales", icono: "equipos", menu: true, permiso: "ver:rivales", cargar: () => import("./features/lista-buena-fe/lista-buena-fe.js") },
+  // Habilitaciones (consulta por fecha) no va en el menú: la habilitación se ve en las listas.
+  { patron: "habilitaciones", titulo: "Habilitaciones", seccion: "inicio", permiso: "ver:habilitaciones", cargar: () => import("./features/habilitaciones/habilitaciones.js") },
+  { patron: "tabla", titulo: "Tabla y goleadores", tituloCorto: "Tabla", icono: "tabla", menu: true, permiso: "ver:tabla", cargar: () => import("./features/tabla/tabla.js") },
+  // Pases: fuera del menú por ahora (pedido del 04/12/2026). La ruta sigue funcionando.
+  { patron: "pases", titulo: "Pases", icono: "pase", permiso: "ver:pases", cargar: () => import("./features/pases/pases.js") },
+  { patron: "contabilidad", titulo: "Pagos", icono: "dinero", menu: true, permiso: "ver:contabilidad", cargar: () => import("./features/contabilidad/contabilidad.js") },
+  { patron: "temporada", titulo: "Temporada", icono: "ajustes", menu: true, permiso: "ver:temporada", permisoMenu: "gestionar:temporada", cargar: () => import("./features/temporada/temporada.js") },
+  { patron: "equipos", titulo: "Equipos y canchas", icono: "equipos", menu: true, permiso: "ver:equipos", cargar: () => import("./features/equipos/equipos.js") },
+  { patron: "usuarios", titulo: "Usuarios", icono: "usuarios", menu: true, permiso: "ver:usuarios", cargar: () => import("./features/usuarios/usuarios.js") },
+  { patron: "partidos/:id", titulo: "Legajo del partido", seccion: "fixture", permiso: "ver:partidos", cargar: () => import("./features/partidos/legajo.js") },
+  { patron: "jugadores/:id", titulo: "Jugador", permiso: "ver:jugadores", cargar: () => import("./features/jugadores/jugador.js") },
+];
+
+export const HASH_INICIO = "#/inicio";

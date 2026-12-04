@@ -23,7 +23,9 @@ flowchart TD
 index.html                    # entrada a la demo
 src/
 ├── main.js                   # arranque: sesión, layout y router
+├── layout.js                 # header, buscador de jugador, menú lateral y barra inferior
 ├── rutas.js                  # declaración de rutas
+├── assets/                   # logo provisorio (C-24)
 ├── styles/                   # estilos globales
 │   ├── index.css             # solo @import de los demás CSS, en orden
 │   ├── tokens.css            # única fuente de colores, espacios, tipografía, sombras, motion
@@ -40,16 +42,21 @@ src/
 │   │   ├── habilitacion.js
 │   │   ├── sanciones.js
 │   │   ├── deuda.js
-│   │   └── tabla-posiciones.js
+│   │   ├── tabla-posiciones.js
+│   │   ├── fixture.js        # cruces por posición (plantilla supuesta, C-02)
+│   │   └── cedula.js         # normalización y dígito verificador
 │   └── data/                 # repositorios y persistencia
-│       └── seed/             # estado inicial ficticio
+│       ├── almacen.js        # única puerta a localStorage; no hay "eliminar", solo "anular"
+│       ├── habilitaciones.js # junta los datos y llama a la regla de dominio
+│       └── seed/             # estado inicial ficticio (simulacion.js arma el legajo de los partidos)
 ├── shared/ui/                # componentes visuales reutilizables
 │   ├── boton.js              # lógica del componente
 │   ├── boton.css             # estilos del componente
 │   └── …
 └── features/                 # módulos por función
-    ├── inicio/  temporada/  equipos/  lista-buena-fe/  pases/  jugadores/
-    ├── fixture/  partidos/  tabla/  sanciones/  habilitaciones/  contabilidad/  usuarios/
+    ├── login/  inicio/  temporada/  equipos/  lista-buena-fe/  pases/  jugadores/
+    ├── partidos/  tabla/  habilitaciones/  contabilidad/  usuarios/
+    │   (el fixture está en inicio/; las sanciones se cargan en jugadores/ y equipos/)
     └── <feature>/
         ├── <pantalla>.js     # lógica de pantalla
         └── <pantalla>.css    # estilos de pantalla
@@ -69,7 +76,7 @@ Los repositorios devuelven promesas para que las pantallas puedan usar la misma 
 1. Desde la raíz del repositorio, ejecutar las pruebas de reglas de dominio con Node 20 o superior.
 
    ```sh
-   node --test src/core/domain/
+   node --test 'src/core/domain/*.test.js'
    ```
 
 2. Iniciar el servidor local de desarrollo.

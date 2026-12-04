@@ -9,7 +9,7 @@
 
 ## Checklist (ver AGENTS.md)
 
-- [ ] `node --test src/core/domain/` pasa y la demo abre sin errores en consola
+- [ ] `node --test 'src/core/domain/*.test.js'` pasa y la demo abre sin errores en consola
 - [ ] Probado en 375 px y desktop, con rol cuerpo neutral y rol delegado
 - [ ] Solo tokens (sin colores, espacios ni duraciones hardcodeados) y CSS en su archivo (global, `ui-` o `f-`)
 - [ ] Animaciones según las reglas y probado con reduced motion

@@ -1,0 +1,95 @@
+/* Equipos y canchas: estilos de la pantalla, siempre bajo .f-equipos */
+
+.f-equipos__equipo {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+
+.f-equipos__seccion-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.f-equipos__form-acciones {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* Opciones de un equipo (diálogo de los tres puntos) */
+.f-equipos__opciones-equipo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Diálogo de sanciones al equipo */
+.f-equipos__opciones,
+.f-equipos__grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.f-equipos__leyenda {
+  margin-bottom: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-brand-2);
+}
+
+.f-equipos__opcion {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--hit-min);
+  cursor: pointer;
+}
+
+.f-equipos__opcion input {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  accent-color: var(--color-primary);
+}
+
+.f-equipos__error {
+  color: var(--color-danger);
+}
+
+.f-equipos__error:empty {
+  display: none;
+}
+
+.f-equipos__vigentes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.f-equipos__lista-vigentes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.f-equipos__vigente {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}

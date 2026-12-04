@@ -6,13 +6,19 @@ Borrador para revisar la navegación, la jerarquía y los formularios de la demo
 
 Las pestañas agrupan los accesos de uso frecuente. El buscador permanece visible en el encabezado y devuelve el estado para el partido o la fecha seleccionados. Acepta nombre o número, y cédula dentro de los permisos del perfil.
 
-| Pestaña | Contenido | Accesos |
+Menú implementado en la demo (acordado con la Liga el 04/12/2026):
+
+| Pestaña | Quién la ve | Contenido |
 | --- | --- | --- |
-| Inicio | Próximos partidos y alertas. | Abre el legajo del encuentro. El delegado ve primero sus propios partidos. |
-| Fixture | Jornada actual y filtros por equipo y fecha. | Abre el legajo o sus acciones de programación. |
-| Jugadores | Lista de buena fe y búsqueda por datos permitidos. | Abre el detalle, la inscripción y los pases. |
-| Tabla | Posiciones y goleadores, con selector de competencia y jornada. | Lleva al legajo de origen del resultado. |
-| Más | Lista de pantallas adicionales disponibles para el perfil. | Agrupa temporada, clubes, canchas, contabilidad, sanciones, habilitaciones y deuda según la cuenta. |
+| Inicio | Todos | El fixture, con la próxima fecha primero. Cada partido abre su legajo; el cuerpo neutral lo programa o suspende desde los tres puntos. |
+| Listas de buena fe | Cuerpo neutral | Lista de un equipo o de todos, con la habilitación y la sanción de cada jugador. Inscripción y «Validar lista». |
+| Mi equipo | Delegado | La lista de su equipo: inscribir y presentar documentación. |
+| Rivales | Delegado | Las listas de los demás equipos (nombre, número, habilitación y sanción), empezando por el próximo rival. |
+| Tabla | Todos | Posiciones y goleadores por temporada o rueda. |
+| Pagos | Cuerpo neutral | Cobros (flecha verde) y pagos (flecha roja). Un cobro puede cancelar lo que debe un equipo. |
+| Temporada, Equipos y canchas, Usuarios | Cuerpo neutral | Parámetros, equipos (con sus multas y sanciones al cuerpo técnico) y cuentas. |
+
+Las sanciones de jugadores y el fallo del Tribunal se cargan en la ficha del jugador. Pases queda oculto por ahora.
 
 En escritorio se usa un menú lateral. En mobile se conserva el nombre y orden de las pestañas en la barra inferior. Las [reglas de UX](../AGENTS.md#reglas-de-ux) fijan la profundidad de navegación y la [matriz de permisos](03-ingenieria-de-requisitos.md#permisos-de-consulta-de-la-demo) determina qué acciones y datos se muestran.
 
