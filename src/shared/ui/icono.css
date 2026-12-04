@@ -1,0 +1,25 @@
+/* ui-icono: tamaño de los íconos de línea */
+
+.ui-icono {
+  flex-shrink: 0;
+}
+
+.ui-icono--sm {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.ui-icono--md {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+
+.ui-icono--lg {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+}
+
+.ui-icono--xl {
+  width: var(--icon-xl);
+  height: var(--icon-xl);
+}

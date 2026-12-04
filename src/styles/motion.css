@@ -1,0 +1,130 @@
+/*
+ * Animaciones compartidas. Solo transform y opacity.
+ * No se anima: cambio de tab, navegación del menú, filtros, orden, paginación ni acciones de teclado.
+ */
+
+@keyframes m-overlay-entrar {
+  from {
+    opacity: 0;
+    transform: scale(var(--overlay-scale));
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes m-overlay-salir {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(var(--overlay-scale));
+  }
+}
+
+@keyframes m-fundido-entrar {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes m-fundido-salir {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes m-subir-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(var(--enter-distance));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes m-subir-salir {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(var(--enter-distance));
+  }
+}
+
+/* Feedback de error: shake corto y único */
+@keyframes m-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(calc(var(--shake-distance) * -1));
+  }
+  75% {
+    transform: translateX(var(--shake-distance));
+  }
+}
+
+/* Loaders: linear */
+@keyframes m-girar {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes m-latido {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.m-shake {
+  animation: m-shake var(--dur-shake) var(--ease-in-out) 1;
+}
+
+/*
+ * Stagger de listas: solo en la primera carga de una pantalla, 30 ms por ítem y como máximo 8.
+ * Se pone la clase .m-lista en el contenedor la primera vez que se pinta, y se saca en las siguientes.
+ */
+.m-lista > * {
+  animation: m-subir-entrar var(--dur-panel) var(--ease-out) both;
+}
+
+.m-lista > :nth-child(2) { animation-delay: calc(var(--stagger) * 1); }
+.m-lista > :nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
+.m-lista > :nth-child(4) { animation-delay: calc(var(--stagger) * 3); }
+.m-lista > :nth-child(5) { animation-delay: calc(var(--stagger) * 4); }
+.m-lista > :nth-child(6) { animation-delay: calc(var(--stagger) * 5); }
+.m-lista > :nth-child(7) { animation-delay: calc(var(--stagger) * 6); }
+.m-lista > :nth-child(n + 8) { animation-delay: calc(var(--stagger) * 7); }
+
+/* Reduced motion: apaga todas las animaciones. No hace falta repetirlo en cada componente. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important; /* única excepción a "sin !important": regla global de accesibilidad */
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,120 @@
+/*
+ * Tokens de diseño: única fuente de colores, espacios, tipografía, sombras y motion.
+ * Ningún otro archivo escribe colores hex, px de espaciado, sombras ni duraciones sueltas.
+ * Si falta un token, se agrega acá (en una PR aparte).
+ */
+:root {
+  /* Marca. TODO(C-24): provisorios hasta tener los códigos oficiales. */
+  --color-brand: #FF6600;            /* naranja del logo: solo decorativo (2,9:1 contra blanco) */
+  --color-primary: #B84700;          /* botones y links: 5,3:1 con texto blanco */
+  --color-primary-hover: #9A3B00;
+  --color-primary-soft: #FFF1E8;
+  --color-primary-contrast: #FFFFFF;
+  --color-brand-2: #0B2A7A;          /* azul profundo: uso mínimo (títulos de sección) */
+
+  /* Neutros (grises fríos) */
+  --color-bg: #F5F6F8;
+  --color-surface: #FFFFFF;
+  --color-surface-2: #EEF0F3;
+  --color-border: #DDE1E6;
+  --color-border-strong: #C3C9D1;
+  --color-text: #1B1F24;
+  --color-text-muted: #5B6470;
+  --color-overlay: rgb(15 20 25 / 0.45);
+
+  /* Estado: siempre acompañado de ícono y texto */
+  --color-success: #1E7A3E;
+  --color-success-soft: #E6F4EA;
+  --color-warning: #8A5A00;          /* ámbar oscuro, no se confunde con el naranja de marca */
+  --color-warning-soft: #FFF4D6;
+  --color-danger: #B42318;
+  --color-danger-soft: #FDECEA;
+  --color-info: #1D5FA8;
+  --color-info-soft: #E8F1FB;
+
+  /* Espacio: escala de 4 px */
+  --space-0: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* Tipografía: fuente del sistema hasta tener branding */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --text-xs: 0.75rem;   /* 12 */
+  --text-sm: 0.875rem;  /* 14 */
+  --text-md: 1rem;      /* 16, base */
+  --text-lg: 1.125rem;  /* 18 */
+  --text-xl: 1.375rem;  /* 22 */
+  --text-2xl: 1.75rem;  /* 28 */
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Radio */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+
+  /* Bordes */
+  --border-width: 1px;
+  --border-width-strong: 3px;
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 2px;
+
+  /* Elevación: una sola fuente de luz, desde arriba. card < dropdown < dialog */
+  --shadow-1: 0 1px 2px rgb(15 20 25 / 0.06), 0 1px 3px rgb(15 20 25 / 0.08);
+  --shadow-2: 0 4px 8px rgb(15 20 25 / 0.08), 0 2px 4px rgb(15 20 25 / 0.06);
+  --shadow-3: 0 12px 28px rgb(15 20 25 / 0.16), 0 4px 10px rgb(15 20 25 / 0.08);
+
+  /* Motion */
+  --dur-micro: 150ms;
+  --dur-overlay: 200ms;
+  --dur-overlay-salida: 150ms;       /* ~75 % de la entrada */
+  --dur-panel: 250ms;
+  --dur-page: 300ms;
+  --dur-shake: 300ms;
+  --dur-loader: 1200ms;
+  --stagger: 30ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --press-scale: 0.97;
+  --overlay-scale: 0.96;
+  --shake-distance: 6px;
+  --enter-distance: 8px;
+
+  /* Tamaños. Breakpoints: 600, 900 y 1200 px (en @media se escriben literales: CSS no acepta variables ahí). */
+  --hit-min: 44px;
+  --content-max: 1200px;
+  --header-height: 64px;
+  --bottom-bar-height: 64px;
+  --sidebar-width: 232px;
+  --search-max: 480px;
+  --dialog-max: 480px;
+  --dialog-max-ancho: 760px;
+  --menu-min: 220px;
+  --toast-max: 420px;
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+  --icon-xl: 40px;
+  --escudo-sm: 24px;
+  --escudo-md: 32px;
+  --logo-header: 36px;
+  --logo-login: 200px;
+  --logo-login-movil: 120px;
+
+  /* Capas */
+  --z-nav: 10;
+  --z-dropdown: 20;
+  --z-dialog: 30;
+  --z-toast: 40;
+}

@@ -1,0 +1,50 @@
+.f-habilitaciones__consulta {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.f-habilitaciones__consultar {
+  display: grid;
+  align-self: end;
+}
+
+.f-habilitaciones__ayuda {
+  grid-column: 1 / -1;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.f-habilitaciones__filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.f-habilitaciones__motivos {
+  padding-left: var(--space-5);
+}
+
+.f-habilitaciones [data-alertas] {
+  display: grid;
+  gap: var(--space-3);
+}
+
+@media (max-width: 599px) {
+  .f-habilitaciones__filtros {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (min-width: 600px) {
+  .f-habilitaciones__consulta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .f-habilitaciones__consulta {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr) auto;
+  }
+}

@@ -1,0 +1,74 @@
+/* ui-dialogo: modal sobre <dialog>, con el fondo oscurecido (staging) */
+
+.ui-dialogo {
+  width: min(100% - var(--space-6), var(--dialog-max));
+  margin: auto;
+  padding: var(--space-5);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-3);
+}
+
+.ui-dialogo[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  animation: m-overlay-entrar var(--dur-overlay) var(--ease-out) both;
+}
+
+.ui-dialogo::backdrop {
+  background: var(--color-overlay);
+  animation: m-fundido-entrar var(--dur-overlay) var(--ease-out) both;
+}
+
+.ui-dialogo--saliendo[open] {
+  animation: m-overlay-salir var(--dur-overlay-salida) var(--ease-in) both;
+}
+
+.ui-dialogo--saliendo::backdrop {
+  animation: m-fundido-salir var(--dur-overlay-salida) var(--ease-in) both;
+}
+
+.ui-dialogo__titulo {
+  font-size: var(--text-xl);
+}
+
+.ui-dialogo__texto {
+  color: var(--color-text-muted);
+}
+
+.ui-dialogo__acciones {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.ui-dialogo--ancho {
+  width: min(100% - var(--space-4), var(--dialog-max-ancho));
+}
+
+.ui-dialogo__encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.ui-dialogo__cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-height: calc(100dvh - var(--space-7) * 3);
+  overflow-y: auto;
+}
+
+/* Formularios dentro del diálogo: acciones al pie */
+.ui-dialogo__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
