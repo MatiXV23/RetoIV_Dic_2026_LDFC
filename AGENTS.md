@@ -6,97 +6,21 @@ El objetivo es que la app parezca **hecha por una sola mano** aunque la hagan va
 
 ## Antes de tocar algo
 
-1. Leé [PLAN.md](PLAN.md): alcance, roles, modelo de datos y, sobre todo, la tabla **"Pendiente de confirmar"**.
+1. Leé el [plan de la demo](PLAN.md) para ubicar el alcance y las decisiones abiertas. Consultá la [ingeniería de requisitos](docs/03-ingenieria-de-requisitos.md) y el [modelo del sistema](docs/04-modelado-del-sistema.md) para trabajar sobre reglas y datos.
 2. Leé [docs/principios-ux-animacion.md](docs/principios-ux-animacion.md). Las reglas de [Estética y UX](#estética-y-ux) de este archivo son su versión concreta.
 3. Fijate en qué iteración y qué feature te toca (PLAN.md → Plan de iteraciones), y trabajá solo dentro de esa zona.
 
 ## Qué es el proyecto
 
-Una **demo solo front-end** para gestionar la Liga Salteña de Fútbol Comercial: temporadas, fixture, legajo digital de partidos, lista de buena fe, pases, sanciones, habilitaciones, contabilidad y alertas por partido.
-
-- **Stack: HTML, CSS y JavaScript puros** (módulos ES). Sin frameworks, sin dependencias y sin paso de build.
-- No hay backend. Los datos son ficticios y se guardan en memoria y en `localStorage`.
-- Hay dos roles: **cuerpo neutral** (acceso total) y **delegado** (su equipo más información pública de los demás, sin datos personales ni deudas ajenas).
-- El cliente pidió algo **muy sencillo**: pestañas, pocos pasos, nada rebuscado. Ante la duda, la opción más simple gana.
-
-### Demo en JS, producto en Angular
-
-La demo sirve para validar con el cliente qué hace la app y cómo se ve. **El producto final lo hace el equipo de desarrollo en Angular.** Por eso:
-
-**Lo que sí se cuida, porque se reutiliza tal cual**
-- **El CSS**, dividido igual que en Angular: estilos globales (tokens, base, motion, layout) y **un archivo CSS por componente o pantalla**.
-- **Las reglas de dominio** (`core/domain`): funciones puras, documentadas con JSDoc y con tests. Pasan casi sin cambios a TypeScript.
-
-**Lo que no se hace: el trabajo del equipo de Angular**
-- Nada de mini-frameworks propios: sin sistema de componentes, sin inyección de dependencias, sin estado reactivo casero, sin imitar la sintaxis de Angular.
-- Las pantallas son **funciones simples que devuelven HTML** y escuchan eventos. El código de pantalla es descartable; el CSS y el dominio no.
+Consultá el [alcance de la demo](PLAN.md#alcance) y la [arquitectura y transición al producto](docs/07-diseno-tecnico-y-arquitectura.md).
 
 ## Comandos
 
-No hay nada que instalar. Hace falta un servidor estático, porque los módulos ES no funcionan abriendo el archivo directo:
-
-```bash
-python3 -m http.server 8080
-```
-
-Y abrir `http://localhost:8080`. Para los tests de las reglas de dominio, con Node 20 o superior y el runner nativo de Node, sin dependencias:
-
-```bash
-node --test 'src/core/domain/*.test.js'
-```
+Seguí el [procedimiento para ejecutar y verificar la demo](docs/07-diseno-tecnico-y-arquitectura.md#ejecución-y-verificación-cuando-exista-la-demo).
 
 ## Estructura
 
-```
-index.html                    # ZONA COMPARTIDA: carga src/styles/index.css y src/main.js
-src/
-├── main.js                   # arranque: sesión, layout y router
-├── layout.js                 # ZONA COMPARTIDA: header, buscador de jugador, menú lateral y barra inferior
-├── rutas.js                  # ZONA COMPARTIDA: una línea por feature (se arma en iteración 0)
-├── assets/                   # logo provisorio (C-24)
-├── styles/                   # ZONA COMPARTIDA: estilos globales
-│   ├── index.css             # solo @import de los demás CSS, en orden
-│   ├── tokens.css            # única fuente de colores, espacios, tipografía, sombras, motion
-│   ├── base.css              # reset, tipografía base, foco visible
-│   ├── motion.css            # utilidades de animación + prefers-reduced-motion
-│   └── layout.css            # header, pestañas, barra inferior mobile
-├── core/                     # ZONA COMPARTIDA
-│   ├── html.js               # template tag html`` que ESCAPA lo interpolado
-│   ├── router.js             # router por hash (#/fixture, #/partidos/par-01)
-│   ├── formato.js            # fechas, montos (UYU), cédula
-│   ├── auth/                 # sesion.js (simulada), permisos.js
-│   ├── domain/               # reglas de negocio PURAS, sin DOM (+ *.test.js)
-│   │   ├── modelos.js        # @typedef JSDoc de todas las entidades
-│   │   ├── habilitacion.js
-│   │   ├── sanciones.js
-│   │   ├── deuda.js
-│   │   ├── tabla-posiciones.js
-│   │   ├── fixture.js        # cruces por posición (plantilla supuesta, C-02)
-│   │   └── cedula.js         # normalización y dígito verificador
-│   └── data/                 # repositorios: funciones async sobre localStorage
-│       ├── almacen.js        # única puerta a localStorage; no hay "eliminar", solo "anular"
-│       ├── habilitaciones.js # junta los datos y llama a la regla de dominio (no la reimplementa)
-│       └── seed/             # datos ficticios, UN archivo por entidad (simulacion.js arma el legajo de los partidos)
-├── shared/ui/                # ZONA COMPARTIDA: componentes visuales reutilizables
-│   ├── boton.js              # función que devuelve el HTML del componente
-│   ├── boton.css             # sus estilos, solo con clases .ui-boton…
-│   └── …
-└── features/                 # una carpeta por feature; cada una es de quien la tiene asignada
-    ├── login/  inicio/  temporada/  equipos/  lista-buena-fe/  pases/  jugadores/
-    ├── partidos/  tabla/  sanciones/  habilitaciones/  contabilidad/  usuarios/   (el fixture está dentro de inicio/)
-    └── <feature>/
-        ├── <pantalla>.js     # export function render(contenedor, params)
-        └── <pantalla>.css    # estilos de esa pantalla, bajo la clase raíz .f-<feature>
-```
-
-**Cómo se pasa a Angular** (es solo una guía; la migración la hace el equipo de desarrollo):
-
-| En la demo | En Angular |
-|---|---|
-| `styles/tokens.css`, `base.css`, `motion.css` | Estilos globales del proyecto. |
-| `shared/ui/<x>.css` y `features/<f>/<pantalla>.css` | El CSS de cada componente. |
-| `core/domain/*.js` con JSDoc | Archivos `.ts` con los mismos nombres. |
-| `core/data/*.js` | Los servicios que hablen con el backend. |
+El [árbol de archivos previsto](docs/07-diseno-tecnico-y-arquitectura.md#estructura-prevista) muestra dónde vive cada módulo. La [coordinación de cambios](#trabajo-en-paralelo) identifica las zonas compartidas.
 
 ### Reglas de dependencias
 
@@ -104,19 +28,17 @@ src/
 - `shared/ui` no conoce el dominio: recibe datos por parámetro y devuelve HTML.
 - `core/domain` es JavaScript puro: **sin DOM, sin `localStorage`, sin `fetch`**. Solo recibe datos y devuelve resultados, así se testea con Node.
 - Las pantallas **nunca** leen `seed/` ni `localStorage` directo: usan los repositorios de `core/data`.
-  - Los repositorios devuelven **Promesas** aunque hoy lean `localStorage`. Así, cuando haya backend, cambia solo su implementación.
 
 ## Convenciones de código
 
 **Lenguaje y módulos**
 - JavaScript moderno con **módulos ES** (`import` y `export`), `"use strict"` implícito, sin `var`.
-- Sin dependencias externas ni CDNs. Si algo parece necesitar una librería, se habla primero.
+- Respetá el [stack de la demo](docs/07-diseno-tecnico-y-arquitectura.md#arquitectura-de-la-demo). Coordiná con el equipo antes de incorporar una dependencia, un framework o un recurso de CDN.
 
 **Tipos y nombres**
 - **Tipos con JSDoc:**
   - las entidades se declaran con `@typedef` en `core/domain/modelos.js`;
   - las funciones de dominio y de `shared/ui` documentan parámetros y retorno.
-  - Esto reemplaza a TypeScript en la demo y facilita el pasaje.
 - **Nombres del dominio en español**, sin tildes ni ñ en identificadores. Ejemplos: `Jugador`, `Inscripcion`, `Sancion`, `numeroLsf`, `anio`.
 - Archivos en `kebab-case`: `lista-buena-fe.js`, `tabla-posiciones.css`.
 
@@ -133,13 +55,9 @@ src/
 **Reglas transversales**
 - Permisos: **centralizados** en `core/auth/permisos.js`, con una función tipo `puede(usuario, accion, recurso)`. Ninguna pantalla compara strings de rol.
 - Reglas de negocio: se escriben como funciones puras en `core/domain`, **con tests** (`*.test.js` con `node:test`).
-  - La habilitación se calcula **solo** en `habilitacion.js`. Si otra pantalla la necesita, llama a esa función; no la reimplementa.
-  - Siempre recibe la **fecha o el partido** y usa los datos vigentes en ese momento. Ante una protesta hay que saber si el jugador estaba habilitado ese día.
-  - En búsquedas, legajos y alertas, el delegado ve el estado permitido del rival. Los motivos privados de deuda o documentación se filtran según C-18 y C-21.
-- **Parámetros por temporada:** montos (inscripción, pase, UM, confirmación), umbrales de tarjetas, escala de multas y plazos viven en la `Temporada`. **Nunca** se escriben fijos en el código, porque el reglamento cambia cada año.
-- **Nada se borra:** ni sanciones, ni movimientos, ni inscripciones, ni partidos.
-  - Los registros se **anulan** con motivo, responsable y fecha, y siguen visibles en el historial.
-  - Es un requisito del estatuto (conservar el historial) y del cliente (transparencia).
+  - Centralizá el cálculo en `habilitacion.js`. Su contrato debe seguir la [regla de habilitación](docs/03-ingenieria-de-requisitos.md#regla-de-habilitación).
+  - Aplicá la [matriz de permisos](docs/03-ingenieria-de-requisitos.md#permisos-de-consulta-de-la-demo) también en el buscador, el legajo y las alertas.
+- Implementá los [parámetros de temporada y la trazabilidad de cambios](docs/03-ingenieria-de-requisitos.md#reglas-de-negocio) en las funciones de dominio.
 - Suposiciones: si una regla depende de algo de la tabla "Pendiente de confirmar" de PLAN.md, se implementa la suposición documentada y se marca con `// TODO(C-xx): <qué falta confirmar>`.
 
 ### Reglas de CSS
@@ -261,10 +179,9 @@ Salen de los principios 1 a 12 y del 20.
 Salen de los principios 13 a 19 y del pedido del cliente.
 
 **Sencillez (pedido del cliente)**
-- La navegación es plana, por **pestañas**.
+- Aplicá el [mapa de navegación](docs/05-diseno-funcional.md#navegación).
 - Cualquier dato tiene que estar a **2 o 3 toques** del inicio.
 - Nada de menús anidados ni pantallas intermedias que no aportan.
-- El **buscador de jugador** (nombre, cédula o número) está siempre visible. Muestra el estado de habilitación en el mismo resultado, sin tener que entrar al detalle.
 - Las listas largas tienen búsqueda y filtros arriba, más paginación o scroll virtual. Nunca se cargan todos los ítems de golpe sin forma de filtrar.
 
 **Fitts y áreas de toque**
@@ -293,8 +210,6 @@ Salen de los principios 13 a 19 y del pedido del cliente.
 - Se normaliza internamente y la salida se muestra siempre en el mismo formato.
 
 **Jakob**
-- El logo arriba a la izquierda lleva al inicio.
-- Menú lateral en desktop y barra inferior en mobile, con 5 ítems como máximo.
 - La búsqueda (lupa) va arriba de cada lista.
 - Las tablas se ordenan haciendo click en el encabezado.
 
@@ -364,28 +279,22 @@ El objetivo es que dos personas trabajen a la vez sin pisarse.
 6. **Rutas y estilos:** en la iteración 0 se registran **todas** las features en `src/rutas.js` (una línea cada una) y sus CSS en `src/styles/index.css`. Después cada persona trabaja solo dentro de su carpeta `features/<feature>/`.
 7. **Datos semilla:** un archivo por entidad con IDs estables. Agregar datos se hace al final del archivo. No se reordena ni se reformatea.
 8. **Formato:** respetá el `.editorconfig` (2 espacios, LF) y el estilo del archivo que tocás. No reformatees, renombres ni muevas archivos que no son parte de tu tarea.
-9. **Sin dependencias:** no se agregan librerías, frameworks, CDNs ni `package.json` sin acordarlo antes.
+9. **Dependencias:** seguí las [convenciones de código](#convenciones-de-código) antes de cambiar la configuración del proyecto.
 10. **Commits:** Conventional Commits en español, por ejemplo `feat(sanciones): descontar fechas cumplidas` o `fix(jugadores): validar dígito de cédula`.
 
 ### Checklist antes de abrir una PR
 
-- [ ] `node --test 'src/core/domain/*.test.js'` pasa y la demo abre sin errores en consola.
-- [ ] Probado en 375 px y en desktop, con los **dos roles** (cuerpo neutral y delegado).
-- [ ] Sin montos ni umbrales fijos en el código: salen de los parámetros de la temporada.
-- [ ] Nada se borra: los registros se anulan con motivo.
-- [ ] Sin colores, espacios ni duraciones hardcodeados; todo con tokens.
-- [ ] Animaciones según las reglas, y probado con *reduced motion*.
-- [ ] Reglas nuevas de negocio en `core/domain` con tests.
-- [ ] Suposiciones marcadas con `TODO(C-xx)`. Si apareció una nueva duda, se agregó a la tabla de PLAN.md.
-- [ ] Sin datos personales reales.
+- [ ] Comprobé la [ejecución y verificación](docs/07-diseno-tecnico-y-arquitectura.md#ejecución-y-verificación-cuando-exista-la-demo) y los [casos de validación aplicables](docs/06-validacion-con-el-cliente.md#escenarios-para-revisar).
+- [ ] Revisé el cambio contra las [reglas de negocio](docs/03-ingenieria-de-requisitos.md#reglas-de-negocio), las [convenciones de código](#convenciones-de-código) y las [reglas de diseño](#estética-y-ux).
+- [ ] Apliqué la [política de datos y privacidad](#datos-y-privacidad).
 
 ## Datos y privacidad
 
-El repo es **público**.
+El repositorio es **público**. Las planillas reales tienen cédulas y datos personales, protegidos por la Ley 18.331 de Protección de Datos Personales. La Liga solicitó restringir el acceso a la información personal de los jugadores.
 
-- No se suben cédulas, nombres ni datos reales: se anonimizan antes.
-- Los originales van en `docs/_privado/` (ignorado por git) o fuera del repo.
-- En el seed, los jugadores y los datos personales son siempre ficticios. Los nombres de los equipos reales sí se pueden usar (PLAN.md, D-05).
+- Anonimizá las muestras antes de subirlas. Sustituí cédulas y nombres de jugadores, y omití los nombres de las personas entrevistadas.
+- Guardá los originales en `docs/_privado/`, que Git ignora, o fuera del repositorio.
+- Usá jugadores y datos personales ficticios en el seed. El uso de nombres públicos de equipos se rige por [D-05](PLAN.md#decisiones-abiertas-del-equipo-internas).
 
 ## Para agentes de IA
 
@@ -394,7 +303,7 @@ El repo es **público**.
   - Si está en "Pendiente de confirmar", usá la suposición documentada y marcala con `TODO(C-xx)`.
   - Si no está, preguntá a la persona y proponé agregarla a la tabla.
 - Quedate dentro de la carpeta de la feature de la tarea. Si hace falta tocar zona compartida, decilo y separalo en otro cambio.
-- No agregues dependencias ni frameworks, no cambies la configuración del proyecto y no reformatees archivos sin que te lo pidan.
-- No construyas abstracciones que imiten un framework (componentes con ciclo de vida, inyección de dependencias, estado reactivo propio). La demo es simple a propósito: el producto en Angular lo hace el equipo de desarrollo.
+- Seguí las [convenciones de código](#convenciones-de-código) para las dependencias. Limitá los cambios de configuración y formato a los archivos y decisiones que correspondan a la tarea.
+- Usá funciones simples para las pantallas. El stack de la demo prescinde de ciclos de vida de componentes, inyección de dependencias y estado reactivo propio.
 - Reutilizá `shared/ui` y los tokens. Antes de escribir CSS nuevo, buscá cómo se resolvió algo parecido en otra pantalla.
 - Si cambia el alcance o se confirma algo, actualizá PLAN.md: la tabla de pendientes y el historial.

@@ -1,0 +1,129 @@
+# 07. Diseño técnico y arquitectura
+
+Documento de referencia para implementar la demo. El [plan](../PLAN.md#alcance) define qué entra en la entrega y la [validación con la Liga](06-validacion-con-el-cliente.md) registra las decisiones que siguen abiertas.
+
+## Arquitectura de la demo
+
+La demo usa HTML, CSS y JavaScript puros, módulos ES y un enrutador por hash. Un servidor estático entrega los archivos sin paso de compilación, backend ni dependencias externas. La sesión simulada permite probar los [permisos previstos](03-ingenieria-de-requisitos.md#permisos-de-consulta-de-la-demo) con el estado de ejemplo.
+
+```mermaid
+flowchart TD
+    HOST["Servidor estático"] --> APP["Navegador: arranque y rutas"]
+    APP --> UI["Pantallas por función"]
+    UI --> SHARED["Componentes reutilizables y estilos"]
+    UI --> SESSION["Sesión simulada y permisos"]
+    UI --> DATA["Repositorios asíncronos"]
+    UI --> DOMAIN["Reglas de dominio puras"]
+    DATA --> STORAGE["localStorage y datos iniciales ficticios"]
+```
+
+### Estructura prevista
+
+```
+index.html                    # entrada a la demo
+src/
+├── main.js                   # arranque: sesión, layout y router
+├── layout.js                 # header, buscador de jugador, menú lateral y barra inferior
+├── rutas.js                  # declaración de rutas
+├── assets/                   # logo provisorio (C-24)
+├── styles/                   # estilos globales
+│   ├── index.css             # solo @import de los demás CSS, en orden
+│   ├── tokens.css            # única fuente de colores, espacios, tipografía, sombras, motion
+│   ├── base.css              # reset, tipografía base, foco visible
+│   ├── motion.css            # utilidades de animación + prefers-reduced-motion
+│   └── layout.css            # header, pestañas, barra inferior mobile
+├── core/                     # infraestructura y dominio
+│   ├── html.js               # plantillas HTML
+│   ├── router.js             # router por hash (#/fixture, #/partidos/par-01)
+│   ├── formato.js            # fechas, montos (UYU), cédula
+│   ├── auth/                 # sesion.js (simulada), permisos.js
+│   ├── domain/               # reglas de negocio PURAS, sin DOM (+ *.test.js)
+│   │   ├── modelos.js        # @typedef JSDoc de todas las entidades
+│   │   ├── habilitacion.js
+│   │   ├── sanciones.js
+│   │   ├── deuda.js
+│   │   ├── tabla-posiciones.js
+│   │   ├── fixture.js        # cruces por posición (plantilla supuesta, C-02)
+│   │   └── cedula.js         # normalización y dígito verificador
+│   └── data/                 # repositorios y persistencia
+│       ├── almacen.js        # única puerta a localStorage; no hay "eliminar", solo "anular"
+│       ├── habilitaciones.js # junta los datos y llama a la regla de dominio
+│       └── seed/             # estado inicial ficticio (simulacion.js arma el legajo de los partidos)
+├── shared/ui/                # componentes visuales reutilizables
+│   ├── boton.js              # lógica del componente
+│   ├── boton.css             # estilos del componente
+│   └── …
+└── features/                 # módulos por función
+    ├── login/  inicio/  temporada/  equipos/  lista-buena-fe/  pases/  jugadores/
+    ├── partidos/  tabla/  habilitaciones/  contabilidad/  usuarios/
+    │   (el fixture está en inicio/; las sanciones se cargan en jugadores/ y equipos/)
+    └── <feature>/
+        ├── <pantalla>.js     # lógica de pantalla
+        └── <pantalla>.css    # estilos de pantalla
+```
+
+Los repositorios devuelven promesas para que las pantallas puedan usar la misma interfaz cuando cambie la persistencia. Consultá las [reglas de dependencias](../AGENTS.md#reglas-de-dependencias) para los límites entre capas y el [modelo del sistema](04-modelado-del-sistema.md) para las relaciones entre entidades.
+
+### Almacenamiento de la demo
+
+- Usar las [convenciones de identificadores, fechas y montos](../AGENTS.md#convenciones-de-código) al persistir y presentar datos.
+- Guardar el monto generado y el parámetro aplicado en cada ejemplo contable. El historial de cambios sigue los [estados del modelo](04-modelado-del-sistema.md#estados-e-historial).
+- La información queda en el navegador y en el origen donde se ejecuta la demo. Cada dispositivo tiene su juego de datos. Usar el reinicio de la demo para recuperar el conjunto ficticio inicial antes de una revisión.
+- Publicar solo los archivos de ejecución y el conjunto de ejemplo. Para el material de origen, aplicar la [política de datos y privacidad](../AGENTS.md#datos-y-privacidad).
+
+## Ejecución y verificación cuando exista la demo
+
+1. Desde la raíz del repositorio, ejecutar las pruebas de reglas de dominio con Node 20 o superior.
+
+   ```sh
+   node --test 'src/core/domain/*.test.js'
+   ```
+
+2. Iniciar el servidor local de desarrollo.
+
+   ```sh
+   python3 -m http.server 8080 --bind 127.0.0.1
+   ```
+
+3. Abrir `http://127.0.0.1:8080` y comprobar que carguen hojas de estilo, módulos, imágenes y rutas. Desde otra terminal, una comprobación básica es `curl -fsS http://127.0.0.1:8080/index.html > /dev/null`.
+4. Ejecutar los casos disponibles del [guion de validación](06-validacion-con-el-cliente.md#escenarios-para-revisar) según los [criterios de accesibilidad y mobile](../AGENTS.md#accesibilidad-y-mobile). Revisar una recarga, el reinicio y los errores de permisos.
+5. Una vez acordado el alojamiento en [D-01](../PLAN.md#decisiones-abiertas-del-equipo-internas), publicar los recursos de la demo y comprobar la URL de prueba, la navegación por hash y la carga de archivos. Registrar la versión mostrada a la Liga.
+
+## Evolución al producto
+
+El equipo de desarrollo implementará el producto en Angular. Las pantallas de la demo sirven como referencia para los flujos. La persistencia compartida requerirá un servicio y su diseño sigue abierto.
+
+| En la demo | Uso previsto en Angular |
+| --- | --- |
+| Estilos globales | Reutilizar la base de tokens, estilos principales, animación y layout. |
+| CSS de cada pantalla o componente | Trasladar los estilos en archivos por componente. |
+| Funciones puras del dominio con JSDoc | Adaptarlas a TypeScript con sus pruebas. |
+| Repositorios de datos | Sustituir la persistencia local por servicios que consulten el backend. |
+
+### Esquema propuesto para el producto
+
+```mermaid
+flowchart LR
+    USERS["Cuerpo neutral y delegados"] --> ANGULAR["Interfaz Angular"]
+    ANGULAR --> SERVICE["API y dominio por definir"]
+    SERVICE --> DATABASE["Datos operativos"]
+    SERVICE --> FILES["Adjuntos de acceso restringido"]
+    SERVICE --> IDENTITY["Identidad por definir"]
+```
+
+| Área | Decisión o controles por definir |
+| --- | --- |
+| API y reglas | Acordar contrato, versionado y validación de entradas. Probar en el servicio las [reglas de negocio](03-ingenieria-de-requisitos.md#reglas-de-negocio) que afectan habilitaciones, sanciones, saldos y correcciones. |
+| Identidad y autorización | Elegir el mecanismo de autenticación y quién administra las cuentas. Aplicar en el servicio la [matriz de permisos](03-ingenieria-de-requisitos.md#permisos-de-consulta-de-la-demo) según el alcance aprobado para el producto. |
+| Datos y adjuntos | Elegir la persistencia transaccional y el almacenamiento restringido de formularios, fotos y fallos. Guardar el vínculo con el registro, la fecha de efecto y el origen. Acordar retención, acceso y recuperación (C-22). |
+| Integraciones | Confirmar si se requiere verificación institucional de participaciones externas, avisos o pagos. Precisar sistema de origen, autorización, alcance y tratamiento cuando no haya conectividad. |
+| Entornos y despliegue | Designar responsables de desarrollo, prueba y producción. Acordar proveedor, control de acceso, secretos, actualizaciones y procedimiento de reversión. |
+| Copias y recuperación | Definir frecuencia, conservación, pérdida máxima y tiempo de recuperación aceptables. Comprobar una restauración de datos y adjuntos con evidencia antes de operar en producción. |
+
+## Migración y verificación de datos
+
+1. **Inventariar.** Identificar qué temporadas, equipos y carpetas están cubiertos por planillas, escaneos y otros registros. Anotar el responsable de la fuente.
+2. **Mapear.** Definir cómo se reconocen un jugador, su inscripción y un partido. Revisar si el número de lista cambia por temporada o club (C-05). Conservar el vínculo con documento, registro de origen y fecha.
+3. **Ensayar.** Importar una muestra anonimizada que incluya partidos, tarjetas, sanciones y movimientos relacionados. Registrar faltantes, duplicados y conflictos con un identificador de prueba reproducible.
+4. **Conciliar.** Comparar en la muestra cantidades de equipos, inscripciones y partidos por temporada, los resultados y goles de un conjunto representativo y, si aplica, saldos con sus comprobantes. Revisar casos con sanciones pendientes o correcciones históricas.
+5. **Aprobar y ejecutar.** Acordar quién acepta excepciones y confirma los totales. Preparar una copia previa y ensayar la reversión antes de importar los registros que la Liga autorice. Revisar de nuevo totales, permisos y consulta de documentos al terminar. [Archivo histórico y fuentes por confirmar](../PLAN.md) · [Validación con el cliente](06-validacion-con-el-cliente.md)
