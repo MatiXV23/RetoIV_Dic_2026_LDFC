@@ -153,6 +153,69 @@ flowchart LR
 | CU-10. Tramitar protesta | Delegados, Secretaría y tribunal arbitral | Expediente con presentación, descargo, fallo y sus efectos registrados. | RF-09, RF-10, RF-11 |
 | CU-11. Publicar contenido | Perfil de publicación por definir | Noticias, tabla u otros contenidos autorizados accesibles al público. | RF-08, RF-12 |
 
+### CU-01. Preparar temporada
+
+**Objetivo:** disponer de una temporada organizada con sus equipos, competencias, fechas y parámetros.
+
+**Actor principal:** integrante autorizado del cuerpo neutral.
+
+**Precondiciones:** contar con la información necesaria para organizar la temporada.
+
+**Flujo principal propuesto:**
+
+1. El usuario crea una temporada e indica su año.
+2. Registra las competencias o fases que la integran.
+3. Incorpora los equipos participantes.
+4. Registra los plazos, montos y reglas correspondientes a la temporada.
+5. El sistema valida los datos y guarda la información.
+
+**Alternativas:**
+
+- Si falta información obligatoria, el sistema indica qué debe completarse.
+
+**Postcondición:** la temporada queda registrada para continuar su organización.
+
+**Pendientes de validación:**
+
+- Formato definitivo de las competencias.
+- Fechas límite y parámetros obligatorios.
+- Posibilidad de modificar los datos de la temporada una vez iniciada.
+
+**Fuente:** entrevista del 2 de diciembre de 2026, páginas 4, 5, 10 y 17.
+
+### CU-02. Programar partido
+
+**Objetivo:** registrar el día, horario y cancha en que se disputará un partido.
+
+**Actor principal:** integrante autorizado del cuerpo neutral.
+
+**Precondiciones:** la temporada, los equipos participantes y el encuentro están registrados.
+
+**Flujo principal propuesto:**
+
+1. El usuario selecciona el encuentro que desea programar.
+2. Registra el día, horario y cancha definidos por la organización.
+3. Incorpora la información de la terna arbitral, si está disponible.
+4. El sistema comprueba que estén completos los datos obligatorios.
+5. El usuario confirma la programación.
+6. El partido queda disponible para la consulta de los usuarios autorizados.
+
+**Alternativas:**
+
+- Si faltan datos obligatorios, el sistema indica qué debe completarse.
+- Si se detecta un conflicto de disponibilidad, se informa para su revisión. Los controles específicos deben confirmarse con la Liga.
+
+**Postcondición:** el partido queda registrado con su programación.
+
+**Pendientes de validación:**
+
+- Si el sistema realizará los sorteos o solamente registrará sus resultados.
+- Qué controles se necesitan sobre la disponibilidad de canchas, equipos y árbitros.
+- Quién puede modificar la programación y cómo se comunica un cambio.
+- Qué información puede quedar pendiente al programar el encuentro.
+
+**Fuente:** entrevista del 2 de diciembre de 2026, página 10.
+
 ### CU-03. Inscribir jugador
 
 1. El delegado entra a la lista de buena fe de su club y selecciona la temporada. Busca al jugador por los campos permitidos para reutilizar su ficha si ya existe.
@@ -160,6 +223,42 @@ flowchart LR
 3. El cuerpo neutral registra los controles y Tesorería registra el pago. La inscripción queda disponible para [consultar la habilitación](#cu-06-consultar-habilitación-para-un-partido).
 
 **Alternativas.** Si el alta no cumple una [condición de inscripción](03-ingenieria-de-requisitos.md#regla-de-habilitación), se informa el motivo y la lista se conserva. Si falta un control posterior, el estado queda visible con el motivo autorizado.
+
+### CU-04. Gestionar pase
+
+**Objetivo:** registrar el cambio de equipo de un jugador y conservar sus antecedentes.
+
+**Actor principal:** delegado del equipo.
+
+**Actor participante:** responsable autorizado de la Liga, por confirmar.
+
+**Precondiciones:** el jugador y los equipos están registrados. La solicitud corresponde a un período permitido para realizar pases.
+
+**Flujo principal propuesto:**
+
+1. El delegado identifica al jugador y los equipos de origen y destino.
+2. Registra la solicitud de pase.
+3. El responsable autorizado revisa las condiciones aplicables.
+4. Se registra la decisión y la situación del pago correspondiente.
+5. Si el trámite se completa, el sistema actualiza las inscripciones afectadas.
+6. El sistema conserva el pase y su relación con las inscripciones anteriores.
+
+**Alternativas:**
+
+- Si la solicitud no cumple las condiciones, se informa el motivo sin aplicar el cambio.
+- Si falta información necesaria, se solicita completarla.
+
+**Postcondición:** la solicitud y su resultado quedan registrados. Si el pase se concreta, se conserva el historial del jugador.
+
+**Pendientes de validación:**
+
+- Qué delegado puede iniciar la solicitud.
+- Quién autoriza el pase.
+- Estados del trámite y tratamiento de solicitudes rechazadas.
+- Momento en que el cambio produce efectos.
+- Condiciones de pago y tratamiento de sanciones pendientes.
+
+**Fuente:** entrevista del 2 de diciembre de 2026, página 6.
 
 ### CU-05. Completar legajo y derivar estadísticas
 
@@ -176,6 +275,179 @@ flowchart LR
 3. La vista muestra el estado y los motivos según los [permisos del perfil](03-ingenieria-de-requisitos.md#permisos-de-consulta-de-la-demo).
 
 **Alternativas.** Al cambiar la fecha de referencia, se vuelve a consultar con los registros que corresponden al partido seleccionado. Ver VA-01 y VA-03 en los [escenarios con la Liga](06-validacion-con-el-cliente.md#escenarios-para-revisar).
+
+### CU-07. Registrar sanción y su cumplimiento
+
+**Objetivo:** registrar una sanción y consultar su cumplimiento y saldo pendiente.
+
+**Actor principal:** integrante autorizado del cuerpo neutral.
+
+**Precondiciones:** el destinatario está registrado y se dispone de la resolución que establece la sanción.
+
+**Flujo principal propuesto:**
+
+1. El usuario selecciona al destinatario de la sanción.
+2. Registra el motivo, artículo aplicado, duración y fecha desde la que tiene efecto.
+3. Vincula el encuentro de origen y la resolución cuando corresponda.
+4. El sistema comprueba que estén completos los datos obligatorios.
+5. El usuario confirma y el sistema guarda la sanción.
+6. Al consultar su cumplimiento, el sistema muestra las fechas computadas y el saldo pendiente, según las reglas acordadas con la Liga.
+
+**Alternativas:**
+
+- Si faltan datos obligatorios, el sistema indica qué debe completarse.
+- Si quedan fechas pendientes al finalizar la temporada, se conserva el saldo para su seguimiento posterior.
+
+**Postcondición:** la sanción queda registrada y disponible para consultar sus antecedentes y cumplimiento.
+
+**Pendientes de validación:**
+
+- Quién registra las resoluciones del Tribunal de Penas.
+- Qué encuentros cuentan para cumplir una sanción.
+- Tratamiento de partidos suspendidos, fechas libres, pases y cambios de fase.
+- Procedimiento para corregir o anular una sanción conservando el historial.
+- Diferencia entre sanciones derivadas de una regla y sanciones que requieren un fallo.
+
+**Fuente:** entrevista del 2 de diciembre de 2026, páginas 15 y 16.
+
+### CU-08. Registrar cargo o movimiento
+
+**Objetivo:** registrar obligaciones de pago, ingresos y egresos de la Liga.
+
+**Actor principal:** Tesorería, como función del cuerpo neutral.
+
+**Precondiciones:** el usuario tiene autorización y cuenta con la información de la operación.
+
+**Flujo principal propuesto:**
+
+1. El usuario selecciona si registrará una obligación de pago, un ingreso o un egreso.
+2. Completa la fecha, importe, responsable, concepto y los demás datos aplicables.
+3. Registra la referencia al comprobante cuando corresponda.
+4. Si el ingreso cancela una obligación pendiente, lo relaciona con ella.
+5. El sistema comprueba que estén completos los datos obligatorios.
+6. El usuario confirma y el sistema guarda la operación.
+7. El sistema actualiza los saldos afectados.
+
+**Alternativas:**
+
+- Si faltan datos obligatorios, el sistema indica qué debe completarse.
+- Si el importe aplicado a una obligación presenta una inconsistencia, se solicita su revisión.
+
+**Postcondición:** la operación queda registrada y disponible para el control económico.
+
+**Pendientes de validación:**
+
+- Tratamiento de pagos parciales y pagos que cubren varias obligaciones.
+- Procedimiento para corregir registros y realizar devoluciones.
+- Si el sistema emitirá recibos o registrará los que ya utiliza la Liga.
+- Qué obligaciones se generan automáticamente.
+- Información económica que puede consultar cada perfil.
+
+**Fuente:** entrevista del 2 de diciembre de 2026, páginas 12, 13 y 14.
+
+### CU-09. Consultar resultados e historial
+
+**Objetivo:** consultar resultados, estadísticas y antecedentes registrados por la Liga.
+
+**Actor principal:** integrante del cuerpo neutral o delegado autorizado.
+
+**Precondiciones:** el usuario tiene permiso para realizar la consulta.
+
+**Flujo principal propuesto:**
+
+1. El usuario selecciona la temporada y el tipo de información que desea consultar.
+2. Indica los filtros que correspondan, como competencia, equipo, jugador o encuentro.
+3. El sistema recupera o calcula la información solicitada.
+4. Muestra los resultados respetando los permisos del usuario.
+5. El usuario puede acceder a los antecedentes relacionados que tenga autorización para consultar.
+
+**Alternativas:**
+
+- Si no existen registros, el sistema informa que no hay información disponible.
+- Si la información está incompleta o pendiente de revisión, se indica esa situación.
+
+**Postcondición:** el usuario obtiene la información disponible para la consulta realizada.
+
+**Pendientes de validación:**
+
+- Reglas de puntuación, desempate y clasificación.
+- Estadísticas que deben incluirse.
+- Tratamiento de resultados corregidos o pendientes de resolución.
+- Alcance del historial y permisos de consulta.
+- Conveniencia de separar la consulta de estadísticas de la consulta de antecedentes.
+
+**Fuente:** entrevista del 2 de diciembre de 2026, páginas 9, 10, 14 y 17.
+
+### CU-10. Tramitar protesta
+
+**Estado de alcance:** capacidad propuesta para una etapa posterior a la demo, sujeta a acuerdo con la Liga.
+
+**Objetivo:** registrar una protesta y conservar sus actuaciones hasta la resolución.
+
+**Actores participantes:** delegado, Secretaría y responsable de incorporar el fallo. Debe confirmarse si el tribunal tendrá acceso directo al sistema.
+
+**Precondiciones:** el encuentro está identificado y se conocen las condiciones aplicables a la presentación.
+
+**Flujo principal propuesto:**
+
+1. Se registra la protesta con su motivo, pruebas y referencia al pago del derecho correspondiente.
+2. Se deja constancia de su comunicación al equipo involucrado.
+3. Se incorpora el descargo o se registra que no fue presentado.
+4. Se incorpora la resolución del tribunal.
+5. Se registran los efectos autorizados sobre el encuentro y los movimientos económicos que correspondan.
+6. El expediente queda disponible para los usuarios autorizados.
+
+**Alternativas:**
+
+- Si la presentación está fuera de plazo o incompleta, se registra la situación para su tratamiento según las reglas de la Liga.
+- Si no se presenta descargo, se deja constancia para continuar el procedimiento aplicable.
+
+**Postcondición:** la protesta, sus actuaciones y su resolución quedan conservadas.
+
+**Pendientes de validación:**
+
+- Plazos y forma de acreditar las notificaciones.
+- Responsables de cada actuación.
+- Efectos sobre la programación mientras la protesta está pendiente.
+- Recursos contra el fallo y momento en que queda firme.
+- Aplicación de cambios deportivos y devolución del derecho de protesta.
+
+**Fuente:** entrevista del 2 de diciembre de 2026, páginas 11 y 12.
+
+### CU-11. Publicar contenido
+
+**Estado de alcance:** capacidad propuesta para una etapa posterior a la demo, sujeta a acuerdo con la Liga.
+
+**Objetivo:** poner información autorizada de la Liga a disposición del público.
+
+**Actor principal:** responsable de publicación, por definir.
+
+**Precondiciones:** el usuario tiene autorización y dispone del contenido que desea publicar.
+
+**Flujo principal propuesto:**
+
+1. El usuario selecciona el tipo de contenido.
+2. Carga o selecciona la información que desea publicar.
+3. Revisa una vista previa.
+4. Confirma la publicación.
+5. El sistema muestra el contenido en el espacio público.
+
+**Alternativas:**
+
+- Si faltan datos obligatorios, el sistema solicita completarlos.
+- Si el contenido incluye información restringida, se requiere su revisión antes de publicarlo. El mecanismo de control debe definirse.
+
+**Postcondición:** el contenido autorizado queda disponible para su consulta pública.
+
+**Pendientes de validación:**
+
+- Quién puede publicar, aprobar y corregir contenido.
+- Qué información se admite en el espacio público.
+- Publicación de resultados, posiciones, goleadores, fair play y fichas de clubes.
+- Tratamiento de datos personales.
+- Procedimiento para retirar o corregir una publicación.
+
+**Fuente:** entrevista del 2 de diciembre de 2026, página 14.
 
 ## Modelo conceptual
 
