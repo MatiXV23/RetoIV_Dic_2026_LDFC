@@ -15,6 +15,9 @@ import { formularioDePartido, listarFechas, obtenerPartido, planillasDePartido }
 import { listarTemporadas, listarTorneos } from "../../core/data/temporadas.js";
 import { listarUsuarios } from "../../core/data/usuarios.js";
 import { equiposObservados, fechasPendientes } from "../../core/domain/sanciones.js";
+import { descargarPdf } from "../../core/descarga.js";
+import { generarFormulariosPartido } from "../../core/documentos/formularios-partido.js";
+import { generarPlanillaJugadores } from "../../core/documentos/planilla-jugadores.js";
 import { formatearFecha, formatearFechaCorta, formatearMonto, hoyIso } from "../../core/formato.js";
 import { html, pintar } from "../../core/html.js";
 import { alerta } from "../../shared/ui/alerta.js";
@@ -41,8 +44,6 @@ const ESTADO_PARTIDO = {
   "sin-programar": { tipo: "pendiente", texto: "Sin programar" },
   suspendido: { tipo: "anulada", texto: "Suspendido" },
 };
-
-const NOMBRE_TORNEO = { rueda1: "Primera rueda", rueda2: "Segunda rueda", liguilla: "Liguilla" };
 
 /** `2026-12-05` → `sáb 05/12/2026` */
 function fechaLarga(/** @type {string} */ iso) {
@@ -327,7 +328,7 @@ function encabezado(datos) {
 
   return html`<section class="f-partidos__partido" aria-label="Datos del partido">
     <div class="f-partidos__contexto">
-      <span>${torneo ? NOMBRE_TORNEO[torneo.tipo] : ""} · Fecha ${fecha.numero}</span>
+      <span>${torneo?.nombre ?? ""} · Fecha ${fecha.numero}</span>
       ${estado(/** @type {any} */ (e.tipo), e.texto)}
     </div>
     <div class="f-partidos__marcador">
@@ -459,6 +460,7 @@ function vista(datos) {
   const [local, visitante] = datos.lados;
   // Un solo primario por pantalla: el formulario para el cuerpo neutral, la planilla para el delegado.
   const primarioPlanilla = !puedeFormulario;
+  const descargables = formulariosParaDescargar(datos);
 
   return html`<section class="l-pagina f-partidos">
     <div class="f-partidos__volver">${boton({ texto: "Volver al fixture", variante: "fantasma", href: "#/inicio" })}</div>
@@ -467,6 +469,13 @@ function vista(datos) {
         <h1>${local.equipo.nombre} vs ${visitante.equipo.nombre}</h1>
         <p class="l-pagina__subtitulo">Legajo del partido</p>
       </div>
+      ${descargables
+        ? boton({
+            texto: descargables === "todos" ? "Descargar formularios" : "Descargar planilla para firmar",
+            icono: "flecha-abajo",
+            accion: "descargar-formularios",
+          })
+        : ""}
     </header>
 
     ${seccionAlertas(datos)}
@@ -481,6 +490,50 @@ function vista(datos) {
 
     ${seccionFormulario(datos, puedeFormulario)}
   </section>`;
+}
+
+// ---------- PDF: formularios en blanco para completar en la cancha ----------
+
+/**
+ * Qué formularios en blanco puede descargar el usuario: el cuerpo neutral, los tres del partido; el delegado, solo la
+ * planilla de su equipo. Si el partido ya se jugó, ninguno.
+ * @param {Datos} datos
+ * @returns {'todos' | 'planilla' | null}
+ */
+function formulariosParaDescargar(datos) {
+  if (datos.partido.estado === "jugado") return null;
+  if (puede(usuarioActual(), "cargar:formulario-arbitral")) return "todos";
+  return datos.lados.some((lado) => lado.puedeCargarPlanilla) ? "planilla" : null;
+}
+
+/**
+ * Descarga los formularios en blanco, en un solo PDF.
+ * En las planillas va toda la lista de buena fe vigente el día del partido, también los no habilitados, como en el papel.
+ * @param {Datos} datos
+ */
+function descargarFormularios(datos) {
+  const cuales = formulariosParaDescargar(datos);
+  const { numero } = datos.fecha;
+  const [local, visitante] = datos.lados.map((lado) => ({
+    nombre: lado.equipo.nombre,
+    propio: lado.puedeCargarPlanilla,
+    jugadores: lado.activas.flatMap((ins) => {
+      const jugador = datos.ctx.jugadores.get(ins.jugadorId);
+      return jugador ? [{ numero: ins.numero, nombre: jugador.nombre, apellido: jugador.apellido }] : [];
+    }),
+  }));
+
+  if (cuales === "todos") {
+    const rueda = datos.torneo?.nombre ?? "";
+    const pdf = generarFormulariosPartido(numero, rueda, local.nombre, local.jugadores, visitante.nombre, visitante.jugadores);
+    descargarPdf(pdf, ["formularios-fecha", numero, local.nombre, "vs", visitante.nombre]);
+    mostrarToast("Descargaste el formulario arbitral y las dos planillas.");
+  }
+  if (cuales === "planilla") {
+    const equipo = local.propio ? local : visitante;
+    descargarPdf(generarPlanillaJugadores(numero, equipo.nombre, equipo === local, equipo.jugadores), ["planilla-fecha", numero, equipo.nombre]);
+    mostrarToast(`Descargaste la planilla de ${equipo.nombre}.`);
+  }
 }
 
 // ---------- Diálogo: planilla de jugadores ----------
@@ -856,6 +909,7 @@ export async function render(contenedor, { id }) {
       const lado = datos.lados.find((l) => l.etId === objetivo.getAttribute("data-valor"));
       if (lado) abrirPlanilla(datos, lado, pintarTodo);
     }
+    if (accion === "descargar-formularios") descargarFormularios(datos);
     if (accion === "cargar-formulario") abrirFormulario(datos, pintarTodo);
   });
 
