@@ -8,8 +8,8 @@
  * Nada se borra: no hay `eliminar`. Los registros se anulan con `anular`.
  */
 
-// v3: documentación presentada sin validar en el seed. Cambiar la clave regenera los datos de la demo.
-const CLAVE = "lsfc-demo:datos:v3";
+// v4: Apertura, Clausura y partidos de la Liguilla en el seed. Cambiar la clave regenera los datos de la demo.
+const CLAVE = "lsfc-demo:datos:v4";
 
 /**
  * @typedef {'temporadas' | 'torneos' | 'fechas' | 'canchas' | 'equipos' | 'equiposTemporada' | 'usuarios'

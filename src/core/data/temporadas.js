@@ -1,4 +1,4 @@
-/** Repositorio de temporadas y torneos (rueda 1, rueda 2, Liguilla). */
+/** Repositorio de temporadas y torneos (Apertura, Clausura y Liguilla). */
 
 import { actualizar, listar, obtener } from "./almacen.js";
 

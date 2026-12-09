@@ -9,6 +9,7 @@ import { equipos } from "./equipos.js";
 import { fechas } from "./fechas.js";
 import { inscripciones } from "./inscripciones.js";
 import { jugadores } from "./jugadores.js";
+import { partidosLiguilla } from "./liguilla.js";
 import { partidos } from "./partidos.js";
 import { pases } from "./pases.js";
 import { cargos, formularios, movimientos, planillas, sanciones } from "./simulacion.js";
@@ -29,7 +30,7 @@ export function generarSeed() {
     jugadores,
     inscripciones,
     pases,
-    partidos,
+    partidos: [...partidos, ...partidosLiguilla],
     planillas,
     formularios,
     sanciones,
