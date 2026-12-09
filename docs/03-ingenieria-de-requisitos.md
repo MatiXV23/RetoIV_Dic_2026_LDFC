@@ -53,7 +53,7 @@ Los integrantes del [cuerpo neutral](01-relevamiento-de-informacion.md#personas-
 | Tabla y goleadores | Consulta. | Consulta. | Consulta. |
 | Lista de buena fe | Gestiona y verifica la documentación. | Consulta y carga la lista propia. | Consulta nombre, número y estado de habilitación. |
 | Pases | Gestiona. | Solicita en el período habilitado. | — |
-| Sanciones | Gestiona. | Consulta los datos deportivos autorizados. | Consulta los datos deportivos autorizados. |
+| Sanciones | Gestiona y consulta el historial de todas las temporadas, por equipo y por jugador. | Consulta los datos deportivos autorizados. | Consulta los datos deportivos autorizados. |
 | Habilitaciones, alertas y búsqueda | Consulta estados y motivos. | Consulta estado y motivos autorizados. | Consulta el estado permitido (C-18). |
 | Movimientos | Gestiona. | — | — |
 | Deudas | Gestiona. | Consulta la deuda de su equipo. | — |

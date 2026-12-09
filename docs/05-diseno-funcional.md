@@ -16,6 +16,7 @@ Menú implementado en la demo (acordado con la Liga el 04/12/2026):
 | Rivales | Delegado | Las listas de los demás equipos (nombre, número, habilitación y sanción), empezando por el próximo rival. |
 | Tabla | Todos | Posiciones y goleadores por temporada o rueda. |
 | Pagos | Cuerpo neutral | Cobros (flecha verde) y pagos (flecha roja). Un cobro puede cancelar lo que debe un equipo. |
+| Sanciones | Cuerpo neutral | Historial de solo consulta de todas las temporadas: cada sanción, el total por equipo y el total por jugador, con filtros. |
 | Temporada, Equipos y canchas, Usuarios | Cuerpo neutral | Parámetros, equipos (con sus multas y sanciones al cuerpo técnico) y cuentas. |
 
 Las sanciones de jugadores y el fallo del Tribunal se cargan en la ficha del jugador. Pases queda oculto por ahora.
