@@ -9,21 +9,13 @@ import { calcularGoleadores, calcularTabla } from "../../core/domain/tabla-posic
 import { equiposDeTemporada } from "../../core/data/equipos.js";
 import { contextoTemporada } from "../../core/data/habilitaciones.js";
 import { listarFechas, partidosDeFechas } from "../../core/data/partidos.js";
-import { listarTorneos, temporadaActual } from "../../core/data/temporadas.js";
+import { listarTorneos, temporadaEnVista } from "../../core/data/temporadas.js";
 import { hoyIso } from "../../core/formato.js";
 import { html, pintar } from "../../core/html.js";
 import { enlace } from "../../core/router.js";
 import { escudo } from "../../shared/ui/escudo.js";
 import { listaTabla } from "../../shared/ui/lista-tabla.js";
 import { vacio } from "../../shared/ui/vacio.js";
-
-/** TODO(C-01): suponemos que la temporada suma Apertura y Clausura; la Liguilla va aparte. */
-const FILTROS = [
-  { valor: "todo", texto: "Temporada", tipos: ["rueda1", "rueda2"] },
-  { valor: "rueda1", texto: "Apertura", tipos: ["rueda1"] },
-  { valor: "rueda2", texto: "Clausura", tipos: ["rueda2"] },
-  { valor: "liguilla", texto: "Liguilla", tipos: ["liguilla"] },
-];
 
 const GOLEADORES_POR_PAGINA = 20;
 
@@ -39,7 +31,7 @@ function conSigno(n) {
 export async function render(contenedor, _params) {
   const usuario = usuarioActual();
   const miEquipoId = equipoDelUsuario(usuario);
-  const temporada = await temporadaActual(hoyIso());
+  const { temporada } = await temporadaEnVista(hoyIso());
   const [equipos, torneos, ctx] = await Promise.all([
     equiposDeTemporada(temporada.id),
     listarTorneos(temporada.id),
@@ -48,29 +40,35 @@ export async function render(contenedor, _params) {
   const fechas = await listarFechas(torneos.map((t) => t.id));
   const partidos = await partidosDeFechas(fechas.map((f) => f.id));
 
-  const tipoDeTorneo = new Map(torneos.map((t) => [t.id, t.tipo]));
-  const tipoDeFecha = new Map(fechas.map((f) => [f.id, tipoDeTorneo.get(f.torneoId)]));
+  const torneoDeFecha = new Map(fechas.map((f) => [f.id, f.torneoId]));
   const equipoPorEt = new Map(equipos.map((et) => [et.id, et.equipo]));
+
+  // "Temporada" suma las ruedas que cuentan para el acumulado; las de tipo Liguilla van aparte. Además, cada rueda sola.
+  const ruedas = torneos.filter((t) => t.tipo === "rueda");
+  const filtros = [
+    { valor: "todo", texto: "Temporada", ids: ruedas.map((t) => t.id) },
+    ...torneos.map((t) => ({ valor: t.id, texto: t.nombre, ids: [t.id] })),
+  ];
 
   let filtro = "todo";
   let goleadoresVisibles = GOLEADORES_POR_PAGINA;
 
   const pintarTodo = () => {
-    const tipos = FILTROS.find((f) => f.valor === filtro)?.tipos ?? [];
-    const delFiltro = partidos.filter((p) => tipos.includes(/** @type {string} */ (tipoDeFecha.get(p.fechaId))));
-    // En la Liguilla solo aparecen los equipos que la juegan.
+    const ids = filtros.find((f) => f.valor === filtro)?.ids ?? [];
+    const delFiltro = partidos.filter((p) => ids.includes(torneoDeFecha.get(p.fechaId) ?? ""));
+    // En una rueda solo aparecen los que la juegan; en la temporada, todos menos los que se dieron de baja sin jugar.
     const participan = new Set(delFiltro.flatMap((p) => [p.localId, p.visitanteId]));
     const tabla = calcularTabla(
-      equipos.map((et) => et.id).filter((id) => filtro !== "liguilla" || participan.has(id)),
+      equipos.filter((et) => participan.has(et.id) || (filtro === "todo" && !et.baja)).map((et) => et.id),
       delFiltro,
       temporada.parametros,
     );
 
-    // Goles de los formularios de los partidos jugados del filtro (los eventos tienen el día del partido).
-    const dias = new Set(delFiltro.filter((p) => p.estado === "jugado").map((p) => p.dia));
-    const eventos = [...ctx.eventosPorJugador.values()].flat().filter((e) => dias.has(e.dia));
+    // Goles de los formularios de los partidos jugados del filtro.
+    const jugadosIds = new Set(delFiltro.filter((p) => p.estado === "jugado").map((p) => p.id));
+    const eventos = ctx.eventosTemporada.filter((e) => jugadosIds.has(e.partidoId));
     const goleadores = calcularGoleadores(eventos);
-    const jugados = delFiltro.filter((p) => p.estado === "jugado").length;
+    const jugados = jugadosIds.size;
 
     pintar(
       contenedor,
@@ -83,7 +81,7 @@ export async function render(contenedor, _params) {
         </header>
 
         <div class="f-tabla__filtros" role="group" aria-label="Qué partidos contar">
-          ${FILTROS.map(
+          ${filtros.map(
             (f) => html`<button class="f-tabla__filtro" type="button" data-accion="filtrar" data-valor="${f.valor}" aria-pressed="${f.valor === filtro ? "true" : "false"}">${f.texto}</button>`,
           )}
         </div>
@@ -104,6 +102,7 @@ export async function render(contenedor, _params) {
               { clave: "dif", titulo: "DIF", numerica: true },
               { clave: "pts", titulo: "PTS", numerica: true },
             ],
+            vacio: vacio({ icono: "tabla", titulo: "Todavía no hay partidos en esta rueda" }),
             filas: tabla.map((fila) => {
               const equipo = equipoPorEt.get(fila.equipoTemporadaId);
               const esMio = !!equipo && equipo.id === miEquipoId;
@@ -129,7 +128,7 @@ export async function render(contenedor, _params) {
               };
             }),
           })}
-          <p class="f-tabla__nota">Desempate supuesto: puntos, diferencia de gol y goles a favor. Falta confirmarlo con el reglamento (C-27).</p>
+          <p class="f-tabla__nota">Los empates en puntos se ordenan por diferencia de gol y goles a favor. Es un orden provisorio: el desempate oficial lo define el reglamento (art. 83).</p>
         </section>
 
         <section class="l-pagina__seccion">

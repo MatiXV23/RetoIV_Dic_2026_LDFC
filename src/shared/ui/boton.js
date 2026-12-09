@@ -15,6 +15,8 @@ import { icono } from "./icono.js";
  * @param {string} [props.accion]  valor de data-accion
  * @param {string} [props.valor]  valor de data-valor (por ejemplo un id)
  * @param {string} [props.href]  si viene, es un link
+ * @param {boolean} [props.nuevaPestana]  el link se abre en otra pestaña (por ejemplo, un PDF)
+ * @param {boolean} [props.descargar]  el link descarga el archivo
  * @param {boolean} [props.bloque]  ocupa todo el ancho
  * @param {boolean} [props.grande]  más alto (por ejemplo en el login)
  * @param {boolean} [props.soloIcono]  muestra solo el ícono; el texto queda como aria-label
@@ -29,6 +31,8 @@ export function boton({
   accion,
   valor,
   href,
+  nuevaPestana = false,
+  descargar = false,
   bloque = false,
   grande = false,
   soloIcono = false,
@@ -46,7 +50,7 @@ export function boton({
   const contenido = html`${nombreIcono ? icono(nombreIcono) : ""}${soloIcono ? "" : html`<span>${texto}</span>`}`;
 
   if (href) {
-    return html`<a class="${clases}" href="${href}" ${soloIcono ? html`aria-label="${texto}"` : ""}>${contenido}</a>`;
+    return html`<a class="${clases}" href="${href}" ${nuevaPestana ? html`target="_blank" rel="noopener"` : ""} ${descargar ? "download" : ""} ${soloIcono ? html`aria-label="${texto}"` : ""}>${contenido}</a>`;
   }
   return html`<button class="${clases}" type="${tipo}" data-accion="${accion ?? ""}" data-valor="${valor ?? ""}"
     ${soloIcono ? html`aria-label="${texto}"` : ""} ${deshabilitado ? "disabled" : ""}>${contenido}</button>`;

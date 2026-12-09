@@ -9,11 +9,15 @@ import { reiniciarDemo } from "../../core/data/almacen.js";
 import { listarEquipos } from "../../core/data/equipos.js";
 import { listarUsuarios } from "../../core/data/usuarios.js";
 import { html, pintar } from "../../core/html.js";
+import { enlace } from "../../core/router.js";
 import { boton } from "../../shared/ui/boton.js";
 import { confirmar } from "../../shared/ui/dialogo.js";
 import { escudo } from "../../shared/ui/escudo.js";
 import { icono } from "../../shared/ui/icono.js";
 import { mostrarToast, regionToasts } from "../../shared/ui/toast.js";
+
+/** Sitio público: fixture, resultados y noticias, sin entrar. */
+const HASH_PUBLICO = enlace("publico");
 
 /** Usuarios de los accesos rápidos: el presidente y el delegado del equipo del guion de la demo. */
 const RAPIDO_CUERPO_NEUTRAL = "usr-cn-01";
@@ -96,6 +100,7 @@ export async function render(contenedor, { alEntrar }) {
         </details>
 
         <div class="f-login__pie">
+          ${boton({ texto: "Ver partidos sin entrar", variante: "fantasma", icono: "sitio", href: HASH_PUBLICO })}
           ${boton({ texto: "Reiniciar demo", variante: "fantasma", icono: "reiniciar", accion: "reiniciar" })}
         </div>
       </section>

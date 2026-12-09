@@ -1,18 +1,21 @@
 /**
  * Arranque: sesión, layout y router.
- * Sin sesión se muestra el login. Con sesión, el layout y la pantalla de la ruta actual.
+ * La vista depende de la sesión. Sin sesión se ve el sitio público, y una ruta de la app lleva al login.
+ * Con sesión se ve la app; al cerrarla se vuelve al sitio público.
  */
 
 import { cerrarSesion, restaurarSesion, usuarioActual } from "./core/auth/sesion.js";
 import { puede } from "./core/auth/permisos.js";
 import { reiniciarDemo } from "./core/data/almacen.js";
 import { obtenerEquipo } from "./core/data/equipos.js";
-import { temporadaActual } from "./core/data/temporadas.js";
+import { temporadaActual, temporadaEnVista, verTemporada } from "./core/data/temporadas.js";
 import { hoyIso } from "./core/formato.js";
 import { html, pintar } from "./core/html.js";
-import { escuchar, ir, resolver } from "./core/router.js";
+import { escuchar, resolver } from "./core/router.js";
 import { marcarSeccion, pintarLayout, tituloDeRuta } from "./layout.js";
-import { HASH_INICIO, rutas } from "./rutas.js";
+import { pintarLayoutPublico } from "./layout-publico.js";
+import { HASH_INICIO, HASH_PUBLICO, rutas, rutasPublicas } from "./rutas.js";
+import { alerta } from "./shared/ui/alerta.js";
 import { boton } from "./shared/ui/boton.js";
 import { confirmar } from "./shared/ui/dialogo.js";
 import { skeleton } from "./shared/ui/skeleton.js";
@@ -22,15 +25,20 @@ import { vacio } from "./shared/ui/vacio.js";
 const raiz = /** @type {HTMLElement} */ (document.getElementById("app"));
 const NOMBRE_APP = "Fútbol Comercial";
 
+/** @type {'login' | 'app' | 'publico' | null} qué marco está en pantalla */
+let marco = null;
 /** @type {HTMLElement | null} contenedor de las pantallas, cuando hay layout */
 let contenido = null;
 /** Cada navegación incrementa el turno; si llega una respuesta vieja, se descarta. */
 let turno = 0;
 
 async function mostrarLogin() {
+  marco = "login";
   contenido = null;
+  turno++;
   document.title = `Entrar · ${NOMBRE_APP}`;
   const { render } = await import("./features/login/login.js");
+  if (marco !== "login") return;
   await render(raiz, {
     alEntrar: () => {
       if (location.hash !== HASH_INICIO) history.replaceState(null, "", HASH_INICIO);
@@ -42,11 +50,14 @@ async function mostrarLogin() {
 async function montarApp() {
   const usuario = usuarioActual();
   if (!usuario) return mostrarLogin();
+  marco = "app";
+  contenido = null;
 
   const [temporada, equipo] = await Promise.all([
     temporadaActual(hoyIso()),
     usuario.equipoId ? obtenerEquipo(usuario.equipoId) : Promise.resolve(null),
   ]);
+  if (marco !== "app") return;
 
   contenido = pintarLayout(raiz, {
     usuario,
@@ -54,9 +65,11 @@ async function montarApp() {
     temporadaId: temporada.id,
     rutas,
     alAccion: async (accion) => {
-      if (accion === "cambiar-usuario") {
+      if (accion === "cerrar-sesion") {
         cerrarSesion();
-        mostrarLogin();
+        verTemporada(null);
+        history.replaceState(null, "", HASH_PUBLICO);
+        mostrar();
       }
       if (accion === "reiniciar-demo") {
         const ok = await confirmar({
@@ -67,6 +80,7 @@ async function montarApp() {
         });
         if (!ok) return;
         await reiniciarDemo();
+        verTemporada(null);
         await restaurarSesion();
         await montarApp();
         mostrarToast("Listo: la demo volvió a los datos originales.");
@@ -83,8 +97,9 @@ async function navegar() {
 
   const encontrada = resolver(location.hash, rutas);
   if (!encontrada) {
-    ir(HASH_INICIO);
-    return;
+    // Reemplaza la dirección en vez de sumarla: si no, "atrás" volvería siempre acá.
+    history.replaceState(null, "", HASH_INICIO);
+    return navegar();
   }
   const { ruta, params } = encontrada;
   const esta = ++turno;
@@ -105,13 +120,50 @@ async function navegar() {
     return;
   }
 
+  await abrirPantalla(destino, ruta, params, esta, ruta.porTemporada ? avisoDeTemporada : undefined);
+}
+
+/** @param {{ ruta: import('./rutas.js').RutaPublica, params: Record<string, string> }} resuelta */
+async function mostrarPublico({ ruta, params }) {
+  if (marco !== "publico" || !contenido) {
+    marco = "publico";
+    contenido = pintarLayoutPublico(raiz, { rutas: rutasPublicas });
+  }
+  const esta = ++turno;
+  marcarSeccion(raiz, ruta);
+  document.title = `${ruta.titulo} · ${NOMBRE_APP}`;
+  window.scrollTo({ top: 0 });
+  await abrirPantalla(contenido, ruta, params, esta);
+}
+
+/** Decide qué se ve según la dirección y la sesión. */
+async function mostrar() {
+  // Un diálogo abierto es de la pantalla que se deja (por ejemplo, al volver atrás): no queda encima de la siguiente.
+  document.querySelectorAll("dialog").forEach((d) => d.remove());
+  const usuario = usuarioActual();
+  const sinDireccion = !location.hash.replace(/^#\/?/, "");
+  if (usuario) return marco === "app" ? navegar() : montarApp();
+  const publica = resolver(sinDireccion ? HASH_PUBLICO : location.hash, rutasPublicas);
+  if (publica) return mostrarPublico(publica);
+  if (marco !== "login") return mostrarLogin();
+}
+
+/**
+ * Carga y pinta una pantalla. Si mientras tanto se navegó a otra, no hace nada.
+ * @param {HTMLElement} destino
+ * @param {Pick<import('./rutas.js').Ruta, 'cargar'>} ruta
+ * @param {Record<string, string>} params
+ * @param {number} esta  turno de esta navegación
+ * @param {() => Promise<HTMLElement[]>} [avisos]  lo que va arriba de la pantalla
+ */
+async function abrirPantalla(destino, ruta, params, esta, avisos) {
   pintar(destino, skeleton());
   try {
     const pantalla = await ruta.cargar();
     if (esta !== turno) return;
     // Cada pantalla recibe un contenedor nuevo: así no le quedan listeners de la anterior.
     const nuevo = document.createElement("div");
-    destino.replaceChildren(nuevo);
+    destino.replaceChildren(...(avisos ? await avisos() : []), nuevo);
     await pantalla.render(nuevo, params);
     destino.focus({ preventScroll: true });
   } catch (error) {
@@ -128,14 +180,34 @@ async function navegar() {
   }
 }
 
+/**
+ * Si se está viendo otra temporada, lo dice arriba de la pantalla y deja volver a la actual.
+ * @returns {Promise<HTMLElement[]>}
+ */
+async function avisoDeTemporada() {
+  const { temporada, esActual, soloConsulta } = await temporadaEnVista(hoyIso());
+  if (esActual) return [];
+  const aviso = document.createElement("div");
+  aviso.className = "l-aviso";
+  pintar(
+    aviso,
+    alerta({
+      tono: "info",
+      titulo: `Estás viendo la ${temporada.nombre}`,
+      contenido: html`${soloConsulta ? html`<p>Es una temporada anterior: solo se puede consultar.</p>` : ""}<div class="l-aviso__accion">${boton({ texto: "Volver a la actual", accion: "temporada-actual" })}</div>`,
+    }),
+  );
+  aviso.querySelector('[data-accion="temporada-actual"]')?.addEventListener("click", () => {
+    verTemporada(null);
+    navegar();
+  });
+  return [aviso];
+}
+
 async function arrancar() {
   pintar(raiz, html`<div class="l-main">${skeleton()}</div>`);
-  const usuario = await restaurarSesion();
-  escuchar(() => {
-    if (contenido) navegar();
-  });
-  if (usuario) await montarApp();
-  else await mostrarLogin();
+  await restaurarSesion();
+  escuchar(mostrar);
 }
 
 arrancar();

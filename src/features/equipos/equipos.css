@@ -29,6 +29,17 @@
   gap: var(--space-2);
 }
 
+/* La baja va separada de las acciones frecuentes */
+.f-equipos__separada {
+  margin-top: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.f-equipos__grupo[hidden] {
+  display: none;
+}
+
 /* Diálogo de sanciones al equipo */
 .f-equipos__opciones,
 .f-equipos__grupo {

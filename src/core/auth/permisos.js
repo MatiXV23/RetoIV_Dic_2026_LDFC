@@ -23,6 +23,7 @@ const PARA_TODOS = new Set([
   "ver:lista-buena-fe",
   "ver:pases",
   "ver:temporada",
+  "ver:documentos",
   "reiniciar:demo",
 ]);
 

@@ -17,8 +17,7 @@ const TAMANOS = equiposTemporada.map((_, i) => (i === 6 ? 65 : entero(46, 60)));
 
 /** @param {string} fechaNacimiento @returns {import('../../domain/modelos.js').Cupo | null} */
 function cupoSegunEdad(fechaNacimiento) {
-  // TODO(C-04): el cupo es un dato de la inscripción y la app no lo valida. Acá solo se inventa uno coherente.
-  // Como en la planilla de control 2026: la mayoría no tiene cupo especial (87 %), algunos Primera u Oriundo.
+  // Como en la planilla de control 2026: la mayoría es Libre (87 %), algunos Primera u Oriundo.
   const edadAlInicio = Number(temporada.inicio.slice(0, 4)) - Number(fechaNacimiento.slice(0, 4));
   if (edadAlInicio < 18) return "juvenil";
   if (!probabilidad(0.14)) return null;
@@ -57,6 +56,9 @@ equiposTemporada.forEach((et, e) => {
   // El número de la lista sigue el orden de inscripción. TODO(C-05)
   delEquipo.sort((a, b) => a.fecha.localeCompare(b.fecha));
   delEquipo.forEach((ins, i) => (ins.numero = i + 1));
+  // Cada cupo tiene 3 lugares por equipo (reglamento, art. 15 a 23); el resto queda como Libre.
+  const usados = { primera: 0, oriundo: 0, juvenil: 0 };
+  for (const ins of delEquipo) if (ins.cupo && ++usados[ins.cupo] > 3) ins.cupo = null;
   lista.push(...delEquipo);
 });
 
@@ -79,8 +81,8 @@ for (const ins of lista) {
 /** @type {import('../../domain/modelos.js').Pase[]} */
 export const pases = [];
 
-// Pases del día de pases: 6 jugadores cambian de equipo.
-const candidatos = mezclar(lista.filter((i) => i.numero > 25 && i.fecha < temporada.diaPases && i.firmaValidadaEl));
+// Pases del día de pases: 6 jugadores libres cambian de equipo, como mucho 3 por destino (reglamento, art. 20 bis).
+const candidatos = mezclar(lista.filter((i) => i.numero > 25 && i.fecha < temporada.diaPases && i.firmaValidadaEl)).filter((i) => !i.cupo);
 const nuevas = [];
 for (let k = 0; k < 6; k++) {
   const origen = candidatos[k];

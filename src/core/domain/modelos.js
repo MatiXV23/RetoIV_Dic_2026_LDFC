@@ -22,7 +22,13 @@
  * @property {number} valorUm  valor de la UM en UYU. TODO(C-14): ¿la UM es la UR o un valor de la liga?
  * @property {number} valorUr  valor de la UR en UYU
  * @property {number} montoInscripcion  por jugador
- * @property {number} montoPase  TODO(C-14): ¿incluye la inscripción?
+ * @property {number} montoPase  pase entre temporadas, además de la inscripción (reglamento, art. 20)
+ * @property {number} montoPaseEspecial  pase del día de pases; no se suma la inscripción (reglamento, art. 20 bis)
+ * @property {number} pasesEspecialesPorEquipo  cuántos jugadores puede sumar un equipo el día de pases (art. 20 bis)
+ * @property {number} cuposPrimera  jugadores de Primera por equipo (reglamento, art. 15)
+ * @property {number} cuposPrimeraEquipoNuevo  lugares de Primera que se suman a un equipo recién afiliado (art. 17)
+ * @property {number} cuposOriundo  jugadores oriundos por equipo (art. 19)
+ * @property {number} cuposJuvenil  juveniles por equipo, sin contar a los que cumplen 18 en la temporada (art. 23)
  * @property {number | null} montoConfirmacion  confirmación de participación del equipo. TODO(C-14): falta el monto
  * @property {number | null} montoDerechoProtesta  TODO(C-14): falta el monto
  * @property {number} urEquipoNuevo  cuántas UR paga un equipo nuevo
@@ -35,7 +41,7 @@
  * @property {number} umMultaRojas  UM de la primera multa por expulsados; se duplica si reincide (estatuto, art. 70 d y e)
  * @property {number} expulsadosParaObservacion  expulsados de un equipo en un mismo partido para quedar observado (estatuto, art. 70 f)
  * @property {MultaTipificada[]} multas  multas del estatuto que se aplican automáticamente (art. 72)
- * @property {number} penaOfiMaxima  pena de OFI (en partidos) a partir de la cual no se puede inscribir. TODO(C-10)
+ * @property {number} penaExternaMinima  desde cuántos partidos de pena en otra organización no se puede inscribir (reglamento, art. 34)
  * @property {number} puntosVictoria  TODO(C-27)
  * @property {number} puntosEmpate  TODO(C-27)
  */
@@ -64,16 +70,19 @@
  */
 
 /**
- * @typedef {'rueda1' | 'rueda2' | 'liguilla'} TipoTorneo  Apertura, Clausura y Liguilla
+ * @typedef {'rueda' | 'liguilla'} TipoTorneo
+ * - `rueda`: suma en la tabla de la temporada (Apertura, Clausura).
+ * - `liguilla`: tiene su tabla, y sus tarjetas cuentan aparte (estatuto, art. 70 c y e).
  */
 
 /**
- * @typedef {Object} Torneo
+ * @typedef {Object} Torneo  Una rueda de la temporada. Cuántas hay y cómo se llaman se decide cada año (C-01).
  * @property {string} id
  * @property {string} temporadaId
- * @property {TipoTorneo} tipo  TODO(C-01)
+ * @property {TipoTorneo} tipo
  * @property {string} nombre
  * @property {number} orden
+ * @property {Anulacion | null} [anulacion]  si se quitó del fixture
  */
 
 /**
@@ -96,6 +105,8 @@
  * @property {number | null} posicion  posición sorteada (1 a 12). TODO(C-02)
  * @property {boolean} confirmado  confirmó su participación
  * @property {EstadoEquipoTemporada} estado  TODO(C-23)
+ * @property {Anulacion | null} [baja]  dejó de participar en la temporada; lo que ya jugó se conserva. TODO(C-28)
+ * @property {Anulacion[]} [bajasAnteriores]  si se dio de baja y volvió
  */
 
 /**
@@ -114,7 +125,7 @@
  */
 
 /**
- * Cupo especial de la inscripción. La mayoría de los jugadores no tiene (en la inscripción va `null`). TODO(C-04)
+ * Cupo especial de la inscripción. La mayoría de los jugadores no tiene: es Libre (en la inscripción va `null`).
  * @typedef {'primera' | 'oriundo' | 'juvenil'} Cupo
  */
 
@@ -131,7 +142,7 @@
  * @property {string} jugadorId
  * @property {string} equipoTemporadaId
  * @property {number} numero  número en la lista de buena fe. TODO(C-05): ¿es el N° LSF?
- * @property {Cupo | null} cupo  null: sin cupo especial
+ * @property {Cupo | null} cupo  null: Libre
  * @property {string | null} [procedencia]  equipo o liga de donde viene, si corresponde
  * @property {string} fecha  día de la inscripción
  * @property {string | null} cedulaValidadaEl  día en que el cuerpo neutral validó la cédula vigente. TODO(C-07)
@@ -139,7 +150,7 @@
  * @property {string | null} firmaValidadaEl  TODO(C-07)
  * @property {Partial<Record<'cedula' | 'foto' | 'firma', { fecha: string, responsable: string }>>} [documentosPresentados]  entregas registradas por el delegado
  * @property {Partial<Record<'cedula' | 'foto' | 'firma', string>>} [documentosValidadosPor]  usuario del cuerpo neutral que revisó cada documento
- * @property {boolean} penaOfi  tenía una pena de OFI mayor al máximo al inscribirse (bloquea). TODO(C-10)
+ * @property {boolean} penaOfi  tenía una pena externa que impide inscribirse (bloquea). TODO(C-10)
  * @property {string | null} descartadoDesde  jugó en la liga oficial (marca manual). TODO(C-08)
  * @property {Baja | null} baja  dada de baja (por ejemplo, por pase)
  * @property {string} cargadaPor  id del usuario
@@ -168,6 +179,7 @@
  * @property {string} torneoId
  * @property {number} numero
  * @property {string | null} dia  día previsto
+ * @property {Anulacion | null} [anulacion]  si se quitó del fixture
  */
 
 /**
@@ -187,6 +199,7 @@
  * @property {number | null} golesLocal
  * @property {number | null} golesVisitante
  * @property {EstadoPartido} estado
+ * @property {Anulacion | null} [anulacion]  si se quitó del fixture
  */
 
 /**

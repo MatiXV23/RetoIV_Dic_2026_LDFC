@@ -2,6 +2,8 @@
 
 import { normalizarCedula } from "../domain/cedula.js";
 import { puede } from "../auth/permisos.js";
+import { calcularCupos } from "../domain/cupos.js";
+import { enCondicionDePase } from "../domain/pases.js";
 import { siguienteNumero, validarInscripcion } from "../domain/inscripcion.js";
 import { DOCUMENTOS_LISTA, documentosParaValidar, fechaDocumentoPresentado } from "../domain/lista-buena-fe.js";
 import { actualizar, crear, listar, obtener } from "./almacen.js";
@@ -59,13 +61,39 @@ export async function buscarJugadorPorCedula(cedula) {
 }
 
 /**
+ * Lugares usados y topes de los cupos de un equipo en su temporada.
+ * Un equipo es nuevo si no participó en ninguna temporada anterior de las cargadas.
+ * @param {string} equipoTemporadaId
+ * @returns {Promise<import('../domain/cupos.js').CuposEquipo>}
+ */
+export async function cuposDeEquipo(equipoTemporadaId) {
+  const [participaciones, temporadas, inscripciones, jugadores] = await Promise.all([
+    listar("equiposTemporada"),
+    listar("temporadas"),
+    listar("inscripciones"),
+    listar("jugadores"),
+  ]);
+  const et = participaciones.find((p) => p.id === equipoTemporadaId);
+  const temporada = temporadas.find((t) => t.id === et?.temporadaId);
+  if (!et || !temporada) throw new Error(`No existe equiposTemporada/${equipoTemporadaId}`);
+  const anteriores = new Set(temporadas.filter((t) => t.anio < temporada.anio).map((t) => t.id));
+  const nacimientos = new Map(jugadores.map((j) => [j.id, j.fechaNacimiento]));
+  return calcularCupos({
+    temporada,
+    inscripcionesEquipo: inscripciones.filter((i) => i.equipoTemporadaId === et.id),
+    nacimientoDe: (id) => nacimientos.get(id),
+    equipoNuevo: anteriores.size > 0 && !participaciones.some((p) => p.equipoId === et.equipoId && anteriores.has(p.temporadaId)),
+  });
+}
+
+/**
  * @typedef {Object} DatosInscripcion
  * @property {string} equipoTemporadaId
  * @property {string} cedula
  * @property {string} nombre  si el jugador es nuevo
  * @property {string} apellido  si el jugador es nuevo
  * @property {string} fechaNacimiento  si el jugador es nuevo; vacío si no se sabe (obligatoria para Juvenil)
- * @property {import('../domain/modelos.js').Cupo | null} cupo  null: sin cupo especial
+ * @property {import('../domain/modelos.js').Cupo | null} cupo  null: Libre
  * @property {string} [procedencia]  equipo o liga de donde viene
  * @property {number} penaOfiPartidos  0 si no tiene
  * @property {string} fecha  día de la inscripción
@@ -74,10 +102,10 @@ export async function buscarJugadorPorCedula(cedula) {
 
 /**
  * Inscribe a un jugador en la lista de buena fe. Reutiliza al jugador si la cédula ya existe.
- * Genera solo el cargo de inscripción. La documentación (cédula, foto, firma) la valida después el
+ * Genera el cargo de inscripción y, si la temporada anterior estuvo en otro equipo, también el del pase (art. 20). La documentación (cédula, foto, firma) la valida después el
  * cuerpo neutral, así que el jugador arranca "no habilitado".
  * @param {DatosInscripcion} datos
- * @returns {Promise<{ ok: true, inscripcion: Inscripcion, jugador: Jugador } | { ok: false, errores: import('../domain/modelos.js').Motivo[] }>}
+ * @returns {Promise<{ ok: true, inscripcion: Inscripcion, jugador: Jugador, conPase: boolean } | { ok: false, errores: import('../domain/modelos.js').Motivo[] }>}
  */
 export async function inscribirJugador(datos) {
   const [participaciones, temporadas, inscripciones] = await Promise.all([
@@ -88,6 +116,7 @@ export async function inscribirJugador(datos) {
   const et = participaciones.find((p) => p.id === datos.equipoTemporadaId);
   const temporada = temporadas.find((t) => t.id === et?.temporadaId);
   if (!et || !temporada) return { ok: false, errores: [{ codigo: "sin-equipo", texto: "No encontramos el equipo en la temporada." }] };
+  if (et.baja) return { ok: false, errores: [{ codigo: "equipo-de-baja", texto: "El equipo está de baja en la temporada: no puede inscribir jugadores." }] };
 
   const idsDeLaTemporada = new Set(participaciones.filter((p) => p.temporadaId === temporada.id).map((p) => p.id));
   const inscripcionesTemporada = inscripciones.filter((i) => idsDeLaTemporada.has(i.equipoTemporadaId));
@@ -100,6 +129,7 @@ export async function inscribirJugador(datos) {
     jugadorId: existente?.id ?? null,
     penaOfiPartidos: datos.penaOfiPartidos,
     inscripcionesTemporada,
+    cupos: await cuposDeEquipo(et.id),
     cupo: datos.cupo,
     fechaNacimiento: existente?.fechaNacimiento || datos.fechaNacimiento || null,
   });
@@ -145,7 +175,26 @@ export async function inscribirJugador(datos) {
     fecha: datos.fecha,
   });
 
-  return { ok: true, inscripcion, jugador };
+  const anterior = temporadas.find((t) => t.anio === temporada.anio - 1);
+  const listasAnteriores = inscripciones.flatMap((i) => {
+    const donde = participaciones.find((p) => p.id === i.equipoTemporadaId);
+    return i.jugadorId === jugador.id && !i.anulacion && donde && donde.temporadaId === anterior?.id ? [{ fecha: i.fecha, equipoId: donde.equipoId }] : [];
+  });
+  const conPase = enCondicionDePase(listasAnteriores, et.equipoId);
+  if (conPase) {
+    await crearCargo({
+      temporadaId: temporada.id,
+      concepto: "Pase",
+      monto: temporada.parametros.montoPase,
+      equipoTemporadaId: et.id,
+      inscripcionId: inscripcion.id,
+      origen: "pase",
+      origenId: inscripcion.id,
+      fecha: datos.fecha,
+    });
+  }
+
+  return { ok: true, inscripcion, jugador, conPase };
 }
 
 /**

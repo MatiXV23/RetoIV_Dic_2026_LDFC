@@ -26,7 +26,7 @@ El criterio metodológico para la especificación, la trazabilidad y la revisió
 
 | Carpeta | Contenido | Estado |
 |---|---|---|
-| [`reglamento/`](reglamento/) | Reglamento de la liga: sanciones, tarjetas, habilitaciones. | ⏳ Falta |
+| [Reglamento general (PDF)](../src/assets/documentos/reglamento-lsfc.pdf) | Reglamento de la liga, actualizado en marzo de 2026: listas, cupos, pases, habilitaciones y partidos. | ✅ Recibido |
 | [`estatuto/`](estatuto/) | [Estatuto de la liga](estatuto/estatuto-lsfc.md), indexado por capítulo y artículo, con una referencia rápida de sanciones, multas, montos y plazos. | ✅ Agosto de 2025 |
 | [`planillas/`](planillas/) | Planillas actuales (Excel), modelos de lista de buena fe, planilla de jugadores del partido, formulario arbitral y plantilla de cruces del fixture, **anonimizados**. | [Planilla de control 2026](planillas/2026-12-04-planilla-control-2026.md) recibida; faltan los modelos |
 | [`branding/`](branding/) | Logo (SVG o PNG transparente, en versión blanca y circular naranja), `escudos/` de los equipos y `referencias/` con piezas de redes. | ⏳ Falta |

@@ -238,14 +238,15 @@ Salen de los principios 13 a 19 y del pedido del cliente.
 | **Lista de buena fe** | La lista **anual** de jugadores de un equipo. |
 | **Inscripción** | Un renglón de la lista de buena fe. No "fichaje" ni "alta". |
 | **Número** | El número del jugador en la lista de buena fe (relación con el N° LSF en C-05). |
-| **Cupo** | Primera, Oriundo o Juvenil. |
+| **Cupo** | Primera, Oriundo o Juvenil. Quien no ocupa un cupo es **Libre**. |
 | **Pase** | Cambio de equipo, entre temporadas o el **día de pases**. |
 | **Descartado** | Jugador que jugó en la liga oficial durante la temporada. |
 | **Habilitado / No habilitado** | — |
 | **Sanción** | Con estado **vigente**, **cumplida** o **anulada**. |
 | **Multa** | Sanción económica a un equipo. |
 | **Temporada** | De abril a diciembre. |
-| **Apertura / Clausura** | La primera y la segunda rueda. En pantalla van estos nombres, no "1.ª rueda" ni "2.ª rueda". |
+| **Rueda** | Cada fase de la temporada (Apertura, Clausura, Liguilla). Cuántas hay y cómo se llaman se decide cada año. |
+| **Apertura / Clausura** | Los nombres habituales de la primera y la segunda rueda. En pantalla va el nombre de la rueda, no "1.ª rueda" ni "2.ª rueda". |
 | **Liguilla** | — |
 | **Fecha** | La jornada. |
 | **Partido** | — |

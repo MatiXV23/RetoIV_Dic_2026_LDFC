@@ -3,6 +3,8 @@
  * Solo para generar datos ficticios.
  */
 
+export { sumarDias } from "../../domain/fixture.js";
+
 /**
  * Generador mulberry32.
  * @param {number} semilla
@@ -35,18 +37,6 @@ export function crearAzar(semilla) {
   const probabilidad = (p) => azar() < p;
 
   return { azar, entero, elegir, mezclar, probabilidad };
-}
-
-/**
- * Suma días a una fecha `aaaa-mm-dd`.
- * @param {string} iso
- * @param {number} dias
- * @returns {string}
- */
-export function sumarDias(iso, dias) {
-  const [a, m, d] = iso.split("-").map(Number);
-  const fecha = new Date(Date.UTC(a, m - 1, d + dias));
-  return fecha.toISOString().slice(0, 10);
 }
 
 /**
