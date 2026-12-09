@@ -77,7 +77,7 @@ function registrarPago(cargo, fecha, subrubro) {
 
 const desdePase = new Set(pases.map((p) => p.inscripcionDestinoId));
 for (const ins of inscripciones) {
-  // TODO(C-14): suponemos que el pase reemplaza al cargo de inscripción en el equipo de destino.
+  // El monto del día de pases no se suma a la inscripción (reglamento, art. 20 bis).
   if (desdePase.has(ins.id)) continue;
   /** @type {Cargo} */
   const cargo = {
@@ -107,7 +107,7 @@ for (const pase of pases) {
     id: /** @type {string} */ (pase.cargoId),
     temporadaId: temporada.id,
     concepto: "Pase",
-    monto: P.montoPase,
+    monto: P.montoPaseEspecial,
     equipoTemporadaId: destino.equipoTemporadaId,
     inscripcionId: destino.id,
     origen: "pase",

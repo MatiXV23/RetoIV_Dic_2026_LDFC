@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { periodoDePases, tipoDePase, validarPase } from "./pases.js";
+import { cargosDePase, enCondicionDePase, periodoDePases, tipoDePase, validarPase } from "./pases.js";
 
 /** @type {import('./modelos.js').Temporada} */
 const temporada = {
@@ -12,7 +12,7 @@ const temporada = {
   cierreListaBuenaFe: "2026-04-04",
   diaPases: "2026-08-01",
   inicioLiguilla: "2026-12-19",
-  parametros: /** @type {any} */ ({}),
+  parametros: /** @type {any} */ ({ montoInscripcion: 450, montoPase: 450, montoPaseEspecial: 900, pasesEspecialesPorEquipo: 3 }),
 };
 
 /** @returns {import('./modelos.js').Inscripcion} */
@@ -22,7 +22,7 @@ function inscripcion(datos = {}) {
     jugadorId: "jug-1",
     equipoTemporadaId: "et-1",
     numero: 10,
-    cupo: "primera",
+    cupo: null,
     fecha: "2026-04-01",
     cedulaValidadaEl: null,
     fotoValidadaEl: null,
@@ -36,7 +36,8 @@ function inscripcion(datos = {}) {
   };
 }
 
-const base = { temporada, jugadorId: "jug-1", equipoDestinoId: "et-2" };
+const cupos = { primera: { usados: 3, tope: 3 }, oriundo: { usados: 0, tope: 3 }, juvenil: { usados: 0, tope: 3 } };
+const base = { temporada, cupo: null, cupos, pasesEspeciales: 0, jugadorId: "jug-1", equipoDestinoId: "et-2" };
 
 test("tipoDePase: entre temporadas antes del inicio, día de pases ese día, cerrado el resto", () => {
   assert.equal(tipoDePase(temporada, "2026-03-15"), "entre-temporadas");
@@ -84,4 +85,34 @@ test("validarPase: un descartado por la liga oficial no puede pasar", () => {
 test("validarPase: entre temporadas no hace falta inscripción en la temporada de destino", () => {
   const errores = validarPase({ ...base, fecha: "2026-03-20", inscripcionesTemporada: [] });
   assert.deepEqual(errores, []);
+});
+
+test("validarPase: el día de pases solo pasan jugadores libres (art. 20 bis)", () => {
+  const datos = { ...base, fecha: "2026-08-01" };
+  assert.deepEqual(validarPase({ ...datos, inscripcionesTemporada: [inscripcion({ cupo: "oriundo" })] }).map((e) => e.codigo), ["no-libre"]);
+  assert.deepEqual(validarPase({ ...datos, cupo: "oriundo", inscripcionesTemporada: [inscripcion()] }).map((e) => e.codigo), ["no-libre"]);
+});
+
+test("validarPase: un equipo suma hasta 3 jugadores el día de pases (art. 20 bis)", () => {
+  const datos = { ...base, fecha: "2026-08-01", inscripcionesTemporada: [inscripcion()] };
+  assert.deepEqual(validarPase({ ...datos, pasesEspeciales: 2 }), []);
+  assert.deepEqual(validarPase({ ...datos, pasesEspeciales: 3 }).map((e) => e.codigo), ["tope-pases"]);
+});
+
+test("validarPase: entre temporadas tiene que quedar lugar en el cupo, sin el límite de 3 pases", () => {
+  const datos = { ...base, fecha: "2026-03-20", inscripcionesTemporada: [], pasesEspeciales: 3 };
+  assert.deepEqual(validarPase({ ...datos, cupo: "oriundo" }), []);
+  assert.deepEqual(validarPase({ ...datos, cupo: "primera" }).map((e) => e.codigo), ["cupo-completo"]);
+});
+
+test("cargosDePase: entre temporadas se suma a la inscripción; el día de pases, no", () => {
+  assert.deepEqual(cargosDePase("entre-temporadas", temporada.parametros).map((c) => [c.concepto, c.monto]), [["Inscripción", 450], ["Pase", 450]]);
+  assert.deepEqual(cargosDePase("dia-de-pases", temporada.parametros).map((c) => [c.concepto, c.monto]), [["Pase", 900]]);
+});
+
+test("enCondicionDePase: cuenta el último equipo de la temporada anterior (art. 20)", () => {
+  const listas = [{ fecha: "2025-08-02", equipoId: "eq-2" }, { fecha: "2025-03-10", equipoId: "eq-1" }];
+  assert.equal(enCondicionDePase(listas, "eq-1"), true);
+  assert.equal(enCondicionDePase(listas, "eq-2"), false);
+  assert.equal(enCondicionDePase([], "eq-1"), false);
 });

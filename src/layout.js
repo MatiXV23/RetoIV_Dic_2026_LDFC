@@ -51,7 +51,7 @@ function tituloCortoDeRuta(ruta, usuario) {
  * @param {Equipo | null} props.equipo  el del delegado
  * @param {string} props.temporadaId
  * @param {Ruta[]} props.rutas
- * @param {(accion: 'cambiar-usuario' | 'reiniciar-demo') => void} props.alAccion
+ * @param {(accion: 'cerrar-sesion' | 'reiniciar-demo') => void} props.alAccion
  * @returns {HTMLElement}
  */
 export function pintarLayout(raiz, { usuario, equipo, temporadaId, rutas, alAccion }) {
@@ -85,7 +85,7 @@ export function pintarLayout(raiz, { usuario, equipo, temporadaId, rutas, alAcci
         posicion: "arriba",
         encabezado: html`<strong>${usuario.nombre}</strong><br><span class="l-pagina__subtitulo">${nombreRol(usuario)} · ${detalleUsuario}</span>`,
         items: [
-          { texto: "Cambiar de usuario", icono: "salir", accion: "cambiar-usuario" },
+          { texto: "Cerrar sesión", icono: "salir", accion: "cerrar-sesion" },
           { texto: "Reiniciar demo", icono: "reiniciar", accion: "reiniciar-demo", separado: true },
         ],
       })}
@@ -126,7 +126,7 @@ export function pintarLayout(raiz, { usuario, equipo, temporadaId, rutas, alAcci
       if (!item) return;
       /** @type {HTMLElement} */ (m).hidePopover();
       const accion = item.getAttribute("data-accion");
-      if (accion === "cambiar-usuario" || accion === "reiniciar-demo") alAccion(accion);
+      if (accion === "cerrar-sesion" || accion === "reiniciar-demo") alAccion(accion);
     });
   });
 
@@ -137,7 +137,7 @@ export function pintarLayout(raiz, { usuario, equipo, temporadaId, rutas, alAcci
 /**
  * Marca como activa la sección del menú que corresponde a la ruta.
  * @param {HTMLElement} raiz
- * @param {Ruta} ruta
+ * @param {{ patron: string, seccion?: string }} ruta
  */
 export function marcarSeccion(raiz, ruta) {
   const seccion = ruta.seccion ?? ruta.patron;

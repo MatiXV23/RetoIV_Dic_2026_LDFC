@@ -35,7 +35,7 @@ async function armarContexto(temporadaId) {
   const temporada = temporadas.find((t) => t.id === temporadaId);
   const torneosIds = new Set(torneos.filter((t) => t.temporadaId === temporadaId).map((t) => t.id));
   const fechasIds = new Set(fechas.filter((f) => torneosIds.has(f.torneoId)).map((f) => f.id));
-  const partidosTemporada = partidos.filter((p) => fechasIds.has(p.fechaId));
+  const partidosTemporada = partidos.filter((p) => fechasIds.has(p.fechaId) && !p.anulacion);
   const equiposTemporadaIds = new Set(equiposTemporada.filter((et) => et.temporadaId === temporadaId).map((et) => et.id));
 
   /** @type {Map<string, Partido[]>} */
@@ -69,7 +69,7 @@ async function armarContexto(temporadaId) {
   const tipoDeTorneo = new Map(torneos.map((t) => [t.id, t.tipo]));
   const esDeLiguilla = new Map(partidosTemporada.map((p) => [p.id, tipoDeTorneo.get(torneoDeFecha.get(p.fechaId)) === "liguilla"]));
   const eventosPorJugador = new Map();
-  /** @type {(import('../domain/modelos.js').EventoPartido & { dia: string, liguilla: boolean })[]} */
+  /** @type {(import('../domain/modelos.js').EventoPartido & { partidoId: string, dia: string, liguilla: boolean })[]} */
   const eventosTemporada = [];
   const ordenados = formularios
     .filter((f) => diaDePartido.get(f.partidoId))
@@ -77,7 +77,7 @@ async function armarContexto(temporadaId) {
   for (const f of ordenados) {
     const dia = /** @type {string} */ (diaDePartido.get(f.partidoId));
     for (const e of f.eventos) {
-      const conDia = { ...e, dia, liguilla: !!esDeLiguilla.get(f.partidoId) };
+      const conDia = { ...e, partidoId: f.partidoId, dia, liguilla: !!esDeLiguilla.get(f.partidoId) };
       agregar(eventosPorJugador, e.jugadorId, conDia);
       eventosTemporada.push(conDia);
     }

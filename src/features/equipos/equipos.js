@@ -1,6 +1,7 @@
 /**
  * Equipos y canchas (solo cuerpo neutral).
- * - Equipos de la temporada: escudo, delegados, inscriptos activos, posición sorteada y estado.
+ * - Equipos de la temporada que se está viendo: alta, edición y baja. Se suma un equipo nuevo o uno que ya jugó otra
+ *   temporada. De baja, conserva sus partidos, su lista, sus sanciones y su deuda, y se puede volver a sumar.
  * - Sanciones al equipo: multas del estatuto (art. 72) o a mano, y suspensiones al cuerpo técnico o al
  *   delegado (art. 71). Las de los jugadores se cargan en la ficha de cada jugador.
  * - Canchas donde juega la liga.
@@ -10,10 +11,18 @@
 import { puede } from "../../core/auth/permisos.js";
 import { usuarioActual } from "../../core/auth/sesion.js";
 import { crearCancha, listarCanchas, renombrarCancha } from "../../core/data/canchas.js";
-import { actualizarEquipo, actualizarEquipoTemporada, equiposDeTemporada } from "../../core/data/equipos.js";
+import {
+  actualizarEquipoTemporada,
+  darDeBajaEquipo,
+  equiposDeTemporada,
+  guardarEquipo,
+  listarEquipos,
+  reincorporarEquipo,
+  sumarEquipoATemporada,
+} from "../../core/data/equipos.js";
 import { contextoTemporada } from "../../core/data/habilitaciones.js";
 import { anularSancion, crearSancion, sancionesDeTemporada } from "../../core/data/sanciones.js";
-import { temporadaActual } from "../../core/data/temporadas.js";
+import { temporadaEnVista } from "../../core/data/temporadas.js";
 import { listarUsuarios } from "../../core/data/usuarios.js";
 import { umAPesos, urAPesos } from "../../core/domain/deuda.js";
 import { MOTIVOS_FRECUENTES, ROLES_SANCIONABLES, fechasPendientes } from "../../core/domain/sanciones.js";
@@ -40,20 +49,26 @@ export async function render(contenedor, _params) {
   const usuario = usuarioActual();
   if (!usuario) return;
   const hoy = hoyIso();
-  const temporada = await temporadaActual(hoy);
+  const { temporada, soloConsulta } = await temporadaEnVista(hoy);
   const puedeGestionar = puede(usuario, "gestionar:equipos");
+  // Los equipos de una temporada anterior no se cambian. Las canchas no dependen de la temporada.
+  const puedeCambiarEquipos = puedeGestionar && !soloConsulta;
 
   /** @type {Awaited<ReturnType<typeof cargar>>} */
   let datos = await cargar();
 
   async function cargar() {
-    const [equipos, usuarios, canchas, ctx, sanciones] = await Promise.all([
+    const [participan, todos, usuarios, canchas, ctx, sanciones] = await Promise.all([
       equiposDeTemporada(temporada.id),
+      listarEquipos(),
       listarUsuarios(),
       listarCanchas(),
       contextoTemporada(temporada.id),
       sancionesDeTemporada(temporada.id),
     ]);
+    // Los de baja van al final.
+    const equipos = [...participan].sort((a, b) => Number(!!a.baja) - Number(!!b.baja));
+    const otros = todos.filter((e) => !participan.some((et) => et.equipoId === e.id));
     const activos = new Map();
     for (const i of ctx.inscripciones) {
       if (i.anulacion || (i.baja && i.baja.fecha <= hoy)) continue;
@@ -61,7 +76,7 @@ export async function render(contenedor, _params) {
     }
     // Sanciones del equipo (no de jugadores): multas y suspensiones al cuerpo técnico o al delegado.
     const delEquipo = sanciones.filter((x) => !x.jugadorId && !x.anulacion);
-    return { equipos, usuarios, canchas, activos, delEquipo, ctx };
+    return { equipos, otros, usuarios, canchas, activos, delEquipo, ctx };
   }
 
   function pintarPantalla() {
@@ -73,12 +88,15 @@ export async function render(contenedor, _params) {
         <header class="l-pagina__encabezado">
           <div class="l-pagina__titulos">
             <h1>Equipos y canchas</h1>
-            <p class="l-pagina__subtitulo">${temporada.nombre} · ${equipos.length} equipos · ${canchas.length} canchas</p>
+            <p class="l-pagina__subtitulo">${temporada.nombre} · ${equipos.filter((et) => !et.baja).length} equipos · ${canchas.length} canchas</p>
           </div>
         </header>
 
         <section class="l-pagina__seccion" aria-labelledby="equipos-titulo">
-          <h2 class="l-pagina__seccion-titulo" id="equipos-titulo">Equipos de la ${temporada.nombre}</h2>
+          <div class="f-equipos__seccion-encabezado">
+            <h2 class="l-pagina__seccion-titulo" id="equipos-titulo">Equipos de la ${temporada.nombre}</h2>
+            ${puedeCambiarEquipos ? boton({ texto: "Agregar equipo", variante: "primario", accion: "agregar-equipo" }) : ""}
+          </div>
           ${listaTabla({
             etiqueta: "Equipos de la temporada",
             columnas: [
@@ -86,16 +104,16 @@ export async function render(contenedor, _params) {
               { clave: "delegados", titulo: "Delegados" },
               { clave: "inscriptos", titulo: "Inscriptos", numerica: true },
               { clave: "posicion", titulo: "Posición", numerica: true, soloDesktop: true },
-              ...(puedeGestionar ? [{ clave: "acciones", titulo: "Acciones", sinEtiqueta: true }] : []),
+              ...(puedeCambiarEquipos ? [{ clave: "acciones", titulo: "Acciones", sinEtiqueta: true }] : []),
             ],
             filas: equipos.map((et) => {
               const delegados = usuarios.filter((u) => u.equipoId === et.equipoId);
               return {
                 id: et.id,
                 celdas: {
-                  // Solo se marca el estado cuando no es el normal (pendiente de asamblea).
+                  // Solo se marca el estado cuando no es el normal (de baja o pendiente de asamblea).
                   equipo: html`<span class="f-equipos__equipo">${escudo(et.equipo, { tamano: "md" })}<span>${et.equipo.nombre}</span>
-                    ${et.estado === "pendiente-asamblea" ? estadoUi("pendiente", ESTADOS_EQUIPO["pendiente-asamblea"]) : ""}</span>`,
+                    ${et.baja ? estadoUi("anulada", "De baja") : et.estado === "pendiente-asamblea" ? estadoUi("pendiente", ESTADOS_EQUIPO["pendiente-asamblea"]) : ""}</span>`,
                   delegados: delegados.length ? delegados.map((u) => u.nombre).join(", ") : "Sin delegado",
                   inscriptos: activos.get(et.id) ?? 0,
                   posicion: et.posicion ?? "—",
@@ -103,7 +121,7 @@ export async function render(contenedor, _params) {
                 },
               };
             }),
-            vacio: vacio({ icono: "equipos", titulo: "No hay equipos en la temporada" }),
+            vacio: vacio({ icono: "equipos", titulo: "No hay equipos en la temporada", texto: puedeCambiarEquipos ? "Agregá los equipos que van a jugar." : undefined }),
           })}
         </section>
 
@@ -142,31 +160,142 @@ export async function render(contenedor, _params) {
     if (!objetivo || !puedeGestionar) return;
     const accion = objetivo.getAttribute("data-accion");
     const valor = objetivo.getAttribute("data-valor") ?? "";
-    if (accion === "opciones-equipo") opcionesEquipo(valor);
+    if (accion === "opciones-equipo" && puedeCambiarEquipos) opcionesEquipo(valor);
+    if (accion === "agregar-equipo" && puedeCambiarEquipos) agregarEquipo();
     if (accion === "agregar-cancha") editarCancha(null);
     if (accion === "renombrar-cancha") editarCancha(valor);
   });
 
   /**
-   * Las dos acciones de un equipo, detrás de los tres puntos (así las filas no se deforman).
+   * Las acciones de un equipo, detrás de los tres puntos (así las filas no se deforman).
    * @param {string} equipoTemporadaId
    */
   function opcionesEquipo(equipoTemporadaId) {
     const et = datos.equipos.find((e) => e.id === equipoTemporadaId);
     if (!et) return;
+    const acciones = { editar: editarEquipo, sancionar: sancionarEquipo, baja: bajaEquipo, reincorporar: volverASumar };
     const { dialogo, cerrar } = abrirDialogo({
       titulo: et.equipo.nombre,
       contenido: html`<div class="f-equipos__opciones-equipo">
+        ${et.baja ? html`<p class="l-pagina__subtitulo">De baja desde el ${formatearFecha(et.baja.fecha.slice(0, 10))}. Motivo: ${et.baja.motivo}</p>` : ""}
         ${boton({ texto: "Editar datos del equipo", icono: "ajustes", accion: "editar", bloque: true })}
         ${boton({ texto: "Sancionar al equipo", icono: "tarjeta", accion: "sancionar", bloque: true })}
+        <div class="f-equipos__separada">
+          ${et.baja
+            ? boton({ texto: "Volver a sumar a la temporada", icono: "reiniciar", accion: "reincorporar", bloque: true })
+            : boton({ texto: "Dar de baja", variante: "peligro", accion: "baja", bloque: true })}
+        </div>
       </div>`,
     });
     dialogo.addEventListener("click", (evento) => {
-      const accion = /** @type {HTMLElement} */ (evento.target).closest("[data-accion]")?.getAttribute("data-accion");
-      if (accion !== "editar" && accion !== "sancionar") return;
+      const accion = /** @type {HTMLElement} */ (evento.target).closest("[data-accion]")?.getAttribute("data-accion") ?? "";
+      if (!Object.hasOwn(acciones, accion)) return;
       cerrar();
-      if (accion === "editar") editarEquipo(et.id);
-      else sancionarEquipo(et.id);
+      acciones[/** @type {keyof typeof acciones} */ (accion)](et.id);
+    });
+  }
+
+  /** Nombre e iniciales. @param {{ nombre: string, iniciales: string }} [equipo] */
+  const camposEquipo = (equipo) => html`${campo({
+      id: "eq-nombre",
+      etiqueta: "Nombre",
+      control: html`<input class="ui-campo__control" id="eq-nombre" name="nombre" value="${equipo?.nombre ?? ""}" required maxlength="40" autocomplete="off">`,
+    })}
+    ${campo({
+      id: "eq-iniciales",
+      etiqueta: "Iniciales",
+      control: html`<input class="ui-campo__control" id="eq-iniciales" name="iniciales" value="${equipo?.iniciales ?? ""}" required maxlength="4" autocomplete="off">`,
+      // TODO(C-24): faltan los escudos de los equipos; mientras tanto se muestran las iniciales.
+      ayuda: "Se muestran en un círculo mientras no tengamos el escudo del equipo.",
+    })}`;
+
+  /** @param {import('../../core/domain/modelos.js').EstadoEquipoTemporada} actual */
+  const campoEstado = (actual) =>
+    campo({
+      id: "eq-estado",
+      etiqueta: `Estado en la ${temporada.nombre}`,
+      control: html`<select class="ui-campo__control" id="eq-estado" name="estado">
+        ${Object.entries(ESTADOS_EQUIPO).map(([valor, texto]) => html`<option value="${valor}" ${actual === valor ? "selected" : ""}>${texto}</option>`)}
+      </select>`,
+      ayuda: "Un equipo nuevo queda pendiente hasta que lo apruebe la asamblea.",
+    });
+
+  /**
+   * Diálogo con un formulario. `guardar` devuelve el texto del error, o null si guardó.
+   * @param {Object} opciones
+   * @param {string} opciones.titulo
+   * @param {import('../../core/html.js').HtmlSeguro} opciones.campos
+   * @param {string} opciones.textoGuardar
+   * @param {boolean} [opciones.peligro]
+   * @param {(datos: FormData) => Promise<string | null>} opciones.guardar
+   */
+  function abrirFormulario({ titulo, campos, textoGuardar, peligro = false, guardar }) {
+    const { dialogo, cerrar } = abrirDialogo({
+      titulo,
+      contenido: html`<form class="ui-dialogo__form">
+        ${campos}
+        <p class="f-equipos__error" data-error role="alert"></p>
+        <div class="f-equipos__form-acciones">
+          ${boton({ texto: "Cancelar", variante: "secundario", accion: "cerrar-dialogo" })}
+          ${boton({ texto: textoGuardar, variante: peligro ? "peligro" : "primario", tipo: "submit" })}
+        </div>
+      </form>`,
+    });
+    dialogo.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      const error = await guardar(new FormData(/** @type {HTMLFormElement} */ (evento.target)));
+      if (error) {
+        /** @type {HTMLElement} */ (dialogo.querySelector("[data-error]")).textContent = error;
+        return;
+      }
+      cerrar();
+      await recargar();
+    });
+    return dialogo;
+  }
+
+  const estadoElegido = (/** @type {FormData} */ d) =>
+    /** @type {import('../../core/domain/modelos.js').EstadoEquipoTemporada} */ (String(d.get("estado")));
+
+  /** Suma un equipo a la temporada: uno nuevo, o uno de la liga que este año no estaba. */
+  function agregarEquipo() {
+    const dialogo = abrirFormulario({
+      titulo: "Agregar equipo",
+      textoGuardar: "Agregar equipo",
+      campos: html`${datos.otros.length
+          ? campo({
+              id: "eq-cual",
+              etiqueta: "Equipo",
+              control: html`<select class="ui-campo__control" id="eq-cual" name="equipoId">
+                <option value="">Equipo nuevo</option>
+                ${datos.otros.map((e) => html`<option value="${e.id}">${e.nombre}</option>`)}
+              </select>`,
+              ayuda: "Si ya jugó otra temporada, elegilo de la lista.",
+            })
+          : ""}
+        <fieldset class="f-equipos__grupo" data-nuevo>
+          <legend class="u-oculto-visual">Datos del equipo nuevo</legend>
+          ${camposEquipo()}
+        </fieldset>
+        ${campoEstado("pendiente-asamblea")}`,
+      guardar: async (d) => {
+        let equipo = datos.otros.find((e) => e.id === d.get("equipoId"));
+        if (!equipo) {
+          const resultado = await guardarEquipo({ nombre: String(d.get("nombre") ?? ""), iniciales: String(d.get("iniciales") ?? "") });
+          if (!resultado.ok) return resultado.errores.map((e) => e.texto).join(" ");
+          equipo = resultado.equipo;
+        }
+        await sumarEquipoATemporada(equipo.id, temporada.id, estadoElegido(d));
+        mostrarToast(`Agregaste a ${equipo.nombre} a la ${temporada.nombre}.`);
+        return null;
+      },
+    });
+    dialogo.addEventListener("change", (evento) => {
+      const control = /** @type {HTMLSelectElement} */ (evento.target);
+      if (control.name !== "equipoId") return;
+      const nuevo = /** @type {HTMLFieldSetElement} */ (dialogo.querySelector("[data-nuevo]"));
+      nuevo.hidden = nuevo.disabled = !!control.value;
+      /** @type {HTMLSelectElement} */ (dialogo.querySelector('[name="estado"]')).value = control.value ? "activo" : "pendiente-asamblea";
     });
   }
 
@@ -174,48 +303,59 @@ export async function render(contenedor, _params) {
   function editarEquipo(equipoTemporadaId) {
     const et = datos.equipos.find((e) => e.id === equipoTemporadaId);
     if (!et) return;
-
-    const formulario = html`<form class="ui-dialogo__form">
-      ${campo({
-        id: "eq-nombre",
-        etiqueta: "Nombre",
-        control: html`<input class="ui-campo__control" id="eq-nombre" name="nombre" value="${et.equipo.nombre}" required autocomplete="off">`,
-      })}
-      ${campo({
-        id: "eq-iniciales",
-        etiqueta: "Iniciales",
-        control: html`<input class="ui-campo__control" id="eq-iniciales" name="iniciales" value="${et.equipo.iniciales}" required maxlength="4" autocomplete="off">`,
-        // TODO(C-24): faltan los escudos de los equipos; mientras tanto se muestran las iniciales.
-        ayuda: "Se muestran en un círculo mientras no tengamos el escudo del equipo.",
-      })}
-      ${campo({
-        id: "eq-estado",
-        etiqueta: `Estado en la ${temporada.nombre}`,
-        control: html`<select class="ui-campo__control" id="eq-estado" name="estado">
-          ${Object.entries(ESTADOS_EQUIPO).map(([valor, texto]) => html`<option value="${valor}" ${et.estado === valor ? "selected" : ""}>${texto}</option>`)}
-        </select>`,
-        ayuda: "Un equipo nuevo queda pendiente hasta que lo apruebe la asamblea.",
-      })}
-      <div class="f-equipos__form-acciones">
-        ${boton({ texto: "Cancelar", variante: "secundario", accion: "cerrar-dialogo" })}
-        ${boton({ texto: "Guardar equipo", variante: "primario", tipo: "submit" })}
-      </div>
-    </form>`;
-
-    const { dialogo, cerrar } = abrirDialogo({ titulo: `Editar ${et.equipo.nombre}`, contenido: formulario });
-    dialogo.addEventListener("submit", async (evento) => {
-      evento.preventDefault();
-      const fd = new FormData(/** @type {HTMLFormElement} */ (evento.target));
-      const nombre = String(fd.get("nombre") ?? "").trim();
-      const iniciales = String(fd.get("iniciales") ?? "").trim().toUpperCase();
-      await actualizarEquipo(et.equipoId, { nombre, iniciales });
-      await actualizarEquipoTemporada(et.id, {
-        estado: /** @type {import('../../core/domain/modelos.js').EstadoEquipoTemporada} */ (String(fd.get("estado"))),
-      });
-      cerrar();
-      mostrarToast(`Guardaste los datos de ${nombre}.`);
-      await recargar();
+    abrirFormulario({
+      titulo: `Editar ${et.equipo.nombre}`,
+      textoGuardar: "Guardar equipo",
+      campos: html`${camposEquipo(et.equipo)} ${campoEstado(et.estado)}`,
+      guardar: async (d) => {
+        const resultado = await guardarEquipo({ id: et.equipoId, nombre: String(d.get("nombre") ?? ""), iniciales: String(d.get("iniciales") ?? "") });
+        if (!resultado.ok) return resultado.errores.map((e) => e.texto).join(" ");
+        await actualizarEquipoTemporada(et.id, { estado: estadoElegido(d) });
+        mostrarToast(`Guardaste los datos de ${resultado.equipo.nombre}.`);
+        return null;
+      },
     });
+  }
+
+  /** @param {string} equipoTemporadaId */
+  function bajaEquipo(equipoTemporadaId) {
+    const et = datos.equipos.find((e) => e.id === equipoTemporadaId);
+    if (!et) return;
+    const porJugar = (datos.ctx.partidosPorEquipo.get(et.id) ?? []).filter((p) => p.estado !== "jugado").length;
+    abrirFormulario({
+      titulo: `Dar de baja a ${et.equipo.nombre}`,
+      textoGuardar: "Dar de baja",
+      peligro: true,
+      campos: html`<p>
+          Deja de participar en la ${temporada.nombre}: no puede inscribir jugadores ni recibir pases, y no aparece al armar partidos.
+          Se conservan sus partidos, su lista, sus sanciones y su deuda.
+        </p>
+        ${porJugar
+          ? // TODO(C-28): falta saber qué pasa con los partidos que le quedan a un equipo que se retira.
+            html`<p>Tiene ${porJugar === 1 ? "1 partido sin jugar, que sigue" : `${porJugar} partidos sin jugar, que siguen`} en el fixture. Después quitalos o cambialos en Temporada.</p>`
+          : ""}
+        ${campo({
+          id: "eq-motivo",
+          etiqueta: "Motivo",
+          control: html`<input class="ui-campo__control" id="eq-motivo" name="motivo" required maxlength="120" autocomplete="off" placeholder="Por ejemplo: se retiró de la liga">`,
+        })}`,
+      guardar: async (d) => {
+        const motivo = String(d.get("motivo") ?? "").trim();
+        if (!motivo) return "Escribí el motivo de la baja.";
+        await darDeBajaEquipo(et.id, { motivo, responsable: usuario.id });
+        mostrarToast(`${et.equipo.nombre} quedó de baja en la ${temporada.nombre}.`);
+        return null;
+      },
+    });
+  }
+
+  /** @param {string} equipoTemporadaId */
+  async function volverASumar(equipoTemporadaId) {
+    const et = datos.equipos.find((e) => e.id === equipoTemporadaId);
+    if (!et) return;
+    await reincorporarEquipo(et.id);
+    mostrarToast(`${et.equipo.nombre} vuelve a participar en la ${temporada.nombre}.`);
+    await recargar();
   }
 
   /**

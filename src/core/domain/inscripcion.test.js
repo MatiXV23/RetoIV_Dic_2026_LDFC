@@ -4,8 +4,9 @@ import { inscripcionActiva, siguienteNumero, validarInscripcion } from "./inscri
 
 const temporada = /** @type {any} */ ({
   id: "tem-2026",
+  anio: 2026,
   inicioLiguilla: "2026-12-19",
-  parametros: { penaOfiMaxima: 10 },
+  parametros: { penaExternaMinima: 10 },
 });
 
 /** @returns {any} */
@@ -13,7 +14,8 @@ function inscripcion(datos = {}) {
   return { id: "ins-1", jugadorId: "jug-1", equipoTemporadaId: "et-1", numero: 4, fecha: "2026-03-20", baja: null, anulacion: null, ...datos };
 }
 
-const base = { temporada, fecha: "2026-05-01", cedula: "1.234.567-2", jugadorId: null, penaOfiPartidos: 0, inscripcionesTemporada: [] };
+const cupos = { primera: { usados: 2, tope: 3 }, oriundo: { usados: 3, tope: 3 }, juvenil: { usados: 3, tope: 3 } };
+const base = { temporada, cupos, fecha: "2026-05-01", cedula: "1.234.567-2", jugadorId: null, penaOfiPartidos: 0, inscripcionesTemporada: [] };
 const codigos = (errores) => errores.map((e) => e.codigo);
 
 test("un jugador nuevo con cédula válida se puede inscribir", () => {
@@ -29,9 +31,9 @@ test("no se puede inscribir después del inicio de la Liguilla", () => {
   assert.deepEqual(validarInscripcion({ ...base, fecha: "2026-12-19" }), []);
 });
 
-test("bloquea una pena de OFI mayor al máximo de la temporada", () => {
-  assert.deepEqual(validarInscripcion({ ...base, penaOfiPartidos: 10 }), []);
-  assert.deepEqual(codigos(validarInscripcion({ ...base, penaOfiPartidos: 11 })), ["pena-ofi"]);
+test("bloquea una pena externa de 10 partidos o más (art. 34)", () => {
+  assert.deepEqual(validarInscripcion({ ...base, penaOfiPartidos: 9 }), []);
+  assert.deepEqual(codigos(validarInscripcion({ ...base, penaOfiPartidos: 10 })), ["pena-ofi"]);
 });
 
 test("no se puede inscribir dos veces en la misma temporada", () => {
@@ -50,9 +52,15 @@ test("el número sigue al más alto de la lista", () => {
   assert.equal(siguienteNumero([]), 1);
 });
 
-test("sin cupo especial no hace falta la fecha de nacimiento; para Juvenil sí", () => {
+test("para Juvenil hace falta la fecha de nacimiento; para los demás, no", () => {
   assert.deepEqual(validarInscripcion({ ...base, cupo: null, fechaNacimiento: null }), []);
   assert.deepEqual(validarInscripcion({ ...base, cupo: "primera", fechaNacimiento: null }), []);
   assert.deepEqual(codigos(validarInscripcion({ ...base, cupo: "juvenil", fechaNacimiento: null })), ["nacimiento-juvenil"]);
-  assert.deepEqual(validarInscripcion({ ...base, cupo: "juvenil", fechaNacimiento: "2009-05-01" }), []);
+  assert.deepEqual(validarInscripcion({ ...base, cupo: "juvenil", fechaNacimiento: "2008-05-01" }), []);
+});
+
+test("no se puede inscribir en un cupo completo", () => {
+  assert.deepEqual(validarInscripcion({ ...base, cupo: "primera" }), []);
+  assert.deepEqual(codigos(validarInscripcion({ ...base, cupo: "oriundo" })), ["cupo-completo"]);
+  assert.deepEqual(codigos(validarInscripcion({ ...base, cupo: "juvenil", fechaNacimiento: "2009-05-01" })), ["cupo-completo"]);
 });

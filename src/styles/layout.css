@@ -234,6 +234,15 @@
   gap: var(--space-5);
 }
 
+/* Aviso arriba de la pantalla: se está viendo otra temporada */
+.l-aviso {
+  margin-bottom: var(--space-5);
+}
+
+.l-aviso__accion {
+  margin-top: var(--space-2);
+}
+
 .l-pagina__encabezado {
   display: flex;
   flex-wrap: wrap;
@@ -262,6 +271,49 @@
 .l-pagina__seccion-titulo {
   font-size: var(--text-lg);
   color: var(--color-brand-2);
+}
+
+/* ---------- Sitio público (sin sesión) ---------- */
+
+.l-publico__nav {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.l-publico__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.l-publico__link:hover {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+.l-publico__link[aria-current="page"] {
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+
+.l-publico__link[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  inset-inline: var(--space-3);
+  height: var(--border-width-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-brand);
+}
+
+.l-publico__entrar {
+  margin-left: auto;
 }
 
 /* ---------- Breakpoints ---------- */

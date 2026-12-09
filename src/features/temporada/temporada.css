@@ -132,3 +132,148 @@
   display: flex;
   justify-content: flex-end;
 }
+
+/* Selector de la temporada que se está viendo */
+.f-temporada__elegir {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+/* Ruedas, fechas y partidos */
+.f-temporada__ruedas {
+  display: flex;
+  align-self: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  max-width: 100%;
+  overflow-x: auto;
+  background: var(--color-surface-2);
+  border-radius: var(--radius-md);
+}
+
+.f-temporada__rueda-boton {
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.f-temporada__rueda-boton:hover {
+  color: var(--color-text);
+}
+
+.f-temporada__rueda-boton[aria-pressed="true"] {
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+  box-shadow: var(--shadow-1);
+}
+
+.f-temporada__rueda {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.f-temporada__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.f-temporada__fechas {
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.f-temporada__fecha + .f-temporada__fecha {
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.f-temporada__fecha-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  min-height: var(--hit-min);
+  padding: var(--space-3) var(--space-4);
+  cursor: pointer;
+}
+
+.f-temporada__fecha-titulo {
+  font-weight: var(--weight-semibold);
+}
+
+.f-temporada__fecha-cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.f-temporada__partidos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.f-temporada__partido {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--hit-min);
+  padding: var(--space-2) 0;
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.f-temporada__partido-datos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0);
+  min-width: 0;
+}
+
+.f-temporada__cruce {
+  font-variant-numeric: tabular-nums;
+}
+
+.f-temporada__horas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.f-temporada__grupo[hidden] {
+  display: none;
+}
+
+.f-temporada__posiciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.f-temporada__posicion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Quitar va separado de las acciones frecuentes */
+.f-temporada__quitar {
+  padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--color-border);
+}

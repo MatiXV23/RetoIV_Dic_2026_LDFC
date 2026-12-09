@@ -14,8 +14,14 @@ export const temporadas = [
     parametros: {
       valorUm: 1800, // C-14: 1 UM = $ 1.800
       valorUr: 1800, // TODO(C-14): ¿la UM es la UR? Mientras tanto, mismo valor
-      montoInscripcion: 450, // C-14
-      montoPase: 1800, // C-14: 1 UM. TODO(C-14): ¿incluye la inscripción?
+      montoInscripcion: 450, // Reglamento, art. 5: ¼ UM
+      montoPase: 450, // Reglamento, art. 20: ¼ UM además de la inscripción
+      montoPaseEspecial: 900, // Reglamento, art. 20 bis: ½ UM
+      pasesEspecialesPorEquipo: 3, // Reglamento, art. 20 bis
+      cuposPrimera: 3, // Reglamento, art. 15
+      cuposPrimeraEquipoNuevo: 1, // Reglamento, art. 17
+      cuposOriundo: 3, // Reglamento, art. 19
+      cuposJuvenil: 3, // Reglamento, art. 23
       montoConfirmacion: null, // TODO(C-14): falta el monto
       montoDerechoProtesta: 1800, // Estatuto, art. 74: 1 UM, se devuelve si la protesta prospera
       urEquipoNuevo: 4, // C-14 y C-23
@@ -41,7 +47,7 @@ export const temporadas = [
         { id: "trofeo-fuera-de-plazo", concepto: "Devolvió fuera de plazo un trofeo en custodia", cantidad: 3, unidad: "UR", articulo: "Art. 72" },
         { id: "persona-no-grata", concepto: "Integrante o simpatizante declarado persona no grata", cantidad: 2, unidad: "UM", articulo: "Art. 25" },
       ],
-      penaOfiMaxima: 10, // C-10
+      penaExternaMinima: 10, // Reglamento, art. 34: con 10 partidos o más no se puede inscribir
       puntosVictoria: 3, // TODO(C-27)
       puntosEmpate: 1, // TODO(C-27)
     },

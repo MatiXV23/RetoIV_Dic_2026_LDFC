@@ -8,12 +8,13 @@ import { listar, obtener } from "./almacen.js";
 /** @typedef {import('../domain/modelos.js').FormularioArbitral} FormularioArbitral */
 
 /**
+ * Las fechas y los partidos que se quitaron del fixture (anulados) no aparecen.
  * @param {string[]} torneoIds
  * @returns {Promise<Fecha[]>}
  */
 export async function listarFechas(torneoIds) {
   const fechas = await listar("fechas");
-  return fechas.filter((f) => torneoIds.includes(f.torneoId));
+  return fechas.filter((f) => torneoIds.includes(f.torneoId) && !f.anulacion);
 }
 
 /**
@@ -23,15 +24,16 @@ export async function listarFechas(torneoIds) {
  */
 export async function partidosDeFechas(fechaIds) {
   const partidos = await listar("partidos");
-  return partidos.filter((p) => fechaIds.includes(p.fechaId));
+  return partidos.filter((p) => fechaIds.includes(p.fechaId) && !p.anulacion);
 }
 
 /**
  * @param {string} id
  * @returns {Promise<Partido | null>}
  */
-export function obtenerPartido(id) {
-  return obtener("partidos", id);
+export async function obtenerPartido(id) {
+  const partido = await obtener("partidos", id);
+  return partido?.anulacion ? null : partido;
 }
 
 /**
