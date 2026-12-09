@@ -1,0 +1,223 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3070 1980" width="3070" height="1980" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<title>Modelo entidad-relación de la demo</title>
+<style>.bg{fill:#fff}.ent{fill:#fff;stroke:#0B2A7A;stroke-width:1.8}.ent.in{fill:none;stroke-width:1.2}.ent.sub{fill:#F5F6F8}
+.nom{font-size:17px;font-weight:700;fill:#0B2A7A;text-anchor:middle}.sep{stroke:#C9CED6}
+.at{font-size:15.5px;fill:#1F2937}.id{text-decoration:underline;font-weight:700}.par{text-decoration:underline;text-decoration-style:dashed}.op{font-style:italic;fill:#5B6472}
+.rel{fill:#FFF4EC;stroke:#B84700;stroke-width:1.6}.rel.in{fill:none;stroke-width:1.1}.rn{font-size:14.5px;fill:#1F2937;text-anchor:middle}
+.isa{fill:#E9ECF1;stroke:#5B6472;stroke-width:1.6}
+.lin,.tot,.mid,.halo{fill:none;stroke-linejoin:round}.lin{stroke:#4B5563;stroke-width:1.6}.tot{stroke:#4B5563;stroke-width:6}.mid{stroke:#fff;stroke-width:3}.halo{stroke:#fff;stroke-width:13}
+.card{font-size:17px;font-weight:700;fill:#B84700;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.leg{fill:#FAFBFC;stroke:#C9CED6}.lt{font-size:17px;font-weight:700;fill:#1F2937}.h1{font-size:30px;font-weight:700;fill:#0B2A7A}.h2{font-size:17px;fill:#5B6472}</style>
+<rect class="bg" width="3070" height="1980"/>
+<text class="h1" x="40" y="58">Modelo entidad-relación de la demo</text>
+<text class="h2" x="40" y="88">Liga Salteña de Fútbol Comercial · según los datos que guarda la demo al 09/12/2026</text>
+<g>
+<path class="halo" d="M470 210L370 210"/><path class="lin" d="M470 210L370 210"/>
+<path class="halo" d="M270 210L370 210"/><path class="tot" d="M270 210L370 210"/><path class="mid" d="M270 210L370 210"/>
+<path class="halo" d="M470 370L370 370"/><path class="lin" d="M470 370L370 370"/>
+<path class="halo" d="M155 400L155 370L370 370"/><path class="tot" d="M155 400L155 370L370 370"/><path class="mid" d="M155 400L155 370L370 370"/>
+<path class="halo" d="M155 567L155 650"/><path class="lin" d="M155 567L155 650"/>
+<path class="halo" d="M155 730L155 650"/><path class="tot" d="M155 730L155 650"/><path class="mid" d="M155 730L155 650"/>
+<path class="halo" d="M270 800L370 800"/><path class="lin" d="M270 800L370 800"/>
+<path class="halo" d="M470 800L370 800"/><path class="tot" d="M470 800L370 800"/><path class="mid" d="M470 800L370 800"/>
+<path class="halo" d="M270 1050L330 1050L370 1050L370 900"/><path class="lin" d="M270 1050L330 1050L370 1050L370 900"/>
+<path class="halo" d="M470 900L370 900"/><path class="lin" d="M470 900L370 900"/>
+<path class="halo" d="M740 290L850 290"/><path class="lin" d="M740 290L850 290"/>
+<path class="halo" d="M960 400L960 290L850 290"/><path class="tot" d="M960 400L960 290L850 290"/><path class="mid" d="M960 400L960 290L850 290"/>
+<path class="halo" d="M1295 274L1295 335"/><path class="lin" d="M1295 274L1295 335"/>
+<path class="halo" d="M1295 400L1295 335"/><path class="tot" d="M1295 400L1295 335"/><path class="mid" d="M1295 400L1295 335"/>
+<path class="halo" d="M940 480L940 590L850 590"/><path class="lin" d="M940 480L940 590L850 590"/>
+<path class="halo" d="M560 700L560 590L850 590"/><path class="tot" d="M560 700L560 590L850 590"/><path class="mid" d="M560 700L560 590L850 590"/>
+<path class="halo" d="M1040 480L1040 660"/><path class="lin" d="M1040 480L1040 660"/>
+<path class="halo" d="M740 730L1040 730L1040 660"/><path class="tot" d="M740 730L1040 730L1040 660"/><path class="mid" d="M740 730L1040 730L1040 660"/>
+<path class="halo" d="M1245 480L1245 640"/><path class="lin" d="M1245 480L1245 640"/>
+<path class="halo" d="M1245 840L1245 640"/><path class="tot" d="M1245 840L1245 640"/><path class="mid" d="M1245 840L1245 640"/>
+<path class="halo" d="M740 900L940 900"/><path class="lin" d="M740 900L940 900"/>
+<path class="halo" d="M1130 900L940 900"/><path class="tot" d="M1130 900L940 900"/><path class="mid" d="M1130 900L940 900"/>
+<path class="halo" d="M740 780L940 780"/><path class="lin" d="M740 780L940 780"/>
+<path class="halo" d="M1560 780L940 780"/><path class="lin" d="M1560 780L940 780"/>
+<path class="halo" d="M1430 480L1430 600"/><path class="lin" d="M1430 480L1430 600"/>
+<path class="halo" d="M1430 1400L1430 600"/><path class="tot" d="M1430 1400L1430 600"/><path class="mid" d="M1430 1400L1430 600"/>
+<path class="halo" d="M1245 1030L1245 1200"/><path class="lin" d="M1245 1030L1245 1200"/>
+<path class="halo" d="M1245 1400L1245 1200"/><path class="lin" d="M1245 1400L1245 1200"/>
+<path class="halo" d="M1685 480L1685 575"/><path class="lin" d="M1685 480L1685 575"/>
+<path class="halo" d="M1685 670L1685 575"/><path class="tot" d="M1685 670L1685 575"/><path class="mid" d="M1685 670L1685 575"/>
+<path class="halo" d="M1685 906L1685 940"/><path class="tot" d="M1685 906L1685 940"/><path class="mid" d="M1685 906L1685 940"/>
+<path class="halo" d="M1595 1000L1595 955L1685 955L1685 940"/><path class="lin" d="M1595 1000L1595 955L1685 955L1685 940"/>
+<path class="halo" d="M1780 1000L1780 955L1685 955L1685 940"/><path class="lin" d="M1780 1000L1780 955L1685 955L1685 940"/>
+<path class="halo" d="M1595 1121L1595 1270"/><path class="lin" d="M1595 1121L1595 1270"/>
+<path class="halo" d="M1595 1400L1595 1270"/><path class="lin" d="M1595 1400L1595 1270"/>
+<path class="halo" d="M1840 1037L1925 1037"/><path class="lin" d="M1840 1037L1925 1037"/>
+<path class="halo" d="M2010 1037L1925 1037"/><path class="lin" d="M2010 1037L1925 1037"/>
+<path class="halo" d="M2080 480L2080 650"/><path class="lin" d="M2080 480L2080 650"/>
+<path class="halo" d="M2080 880L2080 650"/><path class="tot" d="M2080 880L2080 650"/><path class="mid" d="M2080 880L2080 650"/>
+<path class="halo" d="M2120 1120L2120 1270"/><path class="lin" d="M2120 1120L2120 1270"/>
+<path class="halo" d="M2120 1400L2120 1270"/><path class="lin" d="M2120 1400L2120 1270"/>
+<path class="halo" d="M2230 900L2315 900"/><path class="lin" d="M2230 900L2315 900"/>
+<path class="halo" d="M2400 900L2315 900"/><path class="lin" d="M2400 900L2315 900"/>
+<path class="halo" d="M2230 1085L2315 1085"/><path class="lin" d="M2230 1085L2315 1085"/>
+<path class="halo" d="M2400 1085L2315 1085"/><path class="lin" d="M2400 1085L2315 1085"/>
+<path class="halo" d="M2445 1174L2445 1290"/><path class="lin" d="M2445 1174L2445 1290"/>
+<path class="halo" d="M2445 1400L2445 1290"/><path class="lin" d="M2445 1400L2445 1290"/>
+<path class="halo" d="M2585 1174L2585 1290"/><path class="tot" d="M2585 1174L2585 1290"/><path class="mid" d="M2585 1174L2585 1290"/>
+<path class="halo" d="M2585 1400L2585 1290"/><path class="lin" d="M2585 1400L2585 1290"/>
+<path class="halo" d="M605 936L605 1030"/><path class="lin" d="M605 936L605 1030"/>
+<path class="halo" d="M605 1130L605 1030"/><path class="tot" d="M605 1130L605 1030"/><path class="mid" d="M605 1130L605 1030"/>
+<path class="halo" d="M605 1274L605 1350"/><path class="lin" d="M605 1274L605 1350"/>
+<path class="halo" d="M605 1430L605 1350"/><path class="tot" d="M605 1430L605 1350"/><path class="mid" d="M605 1430L605 1350"/>
+<path class="halo" d="M740 1490L850 1490"/><path class="tot" d="M740 1490L850 1490"/><path class="mid" d="M740 1490L850 1490"/>
+<path class="halo" d="M1000 1490L850 1490"/><path class="lin" d="M1000 1490L850 1490"/>
+<path class="halo" d="M1750 1680L1750 1610"/><path class="lin" d="M1750 1680L1750 1610"/>
+<path class="halo" d="M1750 1524L1750 1610"/><path class="tot" d="M1750 1524L1750 1610"/><path class="mid" d="M1750 1524L1750 1610"/>
+<path class="halo" d="M2930 870L2930 805"/><path class="tot" d="M2930 870L2930 805"/><path class="mid" d="M2930 870L2930 805"/>
+<path class="halo" d="M2750 734L2750 805L2930 805"/><path class="lin" d="M2750 734L2750 805L2930 805"/>
+<path class="halo" d="M2930 745L2930 805"/><path class="lin" d="M2930 745L2930 805"/>
+<path class="halo" d="M1410 190L2060 190"/><path class="lin" d="M1410 190L2060 190"/>
+<path class="halo" d="M2750 690L2750 190L2060 190"/><path class="tot" d="M2750 690L2750 190L2060 190"/><path class="mid" d="M2750 690L2750 190L2060 190"/>
+<path class="halo" d="M2640 895L2735 895"/><path class="tot" d="M2640 895L2735 895"/><path class="mid" d="M2640 895L2735 895"/>
+<path class="halo" d="M2830 895L2735 895"/><path class="lin" d="M2830 895L2735 895"/>
+<path class="halo" d="M2660 1470L2780 1470"/><path class="tot" d="M2660 1470L2780 1470"/><path class="mid" d="M2660 1470L2780 1470"/>
+<path class="halo" d="M2890 991L2890 1470L2780 1470"/><path class="lin" d="M2890 991L2890 1470L2780 1470"/>
+<path class="halo" d="M1165 1030L1165 1330L955 1330L955 1860L1245 1860"/><path class="tot" d="M1165 1030L1165 1330L955 1330L955 1860L1245 1860"/><path class="mid" d="M1165 1030L1165 1330L955 1330L955 1860L1245 1860"/>
+<path class="halo" d="M2940 991L2940 1860L1245 1860"/><path class="lin" d="M2940 991L2940 1860L1245 1860"/>
+<path class="halo" d="M470 1200L420 1200L420 1930L700 1930"/><path class="tot" d="M470 1200L420 1200L420 1930L700 1930"/><path class="mid" d="M470 1200L420 1200L420 1930L700 1930"/>
+<path class="halo" d="M2990 991L2990 1930L700 1930"/><path class="lin" d="M2990 991L2990 1930L700 1930"/>
+</g>
+<g>
+<rect class="ent" x="40" y="130" width="230" height="167"/><rect class="ent in" x="45" y="135" width="220" height="157"/><text class="nom" x="155" y="158">MULTA_TIPIFICADA</text><line class="sep" x1="45" x2="265" y1="170" y2="170"/><text class="at par" x="56" y="192">id</text><text class="at" x="56" y="215">concepto</text><text class="at" x="56" y="238">cantidad</text><text class="at" x="56" y="261">unidad (UM o UR)</text><text class="at" x="56" y="284">artículo</text>
+<rect class="ent" x="470" y="130" width="270" height="282"/><text class="nom" x="605" y="158">TEMPORADA</text><line class="sep" x1="470" x2="740" y1="170" y2="170"/><text class="at id" x="486" y="192">id</text><text class="at" x="486" y="215">año (único)</text><text class="at" x="486" y="238">nombre</text><text class="at" x="486" y="261">inicio</text><text class="at" x="486" y="284">fin</text><text class="at" x="486" y="307">cierreListaBuenaFe</text><text class="at" x="486" y="330">díaPases</text><text class="at" x="486" y="353">inicioLiguilla</text><text class="at" x="486" y="376">parámetros (montos, cupos,</text><text class="at" x="486" y="399">   tarjetas, puntos…)</text>
+<rect class="ent" x="40" y="400" width="230" height="167"/><text class="nom" x="155" y="428">TORNEO</text><line class="sep" x1="40" x2="270" y1="440" y2="440"/><text class="at id" x="56" y="462">id</text><text class="at" x="56" y="485">nombre</text><text class="at" x="56" y="508">tipo (rueda o liguilla)</text><text class="at" x="56" y="531">orden</text><text class="at op" x="56" y="554">anulación</text>
+<rect class="ent" x="40" y="730" width="230" height="144"/><text class="nom" x="155" y="758">FECHA</text><line class="sep" x1="40" x2="270" y1="770" y2="770"/><text class="at id" x="56" y="792">id</text><text class="at" x="56" y="815">número</text><text class="at op" x="56" y="838">día</text><text class="at op" x="56" y="861">anulación</text>
+<rect class="ent" x="40" y="1010" width="230" height="98"/><text class="nom" x="155" y="1038">CANCHA</text><line class="sep" x1="40" x2="270" y1="1050" y2="1050"/><text class="at id" x="56" y="1072">id</text><text class="at" x="56" y="1095">nombre (único)</text>
+<rect class="ent" x="470" y="700" width="270" height="236"/><text class="nom" x="605" y="728">PARTIDO</text><line class="sep" x1="470" x2="740" y1="740" y2="740"/><text class="at id" x="486" y="762">id</text><text class="at op" x="486" y="785">día</text><text class="at op" x="486" y="808">horaInicio</text><text class="at op" x="486" y="831">horaFin</text><text class="at op" x="486" y="854">golesLocal</text><text class="at op" x="486" y="877">golesVisitante</text><text class="at" x="486" y="900">estado</text><text class="at op" x="486" y="923">anulación</text>
+<rect class="ent" x="1180" y="130" width="230" height="144"/><text class="nom" x="1295" y="158">EQUIPO</text><line class="sep" x1="1180" x2="1410" y1="170" y2="170"/><text class="at id" x="1196" y="192">id</text><text class="at" x="1196" y="215">nombre (único)</text><text class="at" x="1196" y="238">iniciales</text><text class="at op" x="1196" y="261">escudo</text>
+<rect class="ent" x="900" y="400" width="1240" height="80"/><text class="nom" x="1520" y="428">EQUIPO_TEMPORADA</text><line class="sep" x1="900" x2="2140" y1="440" y2="440"/><text class="at id" x="924" y="462">id</text><text class="at op" x="1080" y="462">posición</text><text class="at" x="1260" y="462">confirmado</text><text class="at" x="1460" y="462">estado (activo o pendiente de asamblea)</text><text class="at op" x="1920" y="462">{bajas}</text>
+<rect class="ent" x="1130" y="840" width="230" height="190"/><text class="nom" x="1245" y="868">PLANILLA_PARTIDO</text><line class="sep" x1="1130" x2="1360" y1="880" y2="880"/><text class="at id" x="1146" y="902">id</text><text class="at" x="1146" y="925">técnico</text><text class="at" x="1146" y="948">ayudante</text><text class="at" x="1146" y="971">delegado</text><text class="at" x="1146" y="994">cargadaEl</text><text class="at op" x="1146" y="1017">{versiones}</text>
+<rect class="ent" x="1560" y="670" width="250" height="236"/><text class="nom" x="1685" y="698">SANCIÓN</text><line class="sep" x1="1560" x2="1810" y1="710" y2="710"/><text class="at id" x="1576" y="732">id</text><text class="at" x="1576" y="755">tipo (suspensión o multa)</text><text class="at" x="1576" y="778">origen</text><text class="at" x="1576" y="801">fecha</text><text class="at op" x="1576" y="824">motivo</text><text class="at op" x="1576" y="847">artículo</text><text class="at" x="1576" y="870">observaciones</text><text class="at op" x="1576" y="893">anulación</text>
+<rect class="ent sub" x="1500" y="1000" width="190" height="121"/><text class="nom" x="1595" y="1028">SUSPENSIÓN</text><line class="sep" x1="1500" x2="1690" y1="1040" y2="1040"/><text class="at" x="1516" y="1062">fechas</text><text class="at op" x="1516" y="1085">falloEl</text><text class="at op" x="1516" y="1108">persona (nombre, rol)</text>
+<rect class="ent sub" x="1720" y="1000" width="120" height="75"/><text class="nom" x="1780" y="1028">MULTA</text><line class="sep" x1="1720" x2="1840" y1="1040" y2="1040"/><text class="at" x="1736" y="1062">monto</text>
+<rect class="ent" x="2010" y="880" width="220" height="240"/><text class="nom" x="2120" y="908">CARGO</text><line class="sep" x1="2010" x2="2230" y1="920" y2="920"/><text class="at id" x="2026" y="942">id</text><text class="at" x="2026" y="965">concepto</text><text class="at" x="2026" y="988">monto</text><text class="at" x="2026" y="1011">origen</text><text class="at" x="2026" y="1034">fecha</text><text class="at op" x="2026" y="1057">anulación</text>
+<rect class="ent" x="2400" y="640" width="240" height="282"/><text class="nom" x="2520" y="668">MOVIMIENTO</text><line class="sep" x1="2400" x2="2640" y1="680" y2="680"/><text class="at id" x="2416" y="702">id</text><text class="at" x="2416" y="725">tipo (ingreso o egreso)</text><text class="at" x="2416" y="748">fecha</text><text class="at" x="2416" y="771">concepto</text><text class="at" x="2416" y="794">rubro</text><text class="at" x="2416" y="817">subrubro</text><text class="at" x="2416" y="840">comprobante</text><text class="at" x="2416" y="863">monto</text><text class="at" x="2416" y="886">observaciones</text><text class="at op" x="2416" y="909">anulación</text>
+<rect class="ent" x="2400" y="1030" width="240" height="144"/><text class="nom" x="2520" y="1058">PASE</text><line class="sep" x1="2400" x2="2640" y1="1070" y2="1070"/><text class="at id" x="2416" y="1092">id</text><text class="at" x="2416" y="1115">fecha</text><text class="at" x="2416" y="1138">tipo</text><text class="at op" x="2416" y="1161">anulación</text>
+<rect class="ent" x="470" y="1130" width="270" height="144"/><text class="nom" x="605" y="1158">FORMULARIO_ARBITRAL</text><line class="sep" x1="470" x2="740" y1="1170" y2="1170"/><text class="at id" x="486" y="1192">id</text><text class="at" x="486" y="1215">{terna} (3 árbitros)</text><text class="at" x="486" y="1238">observaciones</text><text class="at" x="486" y="1261">cargadoEl</text>
+<rect class="ent" x="470" y="1430" width="270" height="121"/><rect class="ent in" x="475" y="1435" width="260" height="111"/><text class="nom" x="605" y="1458">EVENTO_PARTIDO</text><line class="sep" x1="475" x2="735" y1="1470" y2="1470"/><text class="at par" x="486" y="1492">orden</text><text class="at" x="486" y="1515">tipo (gol, amarilla o roja)</text><text class="at op" x="486" y="1538">minuto</text>
+<rect class="ent" x="1000" y="1400" width="1660" height="124"/><text class="nom" x="1830" y="1428">INSCRIPCIÓN</text><line class="sep" x1="1000" x2="2660" y1="1440" y2="1440"/><text class="at id" x="1040" y="1462">id</text><text class="at" x="1040" y="1485">número</text><text class="at" x="1040" y="1508">fecha</text><text class="at op" x="1400" y="1462">cupo</text><text class="at op" x="1400" y="1485">procedencia</text><text class="at" x="1400" y="1508">penaOfi</text><text class="at op" x="1780" y="1462">descartadoDesde</text><text class="at op" x="1780" y="1485">baja (fecha, motivo)</text><text class="at op" x="1780" y="1508">anulación</text><text class="at op" x="2240" y="1462">{documento} (tipo, presentadoEl,</text><text class="at op" x="2240" y="1485">   presentadoPor, validadoEl,</text><text class="at op" x="2240" y="1508">   validadoPor)</text>
+<rect class="ent" x="1520" y="1680" width="460" height="124"/><text class="nom" x="1750" y="1708">JUGADOR</text><line class="sep" x1="1520" x2="1980" y1="1720" y2="1720"/><text class="at id" x="1536" y="1742">id</text><text class="at" x="1536" y="1765">cédula (única)</text><text class="at" x="1536" y="1788">nombre</text><text class="at" x="1756" y="1742">apellido</text><text class="at op" x="1756" y="1765">fechaNacimiento</text>
+<rect class="ent" x="2830" y="870" width="200" height="121"/><text class="nom" x="2930" y="898">USUARIO</text><line class="sep" x1="2830" x2="3030" y1="910" y2="910"/><text class="at id" x="2846" y="932">id</text><text class="at" x="2846" y="955">nombre</text><text class="at" x="2846" y="978">rol</text>
+<rect class="ent sub" x="2690" y="690" width="120" height="44"/><text class="nom" x="2750" y="718">DELEGADO</text>
+<rect class="ent sub" x="2840" y="670" width="190" height="75"/><text class="nom" x="2935" y="698">CUERPO_NEUTRAL</text><line class="sep" x1="2840" x2="3030" y1="710" y2="710"/><text class="at op" x="2856" y="732">cargo</text>
+<path class="rel" d="M304 210L370 179L436 210L370 241Z"/><path class="rel in" d="M313 210L370 184L427 210L370 236Z"/><text class="rn" x="370" y="215">define</text>
+<path class="rel" d="M304 370L370 339L436 370L370 401Z"/><text class="rn" x="370" y="375">organiza</text>
+<path class="rel" d="M89 650L155 619L221 650L155 681Z"/><text class="rn" x="155" y="655">agrupa</text>
+<path class="rel" d="M304 800L370 769L436 800L370 831Z"/><text class="rn" x="370" y="805">incluye</text>
+<path class="rel" d="M304 900L370 869L436 900L370 931Z"/><text class="rn" x="370" y="897.5">se juega</text><text class="rn" x="370" y="912.5">en</text>
+<path class="rel" d="M784 290L850 259L916 290L850 321Z"/><text class="rn" x="850" y="295">admite</text>
+<path class="rel" d="M1229 335L1295 304L1361 335L1295 366Z"/><text class="rn" x="1295" y="340">participa</text>
+<path class="rel" d="M784 590L850 559L916 590L850 621Z"/><text class="rn" x="850" y="587.5">juega de</text><text class="rn" x="850" y="602.5">local</text>
+<path class="rel" d="M974 660L1040 629L1106 660L1040 691Z"/><text class="rn" x="1040" y="657.5">juega de</text><text class="rn" x="1040" y="672.5">visitante</text>
+<path class="rel" d="M1179 640L1245 609L1311 640L1245 671Z"/><text class="rn" x="1245" y="645">presenta</text>
+<path class="rel" d="M874 900L940 869L1006 900L940 931Z"/><text class="rn" x="940" y="905">reúne</text>
+<path class="rel" d="M874 780L940 749L1006 780L940 811Z"/><text class="rn" x="940" y="785">origina</text>
+<path class="rel" d="M1364 600L1430 569L1496 600L1430 631Z"/><text class="rn" x="1430" y="605">inscribe</text>
+<path class="rel" d="M1179 1200L1245 1169L1311 1200L1245 1231Z"/><text class="rn" x="1245" y="1205">firma</text>
+<path class="rel" d="M1619 575L1685 544L1751 575L1685 606Z"/><text class="rn" x="1685" y="580">recibe</text>
+<path class="isa" d="M1655 960L1685 918L1715 960Z"/><text class="rn" x="1685" y="954">es</text>
+<path class="rel" d="M1529 1270L1595 1239L1661 1270L1595 1301Z"/><text class="rn" x="1595" y="1275">suspende a</text>
+<path class="rel" d="M1869 1037L1925 1006L1981 1037L1925 1068Z"/><text class="rn" x="1925" y="1042">genera</text>
+<path class="rel" d="M2014 650L2080 619L2146 650L2080 681Z"/><text class="rn" x="2080" y="655">debe</text>
+<path class="rel" d="M2040 1270L2120 1236L2200 1270L2120 1304Z"/><text class="rn" x="2120" y="1267.5">corresponde</text><text class="rn" x="2120" y="1282.5">a</text>
+<path class="rel" d="M2259 900L2315 869L2371 900L2315 931Z"/><text class="rn" x="2315" y="905">cancela</text>
+<path class="rel" d="M2259 1085L2315 1054L2371 1085L2315 1116Z"/><text class="rn" x="2315" y="1090">genera</text>
+<path class="rel" d="M2383 1290L2445 1259L2507 1290L2445 1321Z"/><text class="rn" x="2445" y="1287.5">es origen</text><text class="rn" x="2445" y="1302.5">de</text>
+<path class="rel" d="M2521 1290L2585 1259L2649 1290L2585 1321Z"/><text class="rn" x="2585" y="1287.5">es destino</text><text class="rn" x="2585" y="1302.5">de</text>
+<path class="rel" d="M539 1030L605 999L671 1030L605 1061Z"/><text class="rn" x="605" y="1035">tiene</text>
+<path class="rel" d="M539 1350L605 1319L671 1350L605 1381Z"/><path class="rel in" d="M548 1350L605 1324L662 1350L605 1376Z"/><text class="rn" x="605" y="1355">registra</text>
+<path class="rel" d="M780 1490L850 1459L920 1490L850 1521Z"/><text class="rn" x="850" y="1495">protagoniza</text>
+<path class="rel" d="M1684 1610L1750 1579L1816 1610L1750 1641Z"/><text class="rn" x="1750" y="1615">integra</text>
+<path class="isa" d="M2900 825L2930 783L2960 825Z"/><text class="rn" x="2930" y="819">es</text>
+<path class="rel" d="M1980 190L2060 159L2140 190L2060 221Z"/><text class="rn" x="2060" y="195">representa a</text>
+<path class="rel" d="M2679 895L2735 864L2791 895L2735 926Z"/><text class="rn" x="2735" y="900">asienta</text>
+<path class="rel" d="M2724 1470L2780 1439L2836 1470L2780 1501Z"/><text class="rn" x="2780" y="1475">carga</text>
+<path class="rel" d="M1189 1860L1245 1829L1301 1860L1245 1891Z"/><text class="rn" x="1245" y="1865">carga</text>
+<path class="rel" d="M644 1930L700 1899L756 1930L700 1961Z"/><text class="rn" x="700" y="1935">carga</text>
+</g>
+<g>
+<text class="card" x="453" y="202">1</text>
+<text class="card" x="287" y="202">N</text>
+<text class="card" x="453" y="362">1</text>
+<text class="card" x="169" y="389">N</text>
+<text class="card" x="169" y="590">1</text>
+<text class="card" x="169" y="719">N</text>
+<text class="card" x="287" y="792">1</text>
+<text class="card" x="453" y="792">N</text>
+<text class="card" x="287" y="1042">1</text>
+<text class="card" x="453" y="892">N</text>
+<text class="card" x="757" y="282">1</text>
+<text class="card" x="974" y="389">N</text>
+<text class="card" x="1309" y="297">1</text>
+<text class="card" x="1309" y="389">N</text>
+<text class="card" x="954" y="503">1</text>
+<text class="card" x="574" y="689">N</text>
+<text class="card" x="1054" y="503">1</text>
+<text class="card" x="757" y="722">N</text>
+<text class="card" x="1259" y="503">1</text>
+<text class="card" x="1259" y="829">N</text>
+<text class="card" x="757" y="892">1</text>
+<text class="card" x="1113" y="892">N</text>
+<text class="card" x="757" y="772">1</text>
+<text class="card" x="1543" y="772">N</text>
+<text class="card" x="1444" y="503">1</text>
+<text class="card" x="1444" y="1389">N</text>
+<text class="card" x="1259" y="1053">N</text>
+<text class="card" x="1259" y="1389">M</text>
+<text class="card" x="1699" y="503">1</text>
+<text class="card" x="1699" y="659">N</text>
+<text class="card" x="1609" y="1144">N</text>
+<text class="card" x="1609" y="1389">1</text>
+<text class="card" x="1857" y="1029">1</text>
+<text class="card" x="1993" y="1029">1</text>
+<text class="card" x="2094" y="503">1</text>
+<text class="card" x="2094" y="869">N</text>
+<text class="card" x="2134" y="1143">N</text>
+<text class="card" x="2134" y="1389">1</text>
+<text class="card" x="2247" y="892">1</text>
+<text class="card" x="2383" y="892">N</text>
+<text class="card" x="2247" y="1077">1</text>
+<text class="card" x="2383" y="1077">1</text>
+<text class="card" x="2459" y="1197">N</text>
+<text class="card" x="2459" y="1389">1</text>
+<text class="card" x="2599" y="1197">1</text>
+<text class="card" x="2599" y="1389">1</text>
+<text class="card" x="619" y="959">1</text>
+<text class="card" x="619" y="1119">1</text>
+<text class="card" x="619" y="1297">1</text>
+<text class="card" x="619" y="1419">N</text>
+<text class="card" x="757" y="1482">N</text>
+<text class="card" x="983" y="1482">1</text>
+<text class="card" x="1764" y="1669">1</text>
+<text class="card" x="1764" y="1547">N</text>
+<text class="card" x="1427" y="182">1</text>
+<text class="card" x="2764" y="679">N</text>
+<text class="card" x="2657" y="887">N</text>
+<text class="card" x="2813" y="887">1</text>
+<text class="card" x="2677" y="1462">N</text>
+<text class="card" x="2876" y="1014">1</text>
+<text class="card" x="1151" y="1053">N</text>
+<text class="card" x="2926" y="1014">1</text>
+<text class="card" x="453" y="1192">N</text>
+<text class="card" x="2976" y="1014">1</text>
+</g>
+<g>
+<rect class="leg" x="2200" y="240" width="500" height="372"/><text class="lt" x="2220" y="270">Referencias</text>
+<rect class="ent" x="2220" y="287" width="76" height="22"/><text class="at" x="2318" y="303">Entidad</text>
+<rect class="ent" x="2220" y="319" width="76" height="24"/><rect class="ent in" x="2224" y="323" width="68" height="16"/><text class="at" x="2318" y="336">Entidad débil (rombo doble: la identifica)</text>
+<path class="isa" d="M2238 376L2258 351L2278 376Z"/><text class="at" x="2318" y="369">Especialización total y disjunta</text>
+<path class="lin" d="M2220 397H2296"/><text class="at" x="2318" y="402">Participación opcional</text>
+<path class="tot" d="M2220 430H2296"/><path class="mid" d="M2220 430H2296"/><text class="at" x="2318" y="435">Participación obligatoria</text>
+<text class="card" x="2258" y="469">1 · N · M</text><text class="at" x="2318" y="468">Cuántas hay por cada una del otro lado</text>
+<text class="at id" x="2220" y="501">id</text><text class="at" x="2318" y="501">Identificador</text>
+<text class="at par" x="2220" y="534">id</text><text class="at" x="2318" y="534">Identificador parcial (entidad débil)</text>
+<text class="at op" x="2220" y="567">día</text><text class="at" x="2318" y="567">En cursiva y gris: atributo opcional</text>
+<text class="at" x="2220" y="600">{x}  x (a, b)</text><text class="at" x="2318" y="600">Multivaluado · compuesto</text>
+</g>
+</svg>
