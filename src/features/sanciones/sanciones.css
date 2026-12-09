@@ -1,0 +1,105 @@
+/* Sanciones (historial del cuerpo neutral): estilos bajo el prefijo .f-sanciones */
+
+/* Vista: control segmentado, igual que en la tabla y el fixture. El cambio no se anima. */
+.f-sanciones__vistas {
+  display: flex;
+  align-self: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  max-width: 100%;
+  overflow-x: auto;
+  background: var(--color-surface-2);
+  border-radius: var(--radius-md);
+}
+
+.f-sanciones__vista {
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.f-sanciones__vista:hover {
+  color: var(--color-text);
+}
+
+/* La elegida se marca con fondo, sombra y peso, además del color (nunca solo color). */
+.f-sanciones__vista[aria-pressed="true"] {
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+  box-shadow: var(--shadow-1);
+}
+
+/* Filtros */
+.f-sanciones__filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.f-sanciones__mas-filtros-titulo {
+  display: flex;
+  align-items: center;
+  min-height: var(--hit-min);
+  color: var(--color-primary);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.f-sanciones__mas-filtros[open] > .f-sanciones__filtros {
+  padding-top: var(--space-2);
+}
+
+.f-sanciones__resumen {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* Celdas */
+.f-sanciones__equipo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Equipo en la vista "Por equipo": botón que filtra la lista por ese equipo. */
+.f-sanciones__grupo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--hit-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  text-align: left;
+  cursor: pointer;
+}
+
+.f-sanciones__grupo:hover span {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+@media (max-width: 599px) {
+  .f-sanciones__filtros {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* En fila, búsqueda y selectores se reparten el ancho. En columna (mobile) cada uno ocupa su alto natural. */
+@media (min-width: 600px) {
+  .f-sanciones__filtros > * {
+    flex: 1 1 12rem;
+  }
+}

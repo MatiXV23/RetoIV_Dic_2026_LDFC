@@ -33,6 +33,8 @@ export const rutas = [
   // Pases: fuera del menú por ahora (pedido del 04/12/2026). La ruta sigue funcionando.
   { patron: "pases", titulo: "Pases", icono: "pase", permiso: "ver:pases", cargar: () => import("./features/pases/pases.js") },
   { patron: "contabilidad", titulo: "Pagos", icono: "dinero", menu: true, permiso: "ver:contabilidad", cargar: () => import("./features/contabilidad/contabilidad.js") },
+  // Historial de sanciones: solo el cuerpo neutral. Las acciones siguen en la ficha del jugador y en Equipos.
+  { patron: "sanciones", titulo: "Sanciones", icono: "tarjeta", menu: true, permiso: "ver:historial-sanciones", cargar: () => import("./features/sanciones/sanciones.js") },
   { patron: "temporada", titulo: "Temporada", icono: "ajustes", menu: true, permiso: "ver:temporada", permisoMenu: "gestionar:temporada", cargar: () => import("./features/temporada/temporada.js") },
   { patron: "equipos", titulo: "Equipos y canchas", icono: "equipos", menu: true, permiso: "ver:equipos", cargar: () => import("./features/equipos/equipos.js") },
   { patron: "usuarios", titulo: "Usuarios", icono: "usuarios", menu: true, permiso: "ver:usuarios", cargar: () => import("./features/usuarios/usuarios.js") },

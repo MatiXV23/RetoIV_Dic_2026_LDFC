@@ -112,10 +112,10 @@ Consultar la [política para datos reales y muestras](AGENTS.md#datos-y-privacid
 [Navegación y bocetos](docs/05-diseno-funcional.md) · [Guion, escenarios y acta](docs/06-validacion-con-el-cliente.md)
 
 Menú (pedido del cliente, 04/12/2026):
-- **Cuerpo neutral:** Inicio (el fixture), Listas de buena fe, Tabla, **Pagos**, Temporada, Equipos y canchas, y Usuarios.
+- **Cuerpo neutral:** Inicio (el fixture), Listas de buena fe, Tabla, **Pagos**, **Sanciones**, Temporada, Equipos y canchas, y Usuarios. En el celular, Sanciones va primero en "Más".
 - **Delegado:** Inicio, **Mi equipo** (solo su lista), **Rivales** (los demás equipos, empezando por el próximo rival) y Tabla: entran los 4 en la barra inferior del celular.
 - **Listas:** por equipo o "Todos los equipos", con la **habilitación** y la **sanción** de cada jugador (ordenables). La documentación se abre desde los tres puntos de cada fila.
-- **Sanciones:** no hay pantalla propia. Las automáticas salen del formulario arbitral; las de jugadores (y el fallo del Tribunal) se cargan en la ficha del jugador; las multas y las suspensiones al cuerpo técnico, en Equipos.
+- **Sanciones:** pantalla de **solo consulta** para el cuerpo neutral, con el historial de todas las temporadas: cada sanción, el total por equipo y el total por jugador, con filtros de temporada, equipo, tipo y estado. Las acciones no se mueven: las automáticas salen del formulario arbitral; las de jugadores (y el fallo del Tribunal) se cargan en la ficha del jugador; las multas y las suspensiones al cuerpo técnico, en Equipos.
 - **Pagos:** solo cobros (flecha verde hacia arriba) y pagos (flecha roja hacia abajo). Un cobro puede asociarse a lo que debe un equipo (inscripción, multa) para que se actualice la habilitación. Lo que se debe se genera solo; no se crean cargos a mano.
 - **Pases** queda fuera del menú por ahora. Habilitaciones por fecha también: la consulta por fecha está en la ficha del jugador.
 
@@ -160,3 +160,4 @@ Las reglas de dominio dependen unas de otras: las sanciones usan los eventos del
 | 2026-12-04 | Ajustes pedidos sobre la iteración 4: sin sub-pestañas en las listas, que muestran la habilitación y la sanción de cada jugador (ordenables). El delegado tiene "Mi equipo" y "Rivales" por separado, y de los rivales no ve el cupo. "Contabilidad" pasa a llamarse "Pagos". |
 | 2026-12-04 | Temporada sale del menú del delegado para que Deuda quede en la barra inferior del celular. |
 | 2026-12-04 | Simplificación pedida por el cliente: el inicio es solo el fixture (sin panel ni indicadores); se elimina la pantalla de Sanciones (sus acciones pasan a la ficha del jugador y a Equipos); Listas suma "Todos los equipos" y pierde textos y columnas repetidas; Pagos queda en cobros y pagos con flechas, sin cargos manuales ni vista de deudas; el delegado ya no tiene Deuda en el menú. Revisión visual de todas las pantallas: acciones por fila con tres puntos, selectores de torneo iguales y cortos, Temporada con secciones plegadas, y celdas vacías ocultas en las tarjetas de mobile. |
+| 2026-12-08 | Vuelve una pantalla de Sanciones, ahora como **historial de solo consulta para el cuerpo neutral**: vistas por sanción, por equipo y por jugador, con filtros de temporada (o todas), equipo, tipo y estado. La carga y la anulación siguen en la ficha del jugador y en Equipos. El delegado no la ve. |

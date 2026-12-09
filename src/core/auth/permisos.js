@@ -32,6 +32,7 @@ const SOLO_CUERPO_NEUTRAL = new Set([
   "ver:usuarios",
   "ver:movimientos",
   "ver:contabilidad", // Pagos: cobros y pagos de la liga
+  "ver:historial-sanciones", // Sanciones de todas las temporadas, por equipo y por jugador
   "gestionar:temporada",
   "gestionar:fixture",
   "gestionar:equipos",
