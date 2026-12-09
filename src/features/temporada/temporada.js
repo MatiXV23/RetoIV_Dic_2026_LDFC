@@ -114,10 +114,7 @@ export async function render(contenedor, _params) {
 
     const resumenTorneo = (/** @type {import('../../core/domain/modelos.js').Torneo} */ t) => {
       const delTorneo = fechas.filter((f) => f.torneoId === t.id).sort((a, b) => a.numero - b.numero);
-      if (t.tipo === "liguilla" || !delTorneo.length) {
-        // TODO(C-01): la Liguilla no tiene formato definido.
-        return dato(t.nombre, "Formato a definir", `Empieza el ${formatearFecha(temporada.inicioLiguilla)}`);
-      }
+      if (!delTorneo.length) return dato(t.nombre, "Sin fechas");
       const desde = delTorneo[0].dia;
       const hasta = delTorneo[delTorneo.length - 1].dia;
       return dato(
@@ -336,7 +333,7 @@ export async function render(contenedor, _params) {
           <fieldset class="f-temporada__grupo">
             <legend class="f-temporada__leyenda">Plazos</legend>
             ${campoFecha("cierreListaBuenaFe", "Cierre de la lista de buena fe", temporada.cierreListaBuenaFe, "Hasta ese día los delegados entregan la lista.")}
-            ${campoFecha("diaPases", "Día de pases", temporada.diaPases, "Entre la primera y la segunda rueda.")}
+            ${campoFecha("diaPases", "Día de pases", temporada.diaPases, "Entre el Apertura y el Clausura.")}
             ${campoFecha("inicioLiguilla", "Inicio de la Liguilla", temporada.inicioLiguilla, "También es el último día para inscribir jugadores.")}
           </fieldset>`,
         "Guardar fechas",

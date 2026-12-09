@@ -485,7 +485,7 @@ erDiagram
 | Entidad | Datos y restricciones del modelo |
 | --- | --- |
 | Temporada | Año, referencia al reglamento, fechas configurables de la lista de buena fe, pases y cierre de inscripciones. Parámetros de montos, tarjetas y multas. |
-| Torneo y fecha | Una fase, como primera rueda, segunda rueda o Liguilla, agrupa las jornadas de su temporada. |
+| Torneo y fecha | Una fase, como Apertura (primera rueda), Clausura (segunda rueda) o Liguilla, agrupa las jornadas de su temporada. |
 | Equipo | Datos permanentes del club, incluidos nombre, escudo, contactos, autoridades y directiva. |
 | Equipo en temporada | Posición sorteada, confirmación y estado de participación para esa edición. |
 | Cancha | Sede en el catálogo de la Liga. Puede quedar pendiente en un encuentro todavía sin programación firme. |

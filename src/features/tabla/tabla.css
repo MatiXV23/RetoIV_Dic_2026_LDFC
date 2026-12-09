@@ -23,6 +23,18 @@
   white-space: nowrap;
 }
 
+/* En el celular, los cuatro filtros entran sin desplazarse. */
+@media (max-width: 599px) {
+  .f-tabla__filtros {
+    align-self: stretch;
+  }
+
+  .f-tabla__filtro {
+    flex: 1 0 auto;
+    padding-inline: var(--space-1);
+  }
+}
+
 .f-tabla__filtro:hover {
   color: var(--color-text);
 }

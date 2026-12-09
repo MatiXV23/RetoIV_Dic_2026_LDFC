@@ -17,11 +17,12 @@ import { escudo } from "../../shared/ui/escudo.js";
 import { listaTabla } from "../../shared/ui/lista-tabla.js";
 import { vacio } from "../../shared/ui/vacio.js";
 
-/** TODO(C-01): suponemos que la tabla se arma por rueda o por toda la temporada; la Liguilla va aparte. */
+/** TODO(C-01): suponemos que la temporada suma Apertura y Clausura; la Liguilla va aparte. */
 const FILTROS = [
   { valor: "todo", texto: "Temporada", tipos: ["rueda1", "rueda2"] },
-  { valor: "rueda1", texto: "1.ª rueda", tipos: ["rueda1"] },
-  { valor: "rueda2", texto: "2.ª rueda", tipos: ["rueda2"] },
+  { valor: "rueda1", texto: "Apertura", tipos: ["rueda1"] },
+  { valor: "rueda2", texto: "Clausura", tipos: ["rueda2"] },
+  { valor: "liguilla", texto: "Liguilla", tipos: ["liguilla"] },
 ];
 
 const GOLEADORES_POR_PAGINA = 20;
@@ -57,8 +58,10 @@ export async function render(contenedor, _params) {
   const pintarTodo = () => {
     const tipos = FILTROS.find((f) => f.valor === filtro)?.tipos ?? [];
     const delFiltro = partidos.filter((p) => tipos.includes(/** @type {string} */ (tipoDeFecha.get(p.fechaId))));
+    // En la Liguilla solo aparecen los equipos que la juegan.
+    const participan = new Set(delFiltro.flatMap((p) => [p.localId, p.visitanteId]));
     const tabla = calcularTabla(
-      equipos.map((et) => et.id),
+      equipos.map((et) => et.id).filter((id) => filtro !== "liguilla" || participan.has(id)),
       delFiltro,
       temporada.parametros,
     );

@@ -245,7 +245,7 @@ Salen de los principios 13 a 19 y del pedido del cliente.
 | **Sanción** | Con estado **vigente**, **cumplida** o **anulada**. |
 | **Multa** | Sanción económica a un equipo. |
 | **Temporada** | De abril a diciembre. |
-| **Rueda** | Primera rueda y segunda rueda. |
+| **Apertura / Clausura** | La primera y la segunda rueda. En pantalla van estos nombres, no "1.ª rueda" ni "2.ª rueda". |
 | **Liguilla** | — |
 | **Fecha** | La jornada. |
 | **Partido** | — |

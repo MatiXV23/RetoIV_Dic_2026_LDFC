@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="es-UY">
+<head>
+<meta charset="utf-8">
+<title>Formularios del partido (plantilla)</title>
+<!--
+  Plantilla imprimible de los tres formularios del partido, en hoja oficio (216 × 356 mm):
+  formulario arbitral, planilla de jugadores del locatario y planilla de jugadores del visitante.
+
+  Lo que va impreso sale del objeto DATOS, al final del archivo. Todo lo demás queda en blanco para
+  completar a mano. Los nombres son FICTICIOS: no cargues acá datos de personas reales (Ley 18.331).
+-->
+<style>
+  @page { size: 216mm 356mm; margin: 0; }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    color: #000;
+    font-family: Calibri, Carlito, "Helvetica Neue", Arial, sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .hoja {
+    width: 216mm;
+    height: 356mm;
+    overflow: hidden;
+    break-after: page;
+  }
+  .hoja:last-of-type { break-after: auto; }
+
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th, td {
+    padding: 0 1.2mm;
+    border: 0.25mm solid #000;
+    overflow: hidden;
+    white-space: nowrap;
+    text-align: left;
+    line-height: 1;
+    font-weight: inherit;
+  }
+  .centro { text-align: center; }
+
+  /* ---------- Formulario arbitral ---------- */
+
+  .arbitral { padding: 11mm 13mm 0; font-size: 9.5pt; font-weight: 700; }
+  .arbitral__cabezal { position: relative; height: 25mm; text-align: center; }
+  .arbitral__logo { position: absolute; left: 1mm; top: 0; width: 22mm; height: 22mm; }
+  .arbitral__liga {
+    margin: 0;
+    padding-top: 2mm;
+    font-family: "Cooper Black", "Bookman Old Style", Rockwell, Georgia, serif;
+    font-size: 14.5pt;
+    font-weight: 900;
+  }
+  .arbitral__titulo { margin: 3mm 0 0; font-size: 14pt; }
+  .arbitral h3 { margin: 4mm 0 1.2mm 1mm; font-size: 10pt; line-height: 1; }
+  .arbitral u { text-underline-offset: 0.5mm; }
+
+  .arbitral td, .arbitral th { height: 5.8mm; }
+  .arbitral .verde { background: #d3ddb3; }
+  .arbitral .arena { background: #dfddcb; }
+  .arbitral .menta { background: #bfe3cd; }
+  .arbitral .gris { background: #f0f0f0; }
+  .arbitral .fecha-rotulo { padding-top: 1.6mm; vertical-align: top; line-height: 1.5; }
+  .arbitral .fecha-numero { font-size: 26pt; }
+  .arbitral .observaciones { height: 20mm; border: 0.25mm solid #000; }
+  .arbitral .jueces { margin-top: 5mm; }
+  .arbitral .jueces td { height: 7mm; }
+
+  /* ---------- Planilla de jugadores ---------- */
+
+  .planilla { padding: 11mm 20mm 0; font-size: 9.5pt; }
+  .planilla__cabezal { position: relative; height: 23mm; text-align: center; }
+  .planilla__logo { position: absolute; left: 1mm; top: 0; width: 20mm; height: 20mm; }
+  .planilla__cabezal p { margin: 0; font-size: 11pt; line-height: 1; }
+  .planilla__liga { padding-top: 4mm; }
+  .planilla__cabezal .planilla__titulo { margin-top: 6mm; }
+  .planilla__fecha { position: absolute; right: 8mm; top: 14mm; }
+
+  .planilla td, .planilla th { height: 5.2mm; }
+  .planilla__equipos, .planilla__resultado { display: flex; justify-content: space-between; }
+  .planilla__equipos { margin-bottom: 3mm; }
+  .planilla__equipos table:first-child { width: 49%; }
+  .planilla__equipos table:last-child { width: 43%; }
+
+  .planilla__jugadores { margin-top: 3mm; font-size: 8.8pt; }
+  .planilla__jugadores td, .planilla__jugadores th { height: var(--alto-fila); line-height: 1.2; }
+
+  .planilla__resultado-titulo { margin: 2.5mm 0 1mm 14mm; line-height: 1; }
+  .planilla__resultado { padding-left: 13mm; }
+  .planilla__resultado table { width: 46%; }
+  .planilla__resultado td { height: 5.6mm; }
+  .planilla__resultado .unidad { text-align: right; font-size: 8pt; }
+  .planilla__resultado .sin-borde { border: 0; }
+
+  /* Vista en pantalla: cada hoja separada sobre fondo gris. */
+  @media screen {
+    body { padding: 8mm; background: #888; }
+    .hoja { margin: 0 auto 8mm; background: #fff; }
+  }
+</style>
+</head>
+<body>
+
+<section class="hoja arbitral">
+  <header class="arbitral__cabezal">
+    <img class="arbitral__logo" src="../../branding/provisorio/logo-circular.svg" alt="Logo de la liga">
+    <h1 class="arbitral__liga">LIGA SALTEÑA DE FÚTBOL COMERCIAL</h1>
+    <h2 class="arbitral__titulo">FORMULARIO ARBITRAL DEL PARTIDO</h2>
+  </header>
+
+  <table>
+    <colgroup>
+      <col style="width:12.6%"><col style="width:18.8%"><col style="width:13.7%">
+      <col style="width:23.6%"><col style="width:9.8%"><col style="width:21.5%">
+    </colgroup>
+    <tr>
+      <td class="verde">DÍA</td><td></td>
+      <td class="verde">RUEDA</td><td data-dato="rueda"></td>
+      <td class="verde fecha-rotulo" rowspan="3">FECHA<br>TORNEO</td>
+      <td class="centro fecha-numero" rowspan="3" data-dato="fecha"></td>
+    </tr>
+    <tr><td class="verde">CANCHA</td><td colspan="3"></td></tr>
+    <tr><td class="verde">COMIENZO</td><td></td><td class="verde">FINALIZACIÓN</td><td></td></tr>
+  </table>
+
+  <h3>RESULTADO DEL PARTIDO:</h3>
+  <table>
+    <colgroup>
+      <col style="width:12.6%"><col style="width:32.5%"><col style="width:23.5%"><col style="width:31.4%">
+    </colgroup>
+    <tr class="arena centro">
+      <th class="centro" colspan="2">EQUIPOS</th>
+      <th class="centro">GOLES EN NÚMEROS</th>
+      <th class="centro">EN LETRAS</th>
+    </tr>
+    <tr>
+      <td class="verde">LOCATARIO</td><td class="centro"><u data-dato="locatario"></u></td>
+      <td class="centro">(&emsp;&emsp;)</td><td></td>
+    </tr>
+    <tr>
+      <td class="verde">VISITANTE</td><td class="centro"><u data-dato="visitante"></u></td>
+      <td class="centro">(&emsp;&emsp;)</td><td></td>
+    </tr>
+  </table>
+
+  <h3>GOLES CONVERTIDOS POR:</h3>
+  <table data-filas="5" data-columnas="6">
+    <colgroup>
+      <col style="width:5%"><col style="width:39.5%"><col style="width:5.5%">
+      <col style="width:5%"><col style="width:39.5%"><col style="width:5.5%">
+    </colgroup>
+    <tr class="menta">
+      <th class="centro" colspan="3">LOCATARIO: <u data-dato="locatario"></u></th>
+      <th class="centro" colspan="3">VISITANTE: <u data-dato="visitante"></u></th>
+    </tr>
+    <tr class="menta">
+      <th class="centro">N°</th><th class="centro">NOMBRE</th><th class="centro">LBF</th>
+      <th class="centro">N°</th><th class="centro">NOMBRE</th><th class="centro">LBF</th>
+    </tr>
+  </table>
+
+  <h3>TARJETAS AMARILLAS (Nro. y Nombre):</h3>
+  <table data-filas="10" data-columnas="6">
+    <colgroup>
+      <col style="width:5%"><col style="width:39.5%"><col style="width:5.5%">
+      <col style="width:5%"><col style="width:39.5%"><col style="width:5.5%">
+    </colgroup>
+    <tr class="gris">
+      <th class="centro" colspan="3">LOCATARIO: <u data-dato="locatario"></u></th>
+      <th class="centro" colspan="3">VISITANTE: <u data-dato="visitante"></u></th>
+    </tr>
+    <tr>
+      <th class="centro">N°</th><th class="centro">Nombre</th><th class="centro">LBF</th>
+      <th class="centro">N°</th><th class="centro">Nombre</th><th class="centro">LBF</th>
+    </tr>
+  </table>
+
+  <h3>EXPULSADOS</h3>
+  <table data-filas="6" data-columnas="5">
+    <colgroup>
+      <col style="width:5%"><col style="width:26.5%"><col style="width:5.5%">
+      <col style="width:18%"><col style="width:45%">
+    </colgroup>
+    <tr class="verde">
+      <th>N°</th><th>Nombre y Apellido</th><th>LBF</th><th>Equipo</th><th>Causal</th>
+    </tr>
+  </table>
+
+  <h3>OBSERVACIONES</h3>
+  <div class="observaciones"></div>
+
+  <table class="jueces">
+    <colgroup><col style="width:17.5%"><col style="width:49.5%"><col style="width:33%"></colgroup>
+    <tr class="verde"><th>JUECES</th><th>NOMBRE</th><th>FIRMA</th></tr>
+    <tr><td class="verde">JUEZ CENTRAL</td><td></td><td></td></tr>
+    <tr><td class="verde">PRIMER LÍNEA</td><td></td><td></td></tr>
+    <tr><td class="verde">SEGUNDO LÍNEA</td><td></td><td></td></tr>
+  </table>
+  <!-- El espacio al pie queda libre para la firma de los dos delegados. -->
+</section>
+
+<!-- Una planilla por equipo. Cada una lleva impreso solo el nombre de su equipo; el del rival se escribe a mano. -->
+<template id="planilla">
+  <section class="hoja planilla">
+    <header class="planilla__cabezal">
+      <img class="planilla__logo" src="../../branding/provisorio/logo-circular.svg" alt="Logo de la liga">
+      <p class="planilla__liga">LIGA SALTEÑA DE FÚTBOL COMERCIAL</p>
+      <p class="planilla__titulo">FORMULARIO DE PARTIDO</p>
+      <p class="planilla__fecha" data-dato="etiquetaFecha"></p>
+    </header>
+
+    <div class="planilla__equipos">
+      <table>
+        <colgroup><col style="width:42%"><col style="width:58%"></colgroup>
+        <tr><td class="centro">LOCATARIO</td><td class="centro" data-equipo="locatario"></td></tr>
+      </table>
+      <table>
+        <colgroup><col style="width:60%"><col style="width:40%"></colgroup>
+        <tr><td class="centro" data-equipo="visitante"></td><td class="centro">VISITANTE</td></tr>
+      </table>
+    </div>
+
+    <table>
+      <colgroup>
+        <col style="width:23.5%"><col style="width:25.5%"><col style="width:25.5%"><col style="width:25.5%">
+      </colgroup>
+      <tr><td class="centro">CAMPEONATO</td><td></td><td>FIRMA del DT. TÉCNICO</td><td>ACLARACIÓN DE FIRMA</td></tr>
+      <tr><td class="centro">DÍA</td><td></td><td>*</td><td>*</td></tr>
+      <tr><td class="centro">CANCHA</td><td></td><td>FIRMA del AY. TÉCNICO</td><td>ACLARACIÓN DE FIRMA</td></tr>
+      <tr><td class="centro">FECHA</td><td></td><td>*</td><td>*</td></tr>
+      <tr><td class="centro">HORA COMIENZO</td><td></td><td>FIRMA DEL DELEGADO</td><td>ACLARACIÓN DE FIRMA</td></tr>
+      <tr><td class="centro">HORA FINALIZACIÓN</td><td></td><td>*</td><td>*</td></tr>
+    </table>
+
+    <table class="planilla__jugadores">
+      <colgroup>
+        <col style="width:8.5%"><col style="width:41.5%"><col style="width:8.5%"><col style="width:41.5%">
+      </colgroup>
+      <tr>
+        <th class="centro">N° LBF</th><th class="centro">NOMBRE Y APELLIDO DEL JUGADOR</th>
+        <th class="centro">N°</th><th class="centro">FIRMA DEL JUGADOR</th>
+      </tr>
+    </table>
+
+    <p class="planilla__resultado-titulo">RESULTADO DEL PARTIDO</p>
+    <div class="planilla__resultado">
+      <table>
+        <colgroup><col style="width:40%"><col style="width:60%"></colgroup>
+        <tr><td>LOCATARIO</td><td class="unidad">(números)</td></tr>
+        <tr><td class="sin-borde"></td><td class="unidad">(letras)</td></tr>
+      </table>
+      <table>
+        <colgroup><col style="width:40%"><col style="width:60%"></colgroup>
+        <tr><td>VISITANTE</td><td class="unidad">(números)</td></tr>
+        <tr><td class="sin-borde"></td><td class="unidad">(letras)</td></tr>
+      </table>
+    </div>
+    <!-- El espacio al pie queda libre para la firma de los dos delegados. -->
+  </section>
+</template>
+
+<script>
+  // Datos de ejemplo. Cada jugador es [número en la lista de buena fe, nombre]. Todos son ficticios.
+  // La numeración puede tener saltos: un número dado de baja no se imprime.
+  const DATOS = {
+    rueda: "LIGUILLA",
+    fecha: "3",
+    etiquetaFecha: "LIGUILLA F3.",
+    locatario: "EQUIPO LOCAL",
+    visitante: "EQUIPO VISITANTE",
+    jugadores: {
+      locatario: ejemplo(52, 0, [6, 25, 41]),
+      visitante: ejemplo(38, 17, []),
+    },
+  };
+
+  /** Arma una lista de jugadores ficticios del 1 a `hasta`, sin los números de `bajas`. */
+  function ejemplo(hasta, desfase, bajas) {
+    const nombres = [
+      "AGUSTÍN", "BRUNO", "CRISTIAN", "DAMIÁN", "EMILIANO", "FACUNDO", "GASTÓN", "HERNÁN", "IGNACIO",
+      "JOAQUÍN", "LEANDRO", "MARCELO", "NICOLÁS", "PABLO", "RODRIGO", "SANTIAGO", "TOMÁS", "VALENTÍN", "WALTER",
+    ];
+    const apellidos = [
+      "ACOSTA", "BENTANCOR", "CASTRO", "DUARTE", "FAGÚNDEZ", "GARCÍA", "HERNÁNDEZ", "LÓPEZ", "MÉNDEZ", "NÚÑEZ",
+      "OLIVERA", "PIRIZ", "RAMOS", "SOSA", "TECHERA", "VIERA", "MOLINA",
+    ];
+    const lista = [];
+    for (let numero = 1; numero <= hasta; numero += 1) {
+      if (bajas.includes(numero)) continue;
+      const i = numero + desfase;
+      const nombre = nombres[(i * 7) % nombres.length];
+      const apellido = apellidos[(i * 5) % apellidos.length];
+      const segundo = apellidos[(i * 3 + 4) % apellidos.length];
+      lista.push([numero, apellido === segundo ? `${nombre} ${apellido}` : `${nombre} ${apellido} ${segundo}`]);
+    }
+    return lista;
+  }
+
+  function agregarFila(tabla, celdas) {
+    const fila = tabla.insertRow();
+    for (const texto of celdas) fila.insertCell().textContent = texto;
+    return fila;
+  }
+
+  for (const equipo of ["locatario", "visitante"]) {
+    const hoja = document.getElementById("planilla").content.cloneNode(true);
+    hoja.querySelector(`[data-equipo="${equipo}"]`).textContent = DATOS[equipo];
+    const tabla = hoja.querySelector(".planilla__jugadores");
+    // Con listas cortas las filas son más altas; con las largas se achican para dejar lugar a las firmas del pie.
+    const altoFila = Math.min(5.6, 230 / (DATOS.jugadores[equipo].length + 1));
+    tabla.style.setProperty("--alto-fila", `${altoFila}mm`);
+    for (const [numero, nombre] of DATOS.jugadores[equipo]) {
+      agregarFila(tabla, [numero, nombre, "", ""]).cells[0].className = "centro";
+    }
+    document.body.append(hoja);
+  }
+
+  for (const tabla of document.querySelectorAll("[data-filas]")) {
+    for (let i = 0; i < Number(tabla.dataset.filas); i += 1) {
+      agregarFila(tabla, Array(Number(tabla.dataset.columnas)).fill(""));
+    }
+  }
+
+  for (const nodo of document.querySelectorAll("[data-dato]")) {
+    nodo.textContent = DATOS[nodo.dataset.dato];
+  }
+</script>
+</body>
+</html>

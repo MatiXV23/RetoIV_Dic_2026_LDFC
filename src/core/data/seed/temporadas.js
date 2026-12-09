@@ -7,7 +7,7 @@ export const temporadas = [
     anio: 2026,
     nombre: "Temporada 2026",
     inicio: "2026-04-01",
-    fin: "2026-12-20",
+    fin: "2026-12-30",
     cierreListaBuenaFe: "2026-04-04", // TODO(C-09): falta la fecha real
     diaPases: "2026-08-01", // TODO(C-08): falta la fecha real
     inicioLiguilla: "2026-12-19", // TODO(C-01, C-09)
