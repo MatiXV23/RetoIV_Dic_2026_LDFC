@@ -4,6 +4,7 @@
  * - Delegado: "Mi equipo" (`#/lista-buena-fe`, solo el suyo) y "Rivales" (`#/rivales`, los demás equipos).
  * - El delegado inscribe jugadores y presenta documentación a la liga.
  * - El cuerpo neutral valida cédula, foto y firma, y marca a los descartados por la liga oficial.
+ * - Con un equipo elegido, se descarga su planilla de jugadores en blanco, para firmar en un partido.
  * - De otros equipos, el delegado ve solo nombre, número y estado. TODO(C-18)
  */
 
@@ -16,7 +17,10 @@ import { fechasPendientes } from "../../core/domain/sanciones.js";
 import { equiposDeTemporada } from "../../core/data/equipos.js";
 import { contextoTemporada, habilitacionEnContexto, habilitacionVisible, proximoPartido } from "../../core/data/habilitaciones.js";
 import { buscarJugadorPorCedula, inscribirJugador, marcarDescartado, presentarDocumentacion, validarDocumento, validarListaBuenaFe } from "../../core/data/inscripciones.js";
-import { temporadaActual } from "../../core/data/temporadas.js";
+import { listarFechas } from "../../core/data/partidos.js";
+import { listarTorneos, temporadaActual } from "../../core/data/temporadas.js";
+import { descargarPdf } from "../../core/descarga.js";
+import { generarPlanillaJugadores } from "../../core/documentos/planilla-jugadores.js";
 import { formatearCedula, formatearFecha, formatearFechaCorta, formatearMonto, hoyIso } from "../../core/formato.js";
 import { html, pintar } from "../../core/html.js";
 import { enlace } from "../../core/router.js";
@@ -168,13 +172,14 @@ export async function render(contenedor, _params) {
       puedeValidar: puede(usuario, "validar:inscripcion"),
       puedeValidarLista: !!et && puede(usuario, "validar:inscripcion"),
       puedePresentar: !!et && puede(usuario, "presentar:documentacion", { equipoId: et.equipoId }),
+      puedeDescargar: !!et && puede(usuario, "cargar:planilla", { equipoId: et.equipoId }),
     };
   }
 
   // ---------- Pintado ----------
 
   function pintarPantalla() {
-    const { et, fecha, esProximo, rival, filas, verDatos, puedeInscribir, puedeValidarLista: puedeValidar } = datos;
+    const { et, fecha, esProximo, rival, filas, verDatos, puedeInscribir, puedeDescargar, puedeValidarLista: puedeValidar } = datos;
     const activos = filas.filter((f) => !f.deBaja);
     const pendientes = documentosParaValidar(filas.map((f) => f.ins), hoy);
     const listaValidada = activos.length > 0 && activos.every((f) => !f.faltan.length);
@@ -196,6 +201,7 @@ export async function render(contenedor, _params) {
           </div>
           ${(puedeValidar && pendientes.length) || puedeInscribir
             ? html`<div class="f-lista-buena-fe__botones">
+                ${puedeDescargar ? boton({ texto: "Descargar planilla para firmar", icono: "flecha-abajo", accion: "descargar-planilla" }) : ""}
                 ${puedeInscribir && puedeValidar && pendientes.length ? boton({ texto: "Inscribir jugador", accion: "inscribir" }) : ""}
                 <div class="f-lista-buena-fe__accion">
                   ${puedeValidar && pendientes.length
@@ -372,6 +378,7 @@ export async function render(contenedor, _params) {
     const valor = objetivo.getAttribute("data-valor") ?? "";
 
     if (accion === "inscribir") abrirInscripcion();
+    if (accion === "descargar-planilla") abrirDescarga();
     if (accion === "documentacion") abrirDocumentacion(valor);
     if (accion === "validar-lista") revisarLista();
     if (accion === "filtrar") {
@@ -410,6 +417,73 @@ export async function render(contenedor, _params) {
     await recargar();
     /** @type {HTMLElement | null} */ (contenedor.querySelector("#lbf-equipo"))?.focus();
   });
+
+  // ---------- Descargar la planilla para firmar ----------
+
+  /** El próximo partido sin jugar del equipo, aunque todavía no esté programado. Sirve para sugerir la fecha y el lado. */
+  async function partidoSugerido(/** @type {string} */ equipoTemporadaId) {
+    const [ctx, torneos] = await Promise.all([contextoTemporada(temporada.id), listarTorneos(temporada.id)]);
+    const fechas = new Map((await listarFechas(torneos.map((t) => t.id))).map((f) => [f.id, f]));
+    const sinJugar = (ctx.partidosPorEquipo.get(equipoTemporadaId) ?? [])
+      .filter((p) => p.estado === "programado" || p.estado === "sin-programar")
+      .map((p) => ({ partido: p, numero: fechas.get(p.fechaId)?.numero, dia: p.dia ?? fechas.get(p.fechaId)?.dia ?? "" }))
+      .filter((x) => x.dia >= hoy)
+      .sort((a, b) => a.dia.localeCompare(b.dia));
+    if (!sinJugar.length) return null;
+
+    const { partido, numero, dia } = sinJugar[0];
+    const esLocal = partido.localId === equipoTemporadaId;
+    const rival = todos.find((e) => e.id === (esLocal ? partido.visitanteId : partido.localId))?.equipo.nombre ?? "";
+    return { numero, dia, esLocal, rival };
+  }
+
+  async function abrirDescarga() {
+    if (!datos.puedeDescargar || !datos.et) return;
+    const { et } = datos;
+    // Los de la lista vigente, estén o no habilitados, sin importar la búsqueda ni el filtro de la pantalla.
+    const jugadores = datos.filas
+      .filter((f) => !f.deBaja)
+      .map(({ ins, jugador }) => ({ numero: ins.numero, nombre: jugador.nombre, apellido: jugador.apellido }));
+    const sugerido = await partidoSugerido(et.id);
+
+    /** @param {string} valor @param {string} etiqueta @param {boolean} elegido */
+    const opcion = (valor, etiqueta, elegido) => html`<label class="f-lista-buena-fe__check">
+      <input class="f-lista-buena-fe__check-control" type="radio" name="lado" value="${valor}" required ${elegido ? "checked" : ""}>
+      <span class="f-lista-buena-fe__check-texto">${etiqueta}</span>
+    </label>`;
+
+    const formulario = html`<form class="ui-dialogo__form" data-form="descargar-planilla">
+      <p class="f-lista-buena-fe__ayuda">
+        ${et.equipo.nombre} · ${jugadores.length === 1 ? "1 jugador" : `${jugadores.length} jugadores`} de la lista de buena fe.
+        ${sugerido ? `Completamos los datos del próximo partido: ${formatearFechaCorta(sugerido.dia)} contra ${sugerido.rival}.` : ""}
+      </p>
+      ${campo({
+        id: "planilla-fecha",
+        etiqueta: "Número de fecha",
+        control: html`<input class="ui-campo__control" id="planilla-fecha" name="fecha" type="number" min="1" step="1" inputmode="numeric" required value="${sugerido?.numero ?? ""}">`,
+      })}
+      <fieldset class="f-lista-buena-fe__fieldset">
+        <legend class="f-lista-buena-fe__legend">${et.equipo.nombre} juega de</legend>
+        ${opcion("local", "Local", sugerido?.esLocal === true)}
+        ${opcion("visitante", "Visitante", sugerido?.esLocal === false)}
+      </fieldset>
+      <div class="f-lista-buena-fe__form-acciones">
+        ${boton({ texto: "Cancelar", variante: "secundario", accion: "cerrar-dialogo" })}
+        ${boton({ texto: "Descargar planilla", variante: "primario", tipo: "submit" })}
+      </div>
+    </form>`;
+
+    const { dialogo, cerrar } = abrirDialogo({ titulo: "Planilla de jugadores para firmar", contenido: formulario });
+    dialogo.addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      const fd = new FormData(/** @type {HTMLFormElement} */ (evento.target));
+      const numFecha = Number(fd.get("fecha"));
+      const pdf = generarPlanillaJugadores(numFecha, et.equipo.nombre, fd.get("lado") === "local", jugadores);
+      descargarPdf(pdf, ["planilla-fecha", numFecha, et.equipo.nombre]);
+      cerrar();
+      mostrarToast(`Descargaste la planilla de ${et.equipo.nombre}.`);
+    });
+  }
 
   // ---------- Inscribir jugador ----------
 

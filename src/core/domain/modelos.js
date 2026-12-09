@@ -64,7 +64,7 @@
  */
 
 /**
- * @typedef {'rueda1' | 'rueda2' | 'liguilla'} TipoTorneo
+ * @typedef {'rueda1' | 'rueda2' | 'liguilla'} TipoTorneo  Apertura, Clausura y Liguilla
  */
 
 /**

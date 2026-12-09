@@ -36,6 +36,7 @@ src/
 │   ├── html.js               # plantillas HTML
 │   ├── router.js             # router por hash (#/fixture, #/partidos/par-01)
 │   ├── formato.js            # fechas, montos (UYU), cédula
+│   ├── descarga.js           # descarga de los PDF generados
 │   ├── auth/                 # sesion.js (simulada), permisos.js
 │   ├── domain/               # reglas de negocio PURAS, sin DOM (+ *.test.js)
 │   │   ├── modelos.js        # @typedef JSDoc de todas las entidades
@@ -45,6 +46,11 @@ src/
 │   │   ├── tabla-posiciones.js
 │   │   ├── fixture.js        # cruces por posición (plantilla supuesta, C-02)
 │   │   └── cedula.js         # normalización y dígito verificador
+│   ├── documentos/           # archivos PDF para imprimir, sin DOM ni dependencias (+ *.test.js)
+│   │   ├── pdf.js            # texto, celdas y logo: lo comparten los documentos
+│   │   ├── planilla-jugadores.js
+│   │   ├── formulario-arbitral.js
+│   │   └── formularios-partido.js  # los tres del partido en un solo PDF
 │   └── data/                 # repositorios y persistencia
 │       ├── almacen.js        # única puerta a localStorage; no hay "eliminar", solo "anular"
 │       ├── habilitaciones.js # junta los datos y llama a la regla de dominio
@@ -73,10 +79,10 @@ Los repositorios devuelven promesas para que las pantallas puedan usar la misma 
 
 ## Ejecución y verificación cuando exista la demo
 
-1. Desde la raíz del repositorio, ejecutar las pruebas de reglas de dominio con Node 20 o superior.
+1. Desde la raíz del repositorio, ejecutar las pruebas de reglas de dominio y de documentos con Node 20 o superior.
 
    ```sh
-   node --test 'src/core/domain/*.test.js'
+   node --test 'src/core/domain/*.test.js' 'src/core/documentos/*.test.js'
    ```
 
 2. Iniciar el servidor local de desarrollo.
@@ -91,7 +97,7 @@ Los repositorios devuelven promesas para que las pantallas puedan usar la misma 
 
 ## Evolución al producto
 
-El equipo de desarrollo implementará el producto en Angular. Las pantallas de la demo sirven como referencia para los flujos. La persistencia compartida requerirá un servicio y su diseño sigue abierto.
+El equipo de desarrollo implementará el producto con una interfaz en Angular, una API en Node.js con Fastify y una base de datos PostgreSQL. Las pantallas de la demo sirven como referencia para los flujos.
 
 | En la demo | Uso previsto en Angular |
 | --- | --- |
@@ -105,9 +111,9 @@ El equipo de desarrollo implementará el producto en Angular. Las pantallas de l
 ```mermaid
 flowchart LR
     USERS["Cuerpo neutral y delegados"] --> ANGULAR["Interfaz Angular"]
-    ANGULAR --> SERVICE["API y dominio por definir"]
-    SERVICE --> DATABASE["Datos operativos"]
-    SERVICE --> FILES["Adjuntos de acceso restringido"]
+    ANGULAR --> SERVICE["API Fastify y dominio"]
+    SERVICE --> DATABASE["Datos operativos en PostgreSQL"]
+    SERVICE -.-> FILES["Adjuntos de acceso restringido (posible expansión)"]
     SERVICE --> IDENTITY["Identidad por definir"]
 ```
 
@@ -119,6 +125,14 @@ flowchart LR
 | Integraciones | Confirmar si se requiere verificación institucional de participaciones externas, avisos o pagos. Precisar sistema de origen, autorización, alcance y tratamiento cuando no haya conectividad. |
 | Entornos y despliegue | Designar responsables de desarrollo, prueba y producción. Acordar proveedor, control de acceso, secretos, actualizaciones y procedimiento de reversión. |
 | Copias y recuperación | Definir frecuencia, conservación, pérdida máxima y tiempo de recuperación aceptables. Comprobar una restauración de datos y adjuntos con evidencia antes de operar en producción. |
+
+### Diagrama de despliegue
+
+El diagrama muestra nodos lógicos, sin un proveedor de infraestructura definido. El cliente es el navegador del celular o la computadora del usuario. Solo el servidor web recibe tráfico de Internet: termina HTTPS, entrega la build de Angular y reenvía `/api` a la API. La API y la base de datos quedan en una red privada. El servidor web, la API y PostgreSQL pueden convivir en una misma máquina, cada uno en su contenedor.
+
+En la primera versión solo se completan formularios: no se suben archivos ni imágenes. Por eso el almacenamiento de archivos aparece punteado, como posible expansión.
+
+![Diagrama de despliegue del producto](diagramas/despliegue-producto.svg)
 
 ## Migración y verificación de datos
 

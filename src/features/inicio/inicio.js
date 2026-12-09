@@ -2,7 +2,7 @@
  * Inicio: el fixture de la temporada.
  * - Próxima fecha arriba. La habilitación de cada equipo se ve al entrar al legajo del partido.
  *   El delegado ve primero el partido de su equipo.
- * - Fixture de la primera y la segunda rueda: abre la fecha próxima y pliega el resto.
+ * - Fixture del Apertura, el Clausura y la Liguilla: abre la fecha próxima y pliega el resto.
  * - El cuerpo neutral programa cada partido (cancha, día y hora), lo puede suspender y hace el sorteo.
  */
 
@@ -32,9 +32,6 @@ import { vacio } from "../../shared/ui/vacio.js";
 /** @typedef {import('../../core/domain/modelos.js').Torneo} Torneo */
 /** @typedef {import('../../core/domain/modelos.js').Motivo} Motivo */
 /** @typedef {import('../../core/data/equipos.js').EquipoEnTemporada} EquipoEnTemporada */
-
-/** Nombres cortos de los torneos, para que el selector entre en 375 px. */
-const NOMBRE_CORTO = { rueda1: "1.ª rueda", rueda2: "2.ª rueda", liguilla: "Liguilla" };
 
 /** Duración por defecto de un partido al programarlo. TODO(C-02): confirmar con la liga. */
 const HORA_FIN_POR_DEFECTO = "15:45";
@@ -215,18 +212,17 @@ export async function render(contenedor, _params) {
     const fechasTorneo = fechas.filter((f) => f.torneoId === torneoId);
 
     let contenido;
-    if (torneo?.tipo === "liguilla" || !fechasTorneo.length) {
-      // TODO(C-01): la Liguilla no tiene formato definido.
-      contenido = vacio({
-        icono: "calendario",
-        titulo: "Formato a definir",
-        texto: "Todavía no sabemos cómo se juega la Liguilla. Cuando la liga lo confirme, sus partidos aparecen acá.",
-      });
+    if (!fechasTorneo.length) {
+      contenido = vacio({ icono: "calendario", titulo: "Todavía no hay fechas", texto: "Cuando se arme el fixture, los partidos aparecen acá." });
     } else {
       // La fecha próxima va primero, abierta; después el resto en orden, plegadas.
       const proximaAca = fechasTorneo.find((f) => f.id === proxima?.id);
       const resto = fechasTorneo.filter((f) => f !== proximaAca);
       contenido = html`<div class="f-inicio__fechas">
+        ${torneo?.tipo === "liguilla"
+          ? // TODO(C-01): confirmar el formato y quiénes clasifican.
+            html`<p class="l-pagina__subtitulo">Ejemplo: 6 equipos, todos contra todos. Son los primeros del Clausura hasta la fecha 9. Falta confirmar el formato con la liga.</p>`
+          : ""}
         ${proximaAca ? bloqueFecha(proximaAca, proximaAca.id) : ""}
         ${resto.length && proximaAca ? html`<h3 class="f-inicio__fechas-titulo">Todas las fechas</h3>` : ""}
         ${resto.map((f) => bloqueFecha(f, proxima?.id ?? null))}
@@ -250,7 +246,7 @@ export async function render(contenedor, _params) {
           <div class="f-inicio__controles">
             <div class="f-inicio__torneos" role="group" aria-label="Torneo">
               ${torneos.map(
-                (t) => html`<button class="f-inicio__torneo" type="button" data-accion="torneo" data-valor="${t.id}" aria-pressed="${String(t.id === torneoId)}">${NOMBRE_CORTO[t.tipo] ?? t.nombre}</button>`,
+                (t) => html`<button class="f-inicio__torneo" type="button" data-accion="torneo" data-valor="${t.id}" aria-pressed="${String(t.id === torneoId)}">${t.nombre}</button>`,
               )}
             </div>
             ${miEquipoTemporadaId
@@ -429,7 +425,7 @@ export async function render(contenedor, _params) {
 
     const ok = await confirmar({
       titulo: "¿Guardar el sorteo?",
-      texto: "Se arman de nuevo los cruces de las dos ruedas según las posiciones. Las programaciones que ya cargaste quedan en los partidos, con los equipos nuevos.",
+      texto: "Se arman de nuevo los cruces del Apertura y el Clausura según las posiciones. Las programaciones que ya cargaste quedan en los partidos, con los equipos nuevos.",
       textoConfirmar: "Guardar sorteo",
     });
     if (!ok) return;
