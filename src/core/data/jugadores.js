@@ -115,6 +115,7 @@ async function armarIndiceHistorial() {
   for (const p of planillas) for (const insId of p.firmaron) agregarA(planillasPorInscripcion, insId, p);
   const partidosPorEquipo = new Map();
   for (const p of partidos) {
+    if (p.anulacion) continue;
     agregarA(partidosPorEquipo, p.localId, p);
     agregarA(partidosPorEquipo, p.visitanteId, p);
   }

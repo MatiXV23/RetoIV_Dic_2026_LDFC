@@ -36,6 +36,21 @@ export function validarFechasClave(t) {
   return errores;
 }
 
+/**
+ * @param {Pick<Temporada, 'anio' | 'inicio' | 'fin' | 'cierreListaBuenaFe' | 'diaPases' | 'inicioLiguilla'>} t
+ * @param {Pick<Temporada, 'anio'>[]} otras
+ * @returns {Motivo[]}
+ */
+export function validarTemporadaNueva(t, otras) {
+  if (!Number.isInteger(t.anio) || t.anio < 1980 || t.anio > 2100) return [{ codigo: "anio", texto: "Escribí el año con 4 números, por ejemplo 2027." }];
+  if (otras.some((o) => o.anio === t.anio)) return [{ codigo: "repetida", texto: `La temporada ${t.anio} ya existe.` }];
+  const errores = validarFechasClave(t);
+  if (t.inicio && !t.inicio.startsWith(String(t.anio))) {
+    errores.push({ codigo: "otro-anio", texto: `La temporada ${t.anio} tiene que empezar en ${t.anio}. Revisá las fechas.` });
+  }
+  return errores;
+}
+
 /** Parámetros que tienen que ser enteros mayores que cero. */
 const ENTEROS_POSITIVOS = /** @type {const} */ ([
   ["amarillasPorFecha", "Amarillas para suspender"],
@@ -44,6 +59,16 @@ const ENTEROS_POSITIVOS = /** @type {const} */ ([
   ["rojasPorMulta", "Expulsados para la multa"],
   ["rojasPorMultaLiguilla", "Expulsados para la multa en la Liguilla"],
   ["expulsadosParaObservacion", "Expulsados en un partido para quedar observado"],
+  ["penaExternaMinima", "Partidos de pena externa"],
+]);
+
+/** Topes por equipo: enteros; con cero no se permite ninguno. */
+const TOPES = /** @type {const} */ ([
+  ["cuposPrimera", "Jugadores de Primera"],
+  ["cuposPrimeraEquipoNuevo", "Primera adicional para un equipo nuevo"],
+  ["cuposOriundo", "Oriundos"],
+  ["cuposJuvenil", "Juveniles"],
+  ["pasesEspecialesPorEquipo", "Pases por equipo el día de pases"],
 ]);
 
 /** Parámetros que pueden ser cero pero no negativos. */
@@ -51,10 +76,10 @@ const NO_NEGATIVOS = /** @type {const} */ ([
   ["valorUm", "Valor de la UM"],
   ["valorUr", "Valor de la UR"],
   ["montoInscripcion", "Inscripción"],
-  ["montoPase", "Pase"],
+  ["montoPase", "Pase entre temporadas"],
+  ["montoPaseEspecial", "Pase del día de pases"],
   ["urEquipoNuevo", "UR de equipo nuevo"],
   ["umMultaRojas", "UM de la multa por rojas"],
-  ["penaOfiMaxima", "Pena OFI máxima"],
   ["puntosVictoria", "Puntos por victoria"],
   ["puntosEmpate", "Puntos por empate"],
 ]);
@@ -71,6 +96,10 @@ export function validarParametros(p) {
   for (const [clave, nombre] of ENTEROS_POSITIVOS) {
     const v = p[clave];
     if (!Number.isInteger(v) || v < 1) errores.push({ codigo: clave, texto: `${nombre}: tiene que ser un número entero mayor que 0.` });
+  }
+  for (const [clave, nombre] of TOPES) {
+    const v = p[clave];
+    if (!Number.isInteger(v) || v < 0) errores.push({ codigo: clave, texto: `${nombre}: tiene que ser un número entero mayor o igual a 0.` });
   }
   for (const [clave, nombre] of NO_NEGATIVOS) {
     const v = p[clave];

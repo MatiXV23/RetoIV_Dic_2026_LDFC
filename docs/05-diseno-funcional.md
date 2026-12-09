@@ -14,10 +14,13 @@ Menú implementado en la demo (acordado con la Liga el 04/12/2026):
 | Listas de buena fe | Cuerpo neutral | Lista de un equipo o de todos, con la habilitación y la sanción de cada jugador. Inscripción y «Validar lista». |
 | Mi equipo | Delegado | La lista de su equipo: inscribir y presentar documentación. |
 | Rivales | Delegado | Las listas de los demás equipos (nombre, número, habilitación y sanción), empezando por el próximo rival. |
-| Tabla | Todos | Posiciones y goleadores por temporada, Apertura, Clausura o Liguilla. |
+| Tabla | Todos | Posiciones y goleadores de la temporada o de cada rueda. |
 | Pagos | Cuerpo neutral | Cobros (flecha verde) y pagos (flecha roja). Un cobro puede cancelar lo que debe un equipo. |
 | Sanciones | Cuerpo neutral | Historial de solo consulta de todas las temporadas: cada sanción, el total por equipo y el total por jugador, con filtros. |
-| Temporada, Equipos y canchas, Usuarios | Cuerpo neutral | Parámetros, equipos (con sus multas y sanciones al cuerpo técnico) y cuentas. |
+| Temporada, Equipos y canchas, Usuarios | Cuerpo neutral | Temporada que se está viendo, con sus ruedas, fechas, partidos y parámetros. Alta, edición y baja de equipos (con sus multas y sanciones al cuerpo técnico). Cuentas. |
+| Documentos | Todos | Estatuto y reglamento en PDF, para ver y descargar. |
+| Sitio público: Partidos | Cualquiera, sin sesión | Próxima fecha, últimos resultados y todas las fechas por rueda. No abre el legajo. |
+| Sitio público: Noticias | Cualquiera, sin sesión | Noticias de ejemplo. No entran en el MVP. |
 
 Las sanciones de jugadores y el fallo del Tribunal se cargan en la ficha del jugador. Pases queda oculto por ahora.
 

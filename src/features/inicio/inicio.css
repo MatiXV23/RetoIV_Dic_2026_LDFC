@@ -231,8 +231,7 @@
   gap: var(--space-3);
 }
 
-.f-inicio__errores:empty,
-.f-inicio__errores-sorteo:empty {
+.f-inicio__errores:empty {
   display: none;
 }
 
@@ -261,14 +260,10 @@
   cursor: pointer;
 }
 
-.f-inicio__sorteo-cuerpo,
-.f-inicio__sorteo-form {
+.f-inicio__sorteo-cuerpo {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-}
-
-.f-inicio__sorteo-cuerpo {
   padding: 0 var(--space-4) var(--space-4);
 }
 
@@ -301,11 +296,6 @@
 .f-inicio__posicion-nombre {
   flex: 1;
   min-width: 0;
-}
-
-.f-inicio__posicion-select {
-  width: auto;
-  min-width: calc(var(--space-7) + var(--space-5));
 }
 
 @media (min-width: 600px) {

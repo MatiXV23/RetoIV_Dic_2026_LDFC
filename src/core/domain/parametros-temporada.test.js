@@ -14,7 +14,13 @@ const parametros = {
   valorUm: 1800,
   valorUr: 1800,
   montoInscripcion: 450,
-  montoPase: 1800,
+  montoPase: 450,
+  montoPaseEspecial: 900,
+  pasesEspecialesPorEquipo: 3,
+  cuposPrimera: 3,
+  cuposPrimeraEquipoNuevo: 1,
+  cuposOriundo: 3,
+  cuposJuvenil: 3,
   montoConfirmacion: null,
   montoDerechoProtesta: null,
   urEquipoNuevo: 4,
@@ -27,7 +33,7 @@ const parametros = {
   umMultaRojas: 2,
   expulsadosParaObservacion: 5,
   multas: [{ id: "no-presentacion", concepto: "No se presentó a jugar", cantidad: 3, unidad: "UM", articulo: "Art. 72" }],
-  penaOfiMaxima: 10,
+  penaExternaMinima: 10,
   puntosVictoria: 3,
   puntosEmpate: 1,
 };
@@ -65,4 +71,9 @@ test("rechaza umbrales en cero o con decimales y montos negativos", () => {
 
 test("el empate no da más puntos que la victoria", () => {
   assert.deepEqual(codigos(validarParametros({ ...parametros, puntosEmpate: 4 })), ["puntos"]);
+});
+
+test("los topes por equipo son enteros y pueden ser 0; la pena externa arranca en 1", () => {
+  assert.deepEqual(validarParametros({ ...parametros, cuposOriundo: 0 }), []);
+  assert.deepEqual(codigos(validarParametros({ ...parametros, cuposPrimera: -1, pasesEspecialesPorEquipo: 1.5, penaExternaMinima: 0 })), ["penaExternaMinima", "cuposPrimera", "pasesEspecialesPorEquipo"]);
 });

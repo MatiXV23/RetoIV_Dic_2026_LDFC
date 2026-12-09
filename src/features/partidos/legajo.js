@@ -12,7 +12,7 @@ import { listarCanchas } from "../../core/data/canchas.js";
 import { contextoTemporada, habilitacionDeEquipoEnContexto, habilitacionEnContexto } from "../../core/data/habilitaciones.js";
 import { guardarFormulario, guardarPlanilla } from "../../core/data/legajo.js";
 import { formularioDePartido, listarFechas, obtenerPartido, planillasDePartido } from "../../core/data/partidos.js";
-import { listarTemporadas, listarTorneos } from "../../core/data/temporadas.js";
+import { listarTemporadas, listarTorneos, temporadaActual } from "../../core/data/temporadas.js";
 import { listarUsuarios } from "../../core/data/usuarios.js";
 import { equiposObservados, fechasPendientes } from "../../core/domain/sanciones.js";
 import { descargarPdf } from "../../core/descarga.js";
@@ -81,6 +81,8 @@ async function cargarDatos(partidoId) {
     }
   }
   if (!temporada || !fecha) return null;
+  // Los partidos de temporadas anteriores son solo para consultar.
+  const soloConsulta = temporada.anio < (await temporadaActual(hoyIso())).anio;
 
   const [ctx, planillas, formulario, canchas, usuarios] = await Promise.all([
     contextoTemporada(temporada.id),
@@ -127,7 +129,7 @@ async function cargarDatos(partidoId) {
       habEquipo: habilitacionDeEquipoEnContexto(ctx, etId, dia),
       // TODO(C-21): el delegado no ve las deudas de otros equipos.
       verDeuda: puede(usuario, "ver:deuda", { equipoId: equipo?.id }),
-      puedeCargarPlanilla: puede(usuario, "cargar:planilla", { equipoId: equipo?.id }),
+      puedeCargarPlanilla: !soloConsulta && puede(usuario, "cargar:planilla", { equipoId: equipo?.id }),
       esDelUsuario: !!equipo && equipoDelUsuario(usuario) === equipo.id,
     };
   });
@@ -140,6 +142,7 @@ async function cargarDatos(partidoId) {
     dia,
     ctx,
     formulario,
+    soloConsulta,
     lados,
     cancha: canchas.find((c) => c.id === partido.canchaId) ?? null,
     nombreUsuario: new Map(usuarios.map((u) => [u.id, u.nombre])),
@@ -269,7 +272,7 @@ function seccionAlertas(datos) {
   const jugado = partido.estado === "jugado";
   return html`<section class="f-partidos__alertas" aria-label="Alertas de habilitación">
     ${!jugado && !partido.dia
-      ? html`<p class="l-pagina__subtitulo">Calculado para el día previsto de la fecha (${fechaLarga(datos.dia)}): todavía no tiene día ni cancha.</p>`
+      ? html`<p class="l-pagina__subtitulo">Calculado para ${datos.fecha.dia ? `el día previsto de la fecha (${fechaLarga(datos.dia)})` : "hoy"}: todavía no tiene día ni cancha.</p>`
       : ""}
     ${jugado ? alertaObservados(datos) : alertaCuerpoTecnico(datos)}
     ${datos.lados.map((lado) => (jugado ? alertasProtesta(lado) : alertasPrevias(lado)))}
@@ -456,7 +459,7 @@ function seccionFormulario(datos, puedeCargar) {
 /** @param {Datos} datos */
 function vista(datos) {
   const usuario = usuarioActual();
-  const puedeFormulario = puede(usuario, "cargar:formulario-arbitral");
+  const puedeFormulario = !datos.soloConsulta && puede(usuario, "cargar:formulario-arbitral");
   const [local, visitante] = datos.lados;
   // Un solo primario por pantalla: el formulario para el cuerpo neutral, la planilla para el delegado.
   const primarioPlanilla = !puedeFormulario;
@@ -501,7 +504,7 @@ function vista(datos) {
  * @returns {'todos' | 'planilla' | null}
  */
 function formulariosParaDescargar(datos) {
-  if (datos.partido.estado === "jugado") return null;
+  if (datos.soloConsulta || datos.partido.estado === "jugado") return null;
   if (puede(usuarioActual(), "cargar:formulario-arbitral")) return "todos";
   return datos.lados.some((lado) => lado.puedeCargarPlanilla) ? "planilla" : null;
 }

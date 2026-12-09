@@ -63,7 +63,7 @@ export async function guardarFormulario(datos, usuarioId) {
     listar("formularios"),
   ]);
   const partido = partidos.find((p) => p.id === datos.partidoId);
-  if (!partido) return { ok: false, error: "No encontramos el partido." };
+  if (!partido || partido.anulacion) return { ok: false, error: "No encontramos el partido." };
   if (!partido.dia) return { ok: false, error: "El partido todavía no tiene día. Programalo antes de cargar el formulario." };
   if (formularios.some((f) => f.partidoId === partido.id)) {
     return { ok: false, error: "Este partido ya tiene el formulario arbitral cargado." };

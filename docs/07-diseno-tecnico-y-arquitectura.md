@@ -24,6 +24,7 @@ index.html                    # entrada a la demo
 src/
 ├── main.js                   # arranque: sesión, layout y router
 ├── layout.js                 # header, buscador de jugador, menú lateral y barra inferior
+├── layout-publico.js         # marco del sitio público, sin sesión
 ├── rutas.js                  # declaración de rutas
 ├── assets/                   # logo provisorio (C-24)
 ├── styles/                   # estilos globales
@@ -61,7 +62,8 @@ src/
 │   └── …
 └── features/                 # módulos por función
     ├── login/  inicio/  temporada/  equipos/  lista-buena-fe/  pases/  jugadores/
-    ├── partidos/  tabla/  habilitaciones/  contabilidad/  usuarios/
+    ├── partidos/  tabla/  habilitaciones/  contabilidad/  usuarios/  documentos/
+    ├── publico/              # sitio público, sin sesión: partidos y noticias de ejemplo
     │   (el fixture está en inicio/; las sanciones se cargan en jugadores/ y equipos/)
     └── <feature>/
         ├── <pantalla>.js     # lógica de pantalla

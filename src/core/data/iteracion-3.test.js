@@ -37,10 +37,10 @@ test("pagar una multa habilita al equipo, conserva el estado anterior y anular e
 test("pase: cambia la inscripción, genera un solo cargo y la anulación conserva los tres registros", async () => {
   await reiniciarDemo();
   const inscripciones = await listar("inscripciones");
-  const origen = inscripciones.find((i) => !i.baja && !i.anulacion && !i.descartadoDesde && i.fecha < "2026-08-01");
+  const origen = inscripciones.find((i) => !i.baja && !i.anulacion && !i.descartadoDesde && !i.cupo && i.fecha < "2026-08-01");
   const destino = (await listar("equiposTemporada")).find((et) => et.id !== origen.equipoTemporadaId);
   const antes = (await cargosDeEquipo(destino.id)).length;
-  const r = await hacerPase({ jugadorId: origen.jugadorId, equipoDestinoId: destino.id, cupo: "primera", fecha: "2026-08-01", usuarioId: responsable });
+  const r = await hacerPase({ jugadorId: origen.jugadorId, equipoDestinoId: destino.id, cupo: null, fecha: "2026-08-01", usuarioId: responsable });
   assert.equal(r.ok, true);
   assert.equal(r.inscripcion.firmaValidadaEl, null);
   assert.equal((await obtener("inscripciones", origen.id)).baja.paseId, r.pase.id);
@@ -49,7 +49,7 @@ test("pase: cambia la inscripción, genera un solo cargo y la anulación conserv
   assert.equal(habilitacionEnContexto(ctx, origen, "2026-07-31").motivos.some((m) => m.codigo === "baja"), false);
   const cargo = await obtener("cargos", r.pase.cargoId);
   assert.equal(cargo.inscripcionId, r.inscripcion.id);
-  assert.equal(cargo.monto, ctx.temporada.parametros.montoPase);
+  assert.equal(cargo.monto, ctx.temporada.parametros.montoPaseEspecial);
   await anularPase(r.pase.id, { motivo: "Error de prueba", responsable });
   assert.equal((await obtener("inscripciones", origen.id)).baja, null);
   assert.ok((await obtener("inscripciones", r.inscripcion.id)).anulacion);
@@ -71,4 +71,43 @@ test("el buscador oculta cédula y motivos privados de otros equipos para el del
   const r = (await buscarJugadores(`${j.nombre} ${j.apellido}`, opciones)).resultados.find((r) => r.jugador.id === j.id);
   assert.equal(r.verDatosPersonales, false);
   assert.ok(r.habilitacion.motivos.every((m) => m.codigo === "restringido"));
+});
+
+test("entre temporadas se cobran la inscripción y el pase, por Pases o por la lista, y anular el pase anula los dos cargos", async () => {
+  await reiniciarDemo();
+  const { crearTemporada, obtenerTemporada } = await import("./temporadas.js");
+  const { inscribirJugador } = await import("./inscripciones.js");
+  const base = await obtenerTemporada("tem-2026");
+  const { temporada } = await crearTemporada({ anio: 2027, inicio: "2027-04-01", fin: "2027-12-20", cierreListaBuenaFe: "2027-04-04", diaPases: "2027-08-01", inicioLiguilla: "2027-12-01" }, base, { conEquipos: true });
+  const participaciones = await listar("equiposTemporada");
+  const equipoDe = (id) => participaciones.find((p) => p.id === id).equipoId;
+  const destino = participaciones.find((p) => p.temporadaId === temporada.id);
+  const deOtros = (await listar("inscripciones")).filter((i) => !i.baja && !i.anulacion && equipoDe(i.equipoTemporadaId) !== destino.equipoId);
+  const propio = (await listar("inscripciones")).find((i) => !i.baja && !i.anulacion && equipoDe(i.equipoTemporadaId) === destino.equipoId);
+  const cargosDe = async (inscripcionId) => (await cargosDeEquipo(destino.id)).filter((c) => c.inscripcionId === inscripcionId);
+
+  const r = await hacerPase({ jugadorId: deOtros[0].jugadorId, equipoDestinoId: destino.id, cupo: null, fecha, usuarioId: responsable });
+  assert.equal(r.ok, true);
+  assert.deepEqual((await cargosDe(r.inscripcion.id)).map((c) => c.monto), [450, 450]);
+  await anularPase(r.pase.id, { motivo: "Error de prueba", responsable });
+  assert.ok((await cargosDe(r.inscripcion.id)).every((c) => c.anulacion));
+
+  const inscribir = async (jugadorId) => inscribirJugador({ equipoTemporadaId: destino.id, cedula: (await obtener("jugadores", jugadorId)).cedula, nombre: "", apellido: "", fechaNacimiento: "", cupo: null, penaOfiPartidos: 0, fecha, usuarioId: responsable });
+  const deOtro = await inscribir(deOtros[1].jugadorId);
+  assert.equal(deOtro.conPase, true);
+  assert.equal((await cargosDe(deOtro.inscripcion.id)).length, 2);
+  const delMismo = await inscribir(propio.jugadorId);
+  assert.equal(delMismo.conPase, false);
+  assert.equal((await cargosDe(delMismo.inscripcion.id)).length, 1);
+});
+
+test("el seed respeta los topes de cupos y de pases del reglamento", async () => {
+  await reiniciarDemo();
+  const { cuposDeEquipo } = await import("./inscripciones.js");
+  const inscripciones = await listar("inscripciones");
+  for (const et of await listar("equiposTemporada")) {
+    for (const { usados, tope } of Object.values(await cuposDeEquipo(et.id))) assert.ok(usados <= tope);
+    const llegaron = (await listar("pases")).map((p) => inscripciones.find((i) => i.id === p.inscripcionDestinoId)).filter((i) => i.equipoTemporadaId === et.id);
+    assert.ok(llegaron.length <= 3 && llegaron.every((i) => !i.cupo));
+  }
 });

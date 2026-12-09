@@ -418,6 +418,8 @@ flowchart LR
 
 **Estado de alcance:** capacidad propuesta para una etapa posterior a la demo, sujeta a acuerdo con la Liga.
 
+**En la demo:** el sitio público muestra el fixture y los resultados ya cargados. Las noticias son de ejemplo y están fijas: no hay carga ni publicación.
+
 **Objetivo:** poner información autorizada de la Liga a disposición del público.
 
 **Actor principal:** responsable de publicación, por definir.
@@ -485,9 +487,9 @@ erDiagram
 | Entidad | Datos y restricciones del modelo |
 | --- | --- |
 | Temporada | Año, referencia al reglamento, fechas configurables de la lista de buena fe, pases y cierre de inscripciones. Parámetros de montos, tarjetas y multas. |
-| Torneo y fecha | Una fase, como Apertura (primera rueda), Clausura (segunda rueda) o Liguilla, agrupa las jornadas de su temporada. |
+| Torneo y fecha | Una fase, como Apertura, Clausura o Liguilla, agrupa las jornadas de su temporada. La cantidad, el nombre y el orden se definen cada año. Cada una suma en la tabla de la temporada o va aparte. Lo que se quita queda anulado. |
 | Equipo | Datos permanentes del club, incluidos nombre, escudo, contactos, autoridades y directiva. |
-| Equipo en temporada | Posición sorteada, confirmación y estado de participación para esa edición. |
+| Equipo en temporada | Posición sorteada, confirmación, estado de participación y, si se retira, baja con motivo para esa edición. |
 | Cancha | Sede en el catálogo de la Liga. Puede quedar pendiente en un encuentro todavía sin programación firme. |
 | Jugador | Identidad e historial propios, independientes de sus inscripciones. Los datos personales previstos son nombre, cédula y fecha de nacimiento por confirmar (C-03). |
 | Inscripción | Número y cupo de lista, fecha de inscripción y habilitación registral, fechas de controles, constancia de verificación externa y fecha de efecto de su estado. |

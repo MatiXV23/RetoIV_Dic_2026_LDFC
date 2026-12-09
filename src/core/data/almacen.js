@@ -8,8 +8,10 @@
  * Nada se borra: no hay `eliminar`. Los registros se anulan con `anular`.
  */
 
-// v4: Apertura, Clausura y partidos de la Liguilla en el seed. Cambiar la clave regenera los datos de la demo.
-const CLAVE = "lsfc-demo:datos:v4";
+// v6: pases y cupos según el reglamento de marzo de 2026.
+// Cambiar la versión regenera los datos de la demo.
+const PREFIJO = "lsfc-demo:datos:";
+const CLAVE = `${PREFIJO}v6`;
 
 /**
  * @typedef {'temporadas' | 'torneos' | 'fechas' | 'canchas' | 'equipos' | 'equiposTemporada' | 'usuarios'
@@ -31,6 +33,10 @@ async function cargar() {
     if (guardado) return guardado;
     const { generarSeed } = await import("./seed/index.js");
     const nuevo = generarSeed();
+    // Los datos de versiones viejas de la demo ya no se leen y ocupan lugar.
+    for (const clave of Object.keys(localStorage)) {
+      if (clave.startsWith(PREFIJO) && clave !== CLAVE) localStorage.removeItem(clave);
+    }
     persistir(nuevo);
     return nuevo;
   })();
@@ -104,6 +110,20 @@ export async function crear(coleccion, item) {
   (d[coleccion] ??= []).push(nuevo);
   cambio();
   return structuredClone(nuevo);
+}
+
+/**
+ * Agrega varios registros guardando una sola vez (por ejemplo, todos los partidos de una rueda).
+ * @param {Coleccion} coleccion
+ * @param {object[]} items
+ * @returns {Promise<any[]>} con su id
+ */
+export async function crearVarios(coleccion, items) {
+  const d = await cargar();
+  const nuevos = items.map((item) => ({ ...structuredClone(item), id: crypto.randomUUID() }));
+  (d[coleccion] ??= []).push(...nuevos);
+  cambio();
+  return structuredClone(nuevos);
 }
 
 /**

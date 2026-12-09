@@ -16,9 +16,9 @@ import { documentosParaValidar, fechaDocumentoPresentado } from "../../core/doma
 import { fechasPendientes } from "../../core/domain/sanciones.js";
 import { equiposDeTemporada } from "../../core/data/equipos.js";
 import { contextoTemporada, habilitacionEnContexto, habilitacionVisible, proximoPartido } from "../../core/data/habilitaciones.js";
-import { buscarJugadorPorCedula, inscribirJugador, marcarDescartado, presentarDocumentacion, validarDocumento, validarListaBuenaFe } from "../../core/data/inscripciones.js";
+import { buscarJugadorPorCedula, cuposDeEquipo, inscribirJugador, marcarDescartado, presentarDocumentacion, validarDocumento, validarListaBuenaFe } from "../../core/data/inscripciones.js";
 import { listarFechas } from "../../core/data/partidos.js";
-import { listarTorneos, temporadaActual } from "../../core/data/temporadas.js";
+import { listarTorneos, temporadaEnVista } from "../../core/data/temporadas.js";
 import { descargarPdf } from "../../core/descarga.js";
 import { generarPlanillaJugadores } from "../../core/documentos/planilla-jugadores.js";
 import { formatearCedula, formatearFecha, formatearFechaCorta, formatearMonto, hoyIso } from "../../core/formato.js";
@@ -41,9 +41,9 @@ import { vacio } from "../../shared/ui/vacio.js";
 
 const POR_PAGINA = 25;
 
-/** TODO(C-04): el cupo es un dato de la inscripción; la app no lo valida. La mayoría no tiene cupo especial. */
+/** Cupos con tope por equipo (reglamento, art. 13 a 23). La mayoría de los jugadores es Libre. */
 const CUPOS = { primera: "Primera", oriundo: "Oriundo", juvenil: "Juvenil" };
-const SIN_CUPO = "Sin cupo especial";
+const SIN_CUPO = "Libre";
 
 /** @param {import('../../core/domain/modelos.js').Cupo | null} cupo */
 const textoCupo = (cupo) => (cupo ? CUPOS[cupo] : SIN_CUPO);
@@ -81,16 +81,21 @@ const DOCUMENTOS = /** @type {const} */ ([
 export async function render(contenedor, _params) {
   const usuario = usuarioActual();
   if (!usuario) return;
-  const hoy = hoyIso();
-  const temporada = await temporadaActual(hoy);
-  const todos = await equiposDeTemporada(temporada.id);
+  const { temporada, soloConsulta } = await temporadaEnVista(hoyIso());
+  // Una temporada anterior se ve como quedó el último día, y no se puede cambiar.
+  const hoy = soloConsulta ? temporada.fin : hoyIso();
+  const inscriptos = new Set((await contextoTemporada(temporada.id)).inscripciones.map((i) => i.equipoTemporadaId));
+  // Un equipo de baja aparece solo si llegó a tener jugadores.
+  const todos = (await equiposDeTemporada(temporada.id)).filter((et) => !et.baja || inscriptos.has(et.id));
   const miEquipo = equipoDelUsuario(usuario);
   const esRivales = location.hash.startsWith("#/rivales");
   // El delegado ve su equipo en "Mi equipo" y los demás en "Rivales"; el cuerpo neutral ve todos.
   const equipos = !miEquipo ? todos : todos.filter((e) => (e.equipoId === miEquipo) !== esRivales);
 
   if (!equipos.length) {
-    pintar(contenedor, vacio({ icono: "lista", titulo: "No hay equipos en la temporada", texto: "Cuando el cuerpo neutral cargue los equipos, vas a ver sus listas acá." }));
+    pintar(contenedor, todos.length
+      ? vacio({ icono: "lista", titulo: `Tu equipo no participa en la ${temporada.nombre}`, texto: "Las listas de los demás equipos están en Rivales." })
+      : vacio({ icono: "lista", titulo: "No hay equipos en la temporada", texto: "Cuando el cuerpo neutral cargue los equipos, vas a ver sus listas acá." }));
     return;
   }
 
@@ -168,11 +173,11 @@ export async function render(contenedor, _params) {
       verDatos: todosPueden("ver:datos-personales"),
       verDeuda: todosPueden("ver:deuda"),
       // Inscribir y validar se hacen sobre la lista de un equipo, no sobre "Todos".
-      puedeInscribir: !!et && puede(usuario, "inscribir:jugador", { equipoId: et.equipoId }),
-      puedeValidar: puede(usuario, "validar:inscripcion"),
-      puedeValidarLista: !!et && puede(usuario, "validar:inscripcion"),
-      puedePresentar: !!et && puede(usuario, "presentar:documentacion", { equipoId: et.equipoId }),
-      puedeDescargar: !!et && puede(usuario, "cargar:planilla", { equipoId: et.equipoId }),
+      puedeInscribir: !soloConsulta && !!et && !et.baja && puede(usuario, "inscribir:jugador", { equipoId: et.equipoId }),
+      puedeValidar: !soloConsulta && puede(usuario, "validar:inscripcion"),
+      puedeValidarLista: !soloConsulta && !!et && puede(usuario, "validar:inscripcion"),
+      puedePresentar: !soloConsulta && !!et && puede(usuario, "presentar:documentacion", { equipoId: et.equipoId }),
+      puedeDescargar: !soloConsulta && !!et && puede(usuario, "cargar:planilla", { equipoId: et.equipoId }),
     };
   }
 
@@ -185,11 +190,13 @@ export async function render(contenedor, _params) {
     const listaValidada = activos.length > 0 && activos.every((f) => !f.faltan.length);
     // «Validar lista» aparece solo si hay documentos presentados para validar; si no, la acción principal es inscribir.
     const titulo = esRivales ? "Rivales" : et?.equipoId === miEquipo ? "Mi equipo" : "Listas de buena fe";
-    const cuando = !et
+    const cuando = !et && !soloConsulta
       ? "para el próximo partido de cada equipo"
       : esProximo
         ? `para el ${formatearFechaCorta(fecha)}${rival ? ` contra ${rival}` : ""}`
-        : "para hoy";
+        : soloConsulta
+          ? "al final de la temporada"
+          : "para hoy";
 
     pintar(
       contenedor,
@@ -221,7 +228,7 @@ export async function render(contenedor, _params) {
                   etiqueta: esRivales ? "Rival" : "Equipo",
                   control: html`<select class="ui-campo__control" id="lbf-equipo">
                     <option value="" ${!et ? "selected" : ""}>${esRivales ? "Todos los rivales" : "Todos los equipos"}</option>
-                    ${equipos.map((e) => html`<option value="${e.id}" ${e.id === et?.id ? "selected" : ""}>${e.equipo.nombre}${e.id === rivalProximo ? " (próximo rival)" : ""}</option>`)}
+                    ${equipos.map((e) => html`<option value="${e.id}" ${e.id === et?.id ? "selected" : ""}>${e.equipo.nombre}${e.id === rivalProximo ? " (próximo rival)" : ""}${e.baja ? " (de baja)" : ""}</option>`)}
                   </select>`,
                 })}
               </div>
@@ -313,7 +320,7 @@ export async function render(contenedor, _params) {
         vacio: vacio({
           icono: "lista",
           titulo: consulta || vista.filtro !== "todos" ? "Ningún jugador coincide" : "Todavía no hay jugadores",
-          texto: consulta || vista.filtro !== "todos" ? "Probá con otro nombre o sacá el filtro." : "Inscribí al primer jugador de la lista.",
+          texto: consulta || vista.filtro !== "todos" ? "Probá con otro nombre o sacá el filtro." : soloConsulta ? "No hay listas cargadas de esta temporada." : "Inscribí al primer jugador de la lista.",
         }),
         filas: mostradas.map((f) => ({
           id: f.ins.id,
@@ -427,8 +434,9 @@ export async function render(contenedor, _params) {
     const sinJugar = (ctx.partidosPorEquipo.get(equipoTemporadaId) ?? [])
       .filter((p) => p.estado === "programado" || p.estado === "sin-programar")
       .map((p) => ({ partido: p, numero: fechas.get(p.fechaId)?.numero, dia: p.dia ?? fechas.get(p.fechaId)?.dia ?? "" }))
-      .filter((x) => x.dia >= hoy)
-      .sort((a, b) => a.dia.localeCompare(b.dia));
+      // Las fechas sin día van al final, por número.
+      .filter((x) => !x.dia || x.dia >= hoy)
+      .sort((a, b) => (a.dia || "9999").localeCompare(b.dia || "9999") || (a.numero ?? 0) - (b.numero ?? 0));
     if (!sinJugar.length) return null;
 
     const { partido, numero, dia } = sinJugar[0];
@@ -455,7 +463,7 @@ export async function render(contenedor, _params) {
     const formulario = html`<form class="ui-dialogo__form" data-form="descargar-planilla">
       <p class="f-lista-buena-fe__ayuda">
         ${et.equipo.nombre} · ${jugadores.length === 1 ? "1 jugador" : `${jugadores.length} jugadores`} de la lista de buena fe.
-        ${sugerido ? `Completamos los datos del próximo partido: ${formatearFechaCorta(sugerido.dia)} contra ${sugerido.rival}.` : ""}
+        ${sugerido ? `Completamos los datos del próximo partido: ${sugerido.dia ? `${formatearFechaCorta(sugerido.dia)} ` : ""}contra ${sugerido.rival}.` : ""}
       </p>
       ${campo({
         id: "planilla-fecha",
@@ -487,9 +495,10 @@ export async function render(contenedor, _params) {
 
   // ---------- Inscribir jugador ----------
 
-  function abrirInscripcion() {
+  async function abrirInscripcion() {
     if (!datos.puedeInscribir) return;
     const { et } = datos;
+    const cupos = await cuposDeEquipo(et.id);
 
     /** @param {string} valor @param {string} [error] */
     const campoCedula = (valor, error) =>
@@ -505,10 +514,10 @@ export async function render(contenedor, _params) {
     const campoPena = (valor, error) =>
       campo({
         id: "ins-pena",
-        etiqueta: "Pena de OFI (partidos)",
+        etiqueta: "Pena en otra liga (partidos)",
         // TODO(C-10): hoy es un dato que se carga a mano; no hay consulta a OFI.
         control: html`<input class="ui-campo__control" id="ins-pena" name="pena" type="number" min="0" step="1" value="${valor}" inputmode="numeric">`,
-        ayuda: `Con más de ${temporada.parametros.penaOfiMaxima} partidos de pena no se puede inscribir.`,
+        ayuda: `En OFI u otra organización deportiva. Con ${temporada.parametros.penaExternaMinima} o más no se puede inscribir.`,
         error,
       });
 
@@ -526,7 +535,8 @@ export async function render(contenedor, _params) {
     const formulario = html`<form class="ui-dialogo__form f-lista-buena-fe__form" data-form="inscribir">
       <p class="f-lista-buena-fe__ayuda">
         Se inscribe en <strong>${et.equipo.nombre}</strong> para la ${temporada.nombre}. Se genera el cargo de inscripción de
-        ${formatearMonto(temporada.parametros.montoInscripcion)} a abonar a la liga por el delegado. Reuní la cédula, la foto y la firma para que el cuerpo neutral las valide.
+        ${formatearMonto(temporada.parametros.montoInscripcion)} a abonar a la liga por el delegado; si la temporada anterior estuvo en otro equipo, se suma el pase de
+        ${formatearMonto(temporada.parametros.montoPase)}. Reuní la cédula, la foto y la firma para que el cuerpo neutral las valide.
       </p>
       <div data-region="errores"></div>
       <fieldset class="f-lista-buena-fe__fieldset f-lista-buena-fe__fieldset--form">
@@ -544,9 +554,9 @@ export async function render(contenedor, _params) {
           etiqueta: "Cupo",
           control: html`<select class="ui-campo__control" id="ins-cupo" name="cupo">
             <option value="">${SIN_CUPO}</option>
-            ${Object.entries(CUPOS).map(([valor, texto]) => html`<option value="${valor}">${texto}</option>`)}
+            ${Object.entries(CUPOS).map(([valor, texto]) => html`<option value="${valor}">${texto} (${cupos[valor].usados} de ${cupos[valor].tope} usados)</option>`)}
           </select>`,
-          ayuda: "La mayoría no tiene cupo especial. Primera: jugó el año pasado en una liga de OFI. Oriundo: 3 temporadas en el equipo. Juvenil: menor de 18.",
+          ayuda: "Primera: la temporada pasada jugó en mayores en una liga de FIFA u OFI. Oriundo: igual que Primera, pero ya estuvo en este equipo en alguna de las últimas 3 temporadas. Juvenil: viene del Consejo Único Juvenil; si cumple 18 este año no ocupa lugar.",
         })}
         ${campo({
           id: "ins-procedencia",
@@ -569,7 +579,7 @@ export async function render(contenedor, _params) {
     conectarInputCedula(inputDeCedula());
     inputDeCedula().focus();
 
-    // La fecha de nacimiento es obligatoria solo con el cupo Juvenil. TODO(C-03, C-04)
+    // La fecha de nacimiento es obligatoria solo con el cupo Juvenil. TODO(C-03)
     dialogo.addEventListener("change", (evento) => {
       if (/** @type {HTMLElement} */ (evento.target).id !== "ins-cupo") return;
       const nacimiento = /** @type {HTMLInputElement | null} */ (dialogo.querySelector("#ins-nacimiento"));
@@ -657,9 +667,10 @@ export async function render(contenedor, _params) {
       }
 
       cerrar();
-      const { jugador, inscripcion } = resultado;
+      const { jugador, inscripcion, conPase } = resultado;
+      const { montoInscripcion, montoPase } = temporada.parametros;
       mostrarToast(
-        `Inscribiste a ${jugador.nombre} ${jugador.apellido} con el N° ${inscripcion.numero}. Se generó el cargo de ${formatearMonto(temporada.parametros.montoInscripcion)}.`,
+        `Inscribiste a ${jugador.nombre} ${jugador.apellido} con el N° ${inscripcion.numero}. ${conPase ? `Se generaron los cargos de inscripción y pase: ${formatearMonto(montoInscripcion + montoPase)}` : `Se generó el cargo de ${formatearMonto(montoInscripcion)}`}.`,
       );
       vista.texto = "";
       vista.filtro = "todos";

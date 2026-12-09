@@ -2,17 +2,18 @@
  * Inicio: el fixture de la temporada.
  * - Próxima fecha arriba. La habilitación de cada equipo se ve al entrar al legajo del partido.
  *   El delegado ve primero el partido de su equipo.
- * - Fixture del Apertura, el Clausura y la Liguilla: abre la fecha próxima y pliega el resto.
- * - El cuerpo neutral programa cada partido (cancha, día y hora), lo puede suspender y hace el sorteo.
+ * - Las ruedas de la temporada que se está viendo: abre la fecha próxima y pliega el resto.
+ * - El cuerpo neutral programa cada partido (cancha, día y hora) y lo puede suspender. Las ruedas, las fechas y los
+ *   partidos se cargan en Temporada.
  */
 
 import { equipoDelUsuario, puede } from "../../core/auth/permisos.js";
 import { usuarioActual } from "../../core/auth/sesion.js";
 import { listarCanchas } from "../../core/data/canchas.js";
 import { equiposDeTemporada } from "../../core/data/equipos.js";
-import { guardarSorteo, programarPartido, suspenderPartido } from "../../core/data/fixture.js";
+import { programarPartido, suspenderPartido } from "../../core/data/fixture.js";
 import { listarFechas, partidosDeFechas } from "../../core/data/partidos.js";
-import { listarTorneos, temporadaActual } from "../../core/data/temporadas.js";
+import { listarTorneos, temporadaEnVista } from "../../core/data/temporadas.js";
 import { HORARIO_DESDE, HORARIO_HASTA } from "../../core/domain/programacion.js";
 import { formatearFechaCorta, hoyIso } from "../../core/formato.js";
 import { html, pintar } from "../../core/html.js";
@@ -44,7 +45,7 @@ export async function render(contenedor, _params) {
   pintar(contenedor, skeleton());
   const usuario = usuarioActual();
   if (!usuario) return;
-  const puedeGestionar = puede(usuario, "gestionar:fixture");
+  let puedeGestionar = false;
   const miEquipoId = equipoDelUsuario(usuario);
 
   /** Estado de la pantalla */
@@ -59,14 +60,13 @@ export async function render(contenedor, _params) {
   /** @type {Partido[]} */ let partidos = [];
   /** @type {Map<string, EquipoEnTemporada>} */ let equipos = new Map();
   /** @type {import('../../core/domain/modelos.js').Cancha[]} */ let canchas = [];
-  let temporadaId = "";
   let temporadaNombre = "";
   let miEquipoTemporadaId = "";
   const hoy = hoyIso();
 
   async function cargar() {
-    const temporada = await temporadaActual(hoy);
-    temporadaId = temporada.id;
+    const { temporada, soloConsulta } = await temporadaEnVista(hoy);
+    puedeGestionar = puede(usuario, "gestionar:fixture") && !soloConsulta;
     temporadaNombre = temporada.nombre;
     torneos = await listarTorneos(temporada.id);
     fechas = (await listarFechas(torneos.map((t) => t.id))).sort((a, b) => a.numero - b.numero);
@@ -161,46 +161,23 @@ export async function render(contenedor, _params) {
     </details>`;
   }
 
+  /** Posiciones del sorteo, solo para consultar: se cargan al armar una rueda con la plantilla, en Temporada. */
   function seccionSorteo() {
-    const lista = [...equipos.values()].sort((a, b) => (a.posicion ?? 99) - (b.posicion ?? 99));
-    const cerrado = partidos.some((p) => p.estado === "jugado");
-    const editable = puedeGestionar && !cerrado;
-
+    const lista = [...equipos.values()].filter((et) => et.posicion !== null).sort((a, b) => (a.posicion ?? 0) - (b.posicion ?? 0));
+    if (!lista.length) return "";
     return html`<details class="f-inicio__sorteo">
       <summary class="f-inicio__sorteo-resumen">Sorteo de posiciones</summary>
       <div class="f-inicio__sorteo-cuerpo">
-        <p class="l-pagina__subtitulo">
-          En el lanzamiento se sortea la posición de cada equipo (1 a ${lista.length}) y los cruces salen de una plantilla por posición.
-          La plantilla que usa la app es provisoria hasta tener la de la liga.
-        </p>
-        ${cerrado
-          ? alerta({ tono: "info", titulo: "El sorteo quedó cerrado", contenido: "Ya se jugaron partidos de la temporada, así que las posiciones y los cruces no se pueden cambiar." })
-          : ""}
-        ${editable
-          ? html`<form class="f-inicio__sorteo-form" data-formulario="sorteo">
-              <div class="f-inicio__errores-sorteo" aria-live="assertive"></div>
-              <ol class="f-inicio__posiciones" role="list">
-                ${lista.map(
-                  (et) => html`<li class="f-inicio__posicion">
-                    ${escudo(et.equipo)}
-                    <label class="f-inicio__posicion-nombre" for="pos-${et.id}">${et.equipo.nombre}</label>
-                    <select class="ui-campo__control f-inicio__posicion-select" id="pos-${et.id}" name="${et.id}" required>
-                      ${lista.map((_, i) => html`<option value="${i + 1}" ${et.posicion === i + 1 ? "selected" : ""}>${i + 1}</option>`)}
-                    </select>
-                  </li>`,
-                )}
-              </ol>
-              ${boton({ texto: "Guardar sorteo y armar cruces", variante: "secundario", tipo: "submit" })}
-            </form>`
-          : html`<ol class="f-inicio__posiciones" role="list">
-              ${lista.map(
-                (et) => html`<li class="f-inicio__posicion">
-                  <span class="f-inicio__posicion-numero">${et.posicion ?? "—"}</span>
-                  ${escudo(et.equipo)}
-                  <span class="f-inicio__posicion-nombre">${et.equipo.nombre}</span>
-                </li>`,
-              )}
-            </ol>`}
+        <p class="l-pagina__subtitulo">Es la posición que le tocó a cada equipo en el lanzamiento de la temporada.</p>
+        <ol class="f-inicio__posiciones" role="list">
+          ${lista.map(
+            (et) => html`<li class="f-inicio__posicion">
+              <span class="f-inicio__posicion-numero">${et.posicion}</span>
+              ${escudo(et.equipo)}
+              <span class="f-inicio__posicion-nombre">${et.equipo.nombre}</span>
+            </li>`,
+          )}
+        </ol>
       </div>
     </details>`;
   }
@@ -208,21 +185,22 @@ export async function render(contenedor, _params) {
   function pintarTodo() {
     const proxima = fechaProxima();
     if (!torneoId) torneoId = proxima?.torneoId ?? torneos.find((t) => t.tipo !== "liguilla")?.id ?? torneos[0]?.id ?? "";
-    const torneo = torneos.find((t) => t.id === torneoId);
-    const fechasTorneo = fechas.filter((f) => f.torneoId === torneoId);
+    // Una fecha sin partidos cargados todavía no dice nada: no se muestra.
+    const fechasTorneo = fechas.filter((f) => f.torneoId === torneoId && partidos.some((p) => p.fechaId === f.id));
 
     let contenido;
     if (!fechasTorneo.length) {
-      contenido = vacio({ icono: "calendario", titulo: "Todavía no hay fechas", texto: "Cuando se arme el fixture, los partidos aparecen acá." });
+      contenido = vacio({
+        icono: "calendario",
+        titulo: "Todavía no hay partidos",
+        texto: puedeGestionar ? "Cargá las ruedas, las fechas y los partidos en Temporada." : "Cuando se arme el fixture, los partidos aparecen acá.",
+        accion: puedeGestionar ? boton({ texto: "Ir a Temporada", href: enlace("temporada") }) : undefined,
+      });
     } else {
       // La fecha próxima va primero, abierta; después el resto en orden, plegadas.
       const proximaAca = fechasTorneo.find((f) => f.id === proxima?.id);
       const resto = fechasTorneo.filter((f) => f !== proximaAca);
       contenido = html`<div class="f-inicio__fechas">
-        ${torneo?.tipo === "liguilla"
-          ? // TODO(C-01): confirmar el formato y quiénes clasifican.
-            html`<p class="l-pagina__subtitulo">Ejemplo: 6 equipos, todos contra todos. Son los primeros del Clausura hasta la fecha 9. Falta confirmar el formato con la liga.</p>`
-          : ""}
         ${proximaAca ? bloqueFecha(proximaAca, proximaAca.id) : ""}
         ${resto.length && proximaAca ? html`<h3 class="f-inicio__fechas-titulo">Todas las fechas</h3>` : ""}
         ${resto.map((f) => bloqueFecha(f, proxima?.id ?? null))}
@@ -244,7 +222,7 @@ export async function render(contenedor, _params) {
         <section class="f-inicio__fixture" aria-label="Fixture">
 
           <div class="f-inicio__controles">
-            <div class="f-inicio__torneos" role="group" aria-label="Torneo">
+            <div class="f-inicio__torneos" role="group" aria-label="Rueda" ${torneos.length ? "" : "hidden"}>
               ${torneos.map(
                 (t) => html`<button class="f-inicio__torneo" type="button" data-accion="torneo" data-valor="${t.id}" aria-pressed="${String(t.id === torneoId)}">${t.nombre}</button>`,
               )}
@@ -413,33 +391,6 @@ export async function render(contenedor, _params) {
     },
     true,
   );
-
-  contenedor.addEventListener("submit", async (evento) => {
-    const form = /** @type {HTMLFormElement} */ (evento.target);
-    if (form.getAttribute("data-formulario") !== "sorteo" || !puedeGestionar) return;
-    evento.preventDefault();
-
-    /** @type {Record<string, number>} */
-    const posiciones = {};
-    for (const [et, pos] of new FormData(form)) posiciones[et] = Number(pos);
-
-    const ok = await confirmar({
-      titulo: "¿Guardar el sorteo?",
-      texto: "Se arman de nuevo los cruces del Apertura y el Clausura según las posiciones. Las programaciones que ya cargaste quedan en los partidos, con los equipos nuevos.",
-      textoConfirmar: "Guardar sorteo",
-    });
-    if (!ok) return;
-
-    const resultado = await guardarSorteo(temporadaId, posiciones);
-    if (!resultado.ok) {
-      const zona = /** @type {HTMLElement} */ (form.querySelector(".f-inicio__errores-sorteo"));
-      mostrarErrores(zona, resultado.errores);
-      return;
-    }
-    await cargar();
-    pintarTodo();
-    mostrarToast("Guardaste el sorteo y se armaron los cruces.");
-  });
 
   await cargar();
   pintarTodo();

@@ -5,17 +5,12 @@
  */
 
 /**
- * @typedef {Object} RutaResuelta
- * @property {import('../rutas.js').Ruta} ruta
- * @property {Record<string, string>} params
- */
-
-/**
  * Busca la ruta que corresponde a un hash.
  * Los patrones son como `partidos/:id`.
+ * @template {{ patron: string }} R
  * @param {string} hash  por ejemplo "#/partidos/par-r1-01-03"
- * @param {import('../rutas.js').Ruta[]} rutas
- * @returns {RutaResuelta | null}
+ * @param {R[]} rutas
+ * @returns {{ ruta: R, params: Record<string, string> } | null}
  */
 export function resolver(hash, rutas) {
   const camino = hash.replace(/^#\/?/, "").split("?")[0].replace(/\/$/, "");
@@ -46,18 +41,6 @@ export function resolver(hash, rutas) {
  */
 export function enlace(...partes) {
   return "#/" + partes.map((p) => encodeURIComponent(p)).join("/");
-}
-
-/**
- * Navega a un camino.
- * @param {string} hash
- */
-export function ir(hash) {
-  if (location.hash === hash) {
-    window.dispatchEvent(new HashChangeEvent("hashchange"));
-  } else {
-    location.hash = hash;
-  }
 }
 
 /**

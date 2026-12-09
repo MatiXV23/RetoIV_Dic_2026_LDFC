@@ -45,3 +45,14 @@ export function generarCruces(cantidadEquipos) {
 export function invertirLocalia(cruces) {
   return cruces.map((fecha) => fecha.map(([local, visitante]) => /** @type {[number, number]} */ ([visitante, local])));
 }
+
+/**
+ * Suma días a una fecha `aaaa-mm-dd`.
+ * @param {string} iso
+ * @param {number} dias
+ * @returns {string}
+ */
+export function sumarDias(iso, dias) {
+  const [a, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(a, m - 1, d + dias)).toISOString().slice(0, 10);
+}
