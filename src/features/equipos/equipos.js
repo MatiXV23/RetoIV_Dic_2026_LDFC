@@ -104,7 +104,7 @@ export async function render(contenedor, _params) {
               { clave: "delegados", titulo: "Delegados" },
               { clave: "inscriptos", titulo: "Inscriptos", numerica: true },
               { clave: "posicion", titulo: "Posición", numerica: true, soloDesktop: true },
-              ...(puedeCambiarEquipos ? [{ clave: "acciones", titulo: "Acciones", sinEtiqueta: true }] : []),
+              ...(puedeCambiarEquipos ? [{ clave: "acciones", titulo: "Acciones", fin: true }] : []),
             ],
             filas: equipos.map((et) => {
               const delegados = usuarios.filter((u) => u.equipoId === et.equipoId);
@@ -134,13 +134,13 @@ export async function render(contenedor, _params) {
             etiqueta: "Canchas",
             columnas: [
               { clave: "nombre", titulo: "Cancha", principal: true },
-              ...(puedeGestionar ? [{ clave: "acciones", titulo: "Acciones" }] : []),
+              ...(puedeGestionar ? [{ clave: "acciones", titulo: "Acciones", fin: true }] : []),
             ],
             filas: canchas.map((c) => ({
               id: c.id,
               celdas: {
                 nombre: c.nombre,
-                acciones: boton({ texto: "Renombrar", variante: "secundario", accion: "renombrar-cancha", valor: c.id }),
+                acciones: boton({ texto: "Renombrar", variante: "fantasma", accion: "renombrar-cancha", valor: c.id }),
               },
             })),
             vacio: vacio({ icono: "calendario", titulo: "Todavía no hay canchas", texto: "Agregá las canchas donde juega la liga." }),

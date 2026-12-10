@@ -17,6 +17,7 @@ import { campo } from "../../shared/ui/campo.js";
 import { escudo } from "../../shared/ui/escudo.js";
 import { estado } from "../../shared/ui/estado.js";
 import { busquedaLista, listaTabla, normalizarBusqueda, ordenarPor } from "../../shared/ui/lista-tabla.js";
+import { segmentos } from "../../shared/ui/segmentos.js";
 import { skeleton } from "../../shared/ui/skeleton.js";
 import { vacio } from "../../shared/ui/vacio.js";
 
@@ -104,11 +105,7 @@ export async function render(contenedor, _params) {
           </div>
         </header>
 
-        <div class="f-sanciones__vistas" role="group" aria-label="Cómo ver las sanciones">
-          ${VISTAS.map(
-            (v) => html`<button class="f-sanciones__vista" type="button" data-accion="vista" data-valor="${v.valor}" aria-pressed="${String(v.valor === filtros.vista)}">${v.texto}</button>`,
-          )}
-        </div>
+        ${segmentos({ etiqueta: "Cómo ver las sanciones", accion: "vista", elegido: filtros.vista, opciones: VISTAS })}
 
         <div class="f-sanciones__filtros">
           ${busquedaLista({ id: "sanciones-buscar", etiqueta: "Buscar por jugador o equipo", placeholder: "Buscá por jugador o equipo", valor: filtros.texto })}
@@ -221,11 +218,11 @@ export async function render(contenedor, _params) {
       total: ordenada.length,
       columnas: [
         { clave: "sancionado", titulo: "Sancionado", principal: true, ordenable: true },
-        { clave: "equipo", titulo: "Equipo", ordenable: true },
-        { clave: "detalle", titulo: "Sanción" },
-        { clave: "fecha", titulo: "Desde", ordenable: true },
+        { clave: "equipo", titulo: "Equipo", ordenable: true, sinEtiqueta: true },
+        { clave: "detalle", titulo: "Sanción", sinEtiqueta: true },
+        { clave: "fecha", titulo: "Desde", ordenable: true, fin: true },
         ...(variasTemporadas ? [{ clave: "temporada", titulo: "Temporada", soloDesktop: true }] : []),
-        { clave: "estado", titulo: "Estado", ordenable: true },
+        { clave: "estado", titulo: "Estado", ordenable: true, sinEtiqueta: true },
         { clave: "partido", titulo: "Partido", soloDesktop: true },
       ],
       filas: ordenada.slice(0, filtros.mostrar).map((r) => ({
@@ -239,7 +236,7 @@ export async function render(contenedor, _params) {
           fecha: formatearFecha(r.sancion.fecha),
           temporada: r.temporada,
           estado: estadoRegistro(r),
-          partido: r.sancion.partidoId ? html`<a href="#/partidos/${r.sancion.partidoId}">Ver legajo</a>` : "",
+          partido: r.sancion.partidoId ? html`<a class="f-sanciones__legajo" href="#/partidos/${r.sancion.partidoId}">Ver legajo</a>` : "",
         },
       })),
       vacio: sinResultados(),

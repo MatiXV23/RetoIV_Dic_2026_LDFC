@@ -16,8 +16,12 @@ import { boton } from "../../shared/ui/boton.js";
 import { campo } from "../../shared/ui/campo.js";
 import { abrirDialogo } from "../../shared/ui/dialogo.js";
 import { inputMonto } from "../../shared/ui/input-monto.js";
+import { plegable } from "../../shared/ui/plegable.js";
 import { mostrarToast } from "../../shared/ui/toast.js";
-import { crearFixtureTemporada } from "./fixture-temporada.js";
+import { PARAMETROS, crearFixtureTemporada } from "./fixture-temporada.js";
+
+/** Las secciones plegadas de parámetros, para dejarlas como estaban al volver a pintar. */
+const SECCIONES_PLEGADAS = `[data-plegable="${PARAMETROS}"]`;
 
 /** @typedef {import('../../core/domain/modelos.js').Temporada} Temporada */
 /** @typedef {import('../../core/domain/modelos.js').ParametrosTemporada} ParametrosTemporada */
@@ -73,14 +77,13 @@ function dato(etiqueta, valor, nota) {
  * @param {string} textoBoton
  * @param {import('../../core/html.js').HtmlSeguro} contenido
  */
-function plegable(titulo, accion, textoBoton, contenido) {
-  return html`<details class="f-temporada__plegable">
-    <summary class="f-temporada__plegable-titulo">${titulo}</summary>
-    <div class="f-temporada__plegable-cuerpo">
-      ${accion ? html`<div class="f-temporada__plegable-accion">${boton({ texto: textoBoton, variante: "secundario", accion })}</div>` : ""}
-      ${contenido}
-    </div>
-  </details>`;
+function seccionPlegada(titulo, accion, textoBoton, contenido) {
+  return plegable({
+    clave: PARAMETROS,
+    titulo,
+    conAire: true,
+    contenido: html`${accion ? html`<div class="f-temporada__plegable-accion">${boton({ texto: textoBoton, variante: "secundario", accion })}</div>` : ""}${contenido}`,
+  });
 }
 
 /**
@@ -117,7 +120,7 @@ export async function render(contenedor, _params) {
     editable = puedeGestionar && !vista.soloConsulta;
     await fixture.cargar(temporada.id);
     const p = temporada.parametros;
-    const plegables = [...contenedor.querySelectorAll(".f-temporada__plegable")].map((d) => /** @type {HTMLDetailsElement} */ (d).open);
+    const plegables = [...contenedor.querySelectorAll(SECCIONES_PLEGADAS)].map((d) => /** @type {HTMLDetailsElement} */ (d).open);
 
     pintar(
       contenedor,
@@ -150,7 +153,7 @@ export async function render(contenedor, _params) {
           </dl>
         </section>
 
-        ${plegable(puedeGestionar ? "Montos" : "Lo que se cobra", editable ? "editar-montos" : null, "Editar montos", html`
+        ${seccionPlegada(puedeGestionar ? "Montos" : "Lo que se cobra", editable ? "editar-montos" : null, "Editar montos", html`
           <dl class="f-temporada__datos">
             ${dato("Inscripción por jugador", formatearMonto(p.montoInscripcion))}
             ${dato("Pase entre temporadas", formatearMonto(p.montoPase), "Además de la inscripción")}
@@ -165,7 +168,7 @@ export async function render(contenedor, _params) {
           </dl>`)}
 
         ${puedeGestionar
-          ? html`${plegable("Tarjetas, multas y tabla", editable ? "editar-reglas" : null, "Editar reglas", html`
+          ? html`${seccionPlegada("Tarjetas, multas y tabla", editable ? "editar-reglas" : null, "Editar reglas", html`
               <dl class="f-temporada__datos">
                 ${dato(
                   "Acumulación de amarillas",
@@ -184,7 +187,7 @@ export async function render(contenedor, _params) {
                 ${dato("Puntos", `${p.puntosVictoria} por victoria · ${p.puntosEmpate} por empate`)}
               </dl>`)}
 
-            ${plegable("Multas del estatuto", editable ? "editar-multas" : null, "Editar multas", html`
+            ${seccionPlegada("Multas del estatuto", editable ? "editar-multas" : null, "Editar multas", html`
               <dl class="f-temporada__datos">
                 ${(p.multas ?? []).map((m) =>
                   dato(
@@ -198,7 +201,7 @@ export async function render(contenedor, _params) {
       </section>`,
     );
     // Al volver a pintar, las secciones siguen como las dejó el usuario.
-    contenedor.querySelectorAll(".f-temporada__plegable").forEach((d, i) => (/** @type {HTMLDetailsElement} */ (d).open = !!plegables[i]));
+    contenedor.querySelectorAll(SECCIONES_PLEGADAS).forEach((d, i) => (/** @type {HTMLDetailsElement} */ (d).open = !!plegables[i]));
   }
 
   /**

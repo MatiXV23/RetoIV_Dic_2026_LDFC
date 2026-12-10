@@ -1,4 +1,11 @@
-/* ui-lista-tabla: tabla en desktop, tarjetas en mobile */
+/*
+ * ui-lista-tabla: una tabla dentro de una tarjeta.
+ * - Desktop: tabla, con orden por encabezado.
+ * - Mobile: lista de filas dentro de la misma tarjeta (título, dato destacado a la derecha y el resto debajo).
+ * - Variante compacta: en mobile sigue siendo una tabla, más densa (la tabla de posiciones).
+ */
+
+/* ---------- Búsqueda ---------- */
 
 .ui-lista-tabla__busqueda {
   position: relative;
@@ -29,45 +36,56 @@
   border-color: var(--color-primary);
 }
 
+/* ---------- Tarjeta y tabla ---------- */
+
+.ui-lista-tabla {
+  overflow-x: auto;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+}
+
 .ui-lista-tabla__tabla {
   width: 100%;
 }
 
-/* ---------- Mobile: tarjetas ---------- */
-
-.ui-lista-tabla__tabla thead {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
+.ui-lista-tabla__th {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border-width) solid var(--color-border);
+  color: var(--color-brand-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-align: left;
+  white-space: nowrap;
 }
 
-.ui-lista-tabla__tabla tbody {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+.ui-lista-tabla__th--numerica {
+  text-align: right;
+}
+
+.ui-lista-tabla__ordenar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--hit-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.ui-lista-tabla__flecha {
+  color: var(--color-text-muted);
 }
 
 .ui-lista-tabla__fila {
   position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-surface);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-lg);
 }
 
 .ui-lista-tabla__fila--link:hover {
-  border-color: var(--color-border-strong);
-}
-
-.ui-lista-tabla__fila--link:active {
-  transform: scale(var(--press-scale));
-  transition: transform var(--dur-micro) var(--ease-out);
+  background: var(--color-surface-2);
 }
 
 .ui-lista-tabla__fila--atenuada {
@@ -75,45 +93,36 @@
 }
 
 .ui-lista-tabla__celda {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
+  padding: var(--space-3) var(--space-4);
+  vertical-align: middle;
+  color: var(--color-text);
 }
 
-.ui-lista-tabla__celda:empty {
-  display: none;
-}
-
-.ui-lista-tabla__celda[data-etiqueta]:not([data-etiqueta=""])::before {
-  content: attr(data-etiqueta) ": ";
-  color: var(--color-text-muted);
+.ui-lista-tabla__fila + .ui-lista-tabla__fila .ui-lista-tabla__celda {
+  border-top: var(--border-width) solid var(--color-border);
 }
 
 .ui-lista-tabla__celda--principal {
-  flex-basis: 100%;
-  font-size: var(--text-md);
   font-weight: var(--weight-semibold);
-  color: var(--color-text);
 }
 
 .ui-lista-tabla__celda--numerica {
   font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
-/* En las tarjetas de mobile, una celda sin contenido no ocupa lugar ni muestra su rótulo. */
-.ui-lista-tabla__celda:empty {
-  display: none;
-}
-
-.ui-lista-tabla__celda--desktop {
-  display: none;
-}
-
+/* El link (o el botón) de la fila: se ve como el texto de la celda */
 .ui-lista-tabla__link {
+  padding: 0;
+  border: 0;
+  background: none;
   color: inherit;
+  font: inherit;
+  text-align: inherit;
   text-decoration: none;
 }
 
-/* Toda la fila es clickeable: el link se estira sobre la tarjeta */
+/* Toda la fila es clickeable: el link o el botón se estira sobre la fila */
 .ui-lista-tabla__link::after {
   content: "";
   position: absolute;
@@ -126,12 +135,11 @@
 
 .ui-lista-tabla__link:focus-visible::after {
   outline: var(--focus-ring-width) solid var(--color-primary);
-  outline-offset: var(--focus-ring-offset);
-  border-radius: var(--radius-lg);
+  outline-offset: calc(var(--focus-ring-width) * -1);
 }
 
 /* Los controles dentro de la fila quedan por encima del link estirado */
-.ui-lista-tabla__celda :is(button, input, select, label) {
+.ui-lista-tabla__celda :is(button, input, select, label, a):not(.ui-lista-tabla__link) {
   position: relative;
   z-index: 1;
 }
@@ -139,7 +147,8 @@
 .ui-lista-tabla__mas {
   display: flex;
   justify-content: center;
-  padding-top: var(--space-3);
+  padding: var(--space-3);
+  border-top: var(--border-width) solid var(--color-border);
 }
 
 .ui-lista-tabla__boton-mas {
@@ -155,113 +164,109 @@
   background: var(--color-surface-2);
 }
 
-/* ---------- Desktop: tabla ---------- */
+/* ---------- Mobile ---------- */
 
-@media (min-width: 900px) {
-  .ui-lista-tabla {
-    overflow-x: auto;
-    background: var(--color-surface);
-    border: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-1);
+@media (max-width: 899px) {
+  .ui-lista-tabla__celda--desktop {
+    display: none;
   }
 
-  .ui-lista-tabla__tabla thead {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip: auto;
+  /* Lista: cada fila muestra el título, un dato destacado a la derecha y el resto debajo */
+
+  .ui-lista-tabla:not(.ui-lista-tabla--compacta) {
+    overflow-x: visible;
   }
 
-  .ui-lista-tabla__tabla tbody {
-    display: table-row-group;
+  .ui-lista-tabla:not(.ui-lista-tabla--compacta) thead {
+    /* Oculto a la vista, no al lector de pantalla */
+    position: absolute;
+    width: var(--border-width);
+    height: var(--border-width);
+    overflow: hidden;
+    clip: rect(0 0 0 0);
   }
 
-  .ui-lista-tabla__fila {
-    display: table-row;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
+  .ui-lista-tabla:not(.ui-lista-tabla--compacta) :is(.ui-lista-tabla__tabla, tbody) {
+    display: block;
   }
 
-  .ui-lista-tabla__fila--link:hover {
-    background: var(--color-surface-2);
+  .ui-lista-tabla:not(.ui-lista-tabla--compacta) .ui-lista-tabla__fila {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-3);
+    min-height: var(--fila-min);
+    padding: var(--space-2) var(--space-4);
   }
 
-  .ui-lista-tabla__fila--link:active {
-    transform: none;
-  }
-
-  .ui-lista-tabla__fila + .ui-lista-tabla__fila .ui-lista-tabla__celda {
+  .ui-lista-tabla:not(.ui-lista-tabla--compacta) .ui-lista-tabla__fila + .ui-lista-tabla__fila {
     border-top: var(--border-width) solid var(--color-border);
   }
 
-  .ui-lista-tabla__th {
-    padding: var(--space-3) var(--space-4);
-    border-bottom: var(--border-width) solid var(--color-border);
-    color: var(--color-brand-2);
-    font-size: var(--text-sm);
-    font-weight: var(--weight-semibold);
-    text-align: left;
-    white-space: nowrap;
+  /* Corta la línea después del título y del dato destacado */
+  .ui-lista-tabla:not(.ui-lista-tabla--compacta) .ui-lista-tabla__fila::before {
+    content: "";
+    order: 0;
+    flex-basis: 100%;
   }
 
-  .ui-lista-tabla__th--numerica {
-    text-align: right;
-  }
-
-  .ui-lista-tabla__th.ui-lista-tabla__celda--desktop {
-    display: table-cell;
-  }
-
-  .ui-lista-tabla__ordenar {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    min-height: var(--hit-min);
-    padding: 0;
+  .ui-lista-tabla:not(.ui-lista-tabla--compacta) .ui-lista-tabla__celda {
+    order: 1;
+    padding: var(--space-0) 0;
     border: 0;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-  }
-
-  .ui-lista-tabla__flecha {
+    font-size: var(--text-sm);
     color: var(--color-text-muted);
+    text-align: left;
   }
 
-  .ui-lista-tabla__celda,
-  .ui-lista-tabla__celda:empty {
-    display: table-cell;
-    padding: var(--space-3) var(--space-4);
-    vertical-align: middle;
+  .ui-lista-tabla:not(.ui-lista-tabla--compacta) .ui-lista-tabla__celda:empty {
+    display: none;
+  }
+
+  .ui-lista-tabla:not(.ui-lista-tabla--compacta) .ui-lista-tabla__celda[data-etiqueta]:not([data-etiqueta=""])::before {
+    content: attr(data-etiqueta) ": ";
+  }
+
+  .ui-lista-tabla:not(.ui-lista-tabla--compacta) .ui-lista-tabla__celda--principal {
+    order: -2;
+    flex: 1 1 0;
+    min-width: 0;
     font-size: var(--text-md);
     color: var(--color-text);
   }
 
-  .ui-lista-tabla__celda[data-etiqueta]:not([data-etiqueta=""])::before {
-    content: none;
-  }
-
-  .ui-lista-tabla__celda--principal {
-    font-weight: var(--weight-semibold);
-  }
-
-  .ui-lista-tabla__celda--numerica {
+  /* Un botón a la derecha no estira la primera línea: sobresale hacia el aire de la fila */
+  .ui-lista-tabla:not(.ui-lista-tabla--compacta) .ui-lista-tabla__celda--fin {
+    order: -1;
+    flex: 0 0 auto;
+    max-width: 55%;
+    margin-block: calc(var(--space-2) * -1);
+    margin-left: auto;
+    color: var(--color-text);
     text-align: right;
   }
 
-  .ui-lista-tabla__link::after {
-    inset: auto;
+  /* Compacta: sigue siendo una tabla, con menos aire */
+
+  .ui-lista-tabla--compacta .ui-lista-tabla__th,
+  .ui-lista-tabla--compacta .ui-lista-tabla__celda {
+    padding: var(--space-2);
+    font-size: var(--text-sm);
   }
 
-  .ui-lista-tabla__fila--link {
-    position: relative;
+  .ui-lista-tabla--compacta .ui-lista-tabla__th {
+    font-size: var(--text-xs);
   }
 
-  .ui-lista-tabla__fila--link .ui-lista-tabla__link::after {
-    inset: 0;
+  .ui-lista-tabla--compacta :is(.ui-lista-tabla__th, .ui-lista-tabla__celda):first-child {
+    padding-left: var(--space-3);
+  }
+
+  .ui-lista-tabla--compacta :is(.ui-lista-tabla__th, .ui-lista-tabla__celda):last-child {
+    padding-right: var(--space-3);
+  }
+
+  .ui-lista-tabla--compacta .ui-lista-tabla__celda {
+    height: var(--hit-min);
   }
 }

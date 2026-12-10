@@ -25,6 +25,10 @@
 @import url("../shared/ui/lista-tabla.css");
 @import url("../shared/ui/input-cedula.css");
 @import url("../shared/ui/input-monto.css");
+@import url("../shared/ui/segmentos.css");
+@import url("../shared/ui/chips.css");
+@import url("../shared/ui/partido.css");
+@import url("../shared/ui/plegable.css");
 
 /* Pantallas (features) */
 @import url("../features/login/login.css");

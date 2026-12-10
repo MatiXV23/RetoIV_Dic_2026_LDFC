@@ -147,7 +147,11 @@ Antes de crear un componente, buscá si ya existe acá. Si necesitás algo gené
 | `ui-estado` | Badge de estado: habilitado, no habilitado, pendiente, sanción vigente o cumplida, con deuda. Siempre lleva **ícono + texto**, nunca solo color. |
 | `ui-escudo` | Escudo del equipo (24 a 32 px) o, si falta, sus iniciales en un círculo neutro. |
 | `ui-alerta` | Panel de alerta, por ejemplo los no habilitados de un partido. |
-| `ui-lista-tabla` | Tabla en desktop y lista de cards en mobile, con búsqueda arriba y orden por encabezado. |
+| `ui-lista-tabla` | Tabla en desktop y lista de filas en mobile (título, un dato destacado a la derecha y el resto debajo), con búsqueda arriba y orden por encabezado. Variante `compacta` para tablas cortas que siguen siendo tabla en mobile, como las posiciones. |
+| `ui-partido` | Fila de un partido: local, hora o resultado y visitante, con los escudos junto al centro y el detalle (cancha, estado) debajo. Se usa en el fixture, el sitio público y la temporada. |
+| `ui-plegable` | Tarjeta que se abre y se cierra, sobre `<details>`: las fechas del fixture y las secciones que se usan poco. |
+| `ui-segmentos` | Control segmentado para elegir una entre pocas vistas de la misma pantalla (la rueda, cómo ver una lista). |
+| `ui-chips` | Fichas de filtro arriba de una lista ("Todos", "Habilitados", "No habilitados"). |
 | `ui-campo` | Label, control, ayuda y error. Todo input va dentro de uno. |
 | `ui-input-cedula`, `ui-input-monto` | Inputs tolerantes (ver la ley de Postel más abajo). |
 | `ui-dialogo`, `ui-menu` | Sobre elementos nativos: `<dialog>` y `popover`. |

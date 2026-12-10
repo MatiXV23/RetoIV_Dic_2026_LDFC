@@ -41,8 +41,8 @@ export async function render(contenedor, _params) {
     const nombreEquipo = (/** @type {Usuario} */ u) => equipoPorId.get(u.equipoId ?? "")?.nombre ?? "";
     delegados.sort((a, b) => nombreEquipo(a).localeCompare(nombreEquipo(b), "es") || a.nombre.localeCompare(b.nombre, "es"));
     cuerpoNeutral.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
-    const acciones = puedeGestionar ? [{ clave: "acciones", titulo: "Acciones" }] : [];
-    const editar = (/** @type {Usuario} */ u) => boton({ texto: "Editar", variante: "secundario", accion: "editar", valor: u.id });
+    const acciones = puedeGestionar ? [{ clave: "acciones", titulo: "Acciones", fin: true }] : [];
+    const editar = (/** @type {Usuario} */ u) => boton({ texto: "Editar", variante: "fantasma", accion: "editar", valor: u.id });
 
     pintar(
       contenedor,
@@ -52,14 +52,14 @@ export async function render(contenedor, _params) {
             <h1>Usuarios</h1>
             <p class="l-pagina__subtitulo">${cuerpoNeutral.length} del cuerpo neutral · ${delegados.length} delegados</p>
           </div>
-          ${puedeGestionar ? boton({ texto: "Crear usuario", variante: "primario", accion: "crear" }) : ""}
+          ${puedeGestionar ? html`<div class="l-pagina__acciones">${boton({ texto: "Crear usuario", variante: "primario", accion: "crear" })}</div>` : ""}
         </header>
 
         <section class="l-pagina__seccion" aria-labelledby="usuarios-cn">
           <h2 class="l-pagina__seccion-titulo" id="usuarios-cn">Cuerpo neutral</h2>
           ${listaTabla({
             etiqueta: "Usuarios del cuerpo neutral",
-            columnas: [{ clave: "nombre", titulo: "Nombre", principal: true }, { clave: "cargo", titulo: "Cargo" }, ...acciones],
+            columnas: [{ clave: "nombre", titulo: "Nombre", principal: true }, { clave: "cargo", titulo: "Cargo", sinEtiqueta: true }, ...acciones],
             filas: cuerpoNeutral.map((u) => ({ id: u.id, celdas: { nombre: u.nombre, cargo: u.cargo ?? "—", acciones: editar(u) } })),
             vacio: vacio({ icono: "usuarios", titulo: "No hay usuarios del cuerpo neutral" }),
           })}
@@ -69,7 +69,7 @@ export async function render(contenedor, _params) {
           <h2 class="l-pagina__seccion-titulo" id="usuarios-del">Delegados</h2>
           ${listaTabla({
             etiqueta: "Delegados de los equipos",
-            columnas: [{ clave: "nombre", titulo: "Nombre", principal: true }, { clave: "equipo", titulo: "Equipo" }, ...acciones],
+            columnas: [{ clave: "nombre", titulo: "Nombre", principal: true }, { clave: "equipo", titulo: "Equipo", sinEtiqueta: true }, ...acciones],
             filas: delegados.map((u) => {
               const equipo = equipoPorId.get(u.equipoId ?? "");
               return {

@@ -24,6 +24,9 @@ import { campo } from "../../shared/ui/campo.js";
 import { abrirDialogo, confirmar } from "../../shared/ui/dialogo.js";
 import { escudo } from "../../shared/ui/escudo.js";
 import { estado } from "../../shared/ui/estado.js";
+import { filaPartido, listaPartidos } from "../../shared/ui/partido.js";
+import { plegable } from "../../shared/ui/plegable.js";
+import { segmentos } from "../../shared/ui/segmentos.js";
 import { skeleton } from "../../shared/ui/skeleton.js";
 import { mostrarToast } from "../../shared/ui/toast.js";
 import { vacio } from "../../shared/ui/vacio.js";
@@ -96,44 +99,43 @@ export async function render(contenedor, _params) {
 
   // ---------- Fixture ----------
 
-  /** @param {Partido} p */
-  function detallePartido(p) {
-    if (p.estado === "jugado") {
-      return html`<span>Jugado · ${formatearFechaCorta(p.dia)}${p.canchaId ? ` · ${nombreCancha(p.canchaId)}` : ""}</span>`;
-    }
+  /**
+   * Lo que va debajo del cruce. El día solo se repite si el partido se juega otro día que su fecha.
+   * @param {Partido} p
+   * @param {Fecha} f
+   */
+  function detallePartido(p, f) {
     if (p.estado === "suspendido") return estado("anulada", "Suspendido");
     if (p.estado === "sin-programar") return estado("pendiente", "Sin programar");
-    return html`<span>${formatearFechaCorta(p.dia)} · ${p.horaInicio} a ${p.horaFin} · ${nombreCancha(p.canchaId)}</span>`;
+    const otroDia = p.dia && p.dia !== f.dia ? formatearFechaCorta(p.dia) : "";
+    const cancha = nombreCancha(p.canchaId);
+    const horario = p.estado === "programado" ? `${p.horaInicio} a ${p.horaFin}` : "";
+    return [otroDia, cancha, horario].filter(Boolean).join(" · ");
   }
 
-  /** @param {Partido} p */
-  function filaPartido(p) {
+  /**
+   * @param {Partido} p
+   * @param {Fecha} f
+   */
+  function filaDePartido(p, f) {
     const local = equipos.get(p.localId)?.equipo;
     const visitante = equipos.get(p.visitanteId)?.equipo;
     if (!local || !visitante) return "";
-    const propio = esPropio(p);
-    const centro = p.estado === "jugado" ? `${p.golesLocal} – ${p.golesVisitante}` : p.estado === "programado" ? p.horaInicio : "vs";
-
-    return html`<li class="f-inicio__partido${propio ? " f-inicio__partido--propio" : ""}">
-      <a class="f-inicio__link" href="${enlace("partidos", p.id)}" aria-label="${local.nombre} contra ${visitante.nombre}: ver legajo del partido">
-        <span class="f-inicio__equipo f-inicio__equipo--local">
-          ${escudo(local)}<span class="f-inicio__nombre">${local.nombre}</span>
-        </span>
-        <span class="f-inicio__centro${p.estado === "jugado" ? " f-inicio__centro--resultado" : ""}">${centro}</span>
-        <span class="f-inicio__equipo f-inicio__equipo--visitante">
-          <span class="f-inicio__nombre">${visitante.nombre}</span>${escudo(visitante)}
-        </span>
-        <span class="f-inicio__detalle">
-          ${detallePartido(p)}
-          ${propio ? html`<span class="f-inicio__propio">Tu equipo</span>` : ""}
-        </span>
-      </a>
-      ${puedeGestionar && p.estado !== "jugado"
-        ? html`<div class="f-inicio__acciones">
-            ${boton({ texto: `Programar ${local.nombre} vs ${visitante.nombre}`, variante: "fantasma", icono: "mas", soloIcono: true, accion: "programar", valor: p.id })}
-          </div>`
-        : ""}
-    </li>`;
+    const jugado = p.estado === "jugado";
+    return filaPartido({
+      local,
+      visitante,
+      centro: jugado ? `${p.golesLocal} – ${p.golesVisitante}` : p.estado === "programado" ? (p.horaInicio ?? "vs") : "vs",
+      esResultado: jugado,
+      detalle: detallePartido(p, f),
+      href: enlace("partidos", p.id),
+      etiqueta: `${local.nombre} contra ${visitante.nombre}: ver legajo del partido`,
+      marca: esPropio(p) ? "Tu equipo" : undefined,
+      accion:
+        puedeGestionar && !jugado
+          ? boton({ texto: `Programar ${local.nombre} vs ${visitante.nombre}`, variante: "fantasma", icono: "mas", soloIcono: true, accion: "programar", valor: p.id })
+          : undefined,
+    });
   }
 
   /**
@@ -147,28 +149,28 @@ export async function render(contenedor, _params) {
       // En la fecha próxima, el delegado ve primero el partido de su equipo.
       .sort((a, b) => (esProxima ? Number(esPropio(b)) - Number(esPropio(a)) : 0));
     if (!delaFecha.length) return "";
-    const abierta = plegado.has(f.id) ? plegado.get(f.id) : esProxima;
     const jugados = delaFecha.filter((p) => p.estado === "jugado").length;
     const resumenFecha = jugados === delaFecha.length ? "Jugada" : jugados ? `${jugados} de ${delaFecha.length} jugados` : "";
 
-    return html`<details class="f-inicio__fecha${esProxima ? " f-inicio__fecha--proxima" : ""}" data-fecha="${f.id}" ${abierta ? "open" : ""}>
-      <summary class="f-inicio__fecha-resumen">
-        <span class="f-inicio__fecha-titulo">Fecha ${f.numero}</span>
-        <span class="f-inicio__fecha-dia">${f.dia ? formatearFechaCorta(f.dia) : "Día a definir"}</span>
-        ${esProxima ? estado("pendiente", "Próxima") : resumenFecha ? html`<span class="f-inicio__fecha-estado">${resumenFecha}</span>` : ""}
-      </summary>
-      <ul class="f-inicio__partidos" role="list">${delaFecha.map((p) => filaPartido(p))}</ul>
-    </details>`;
+    return plegable({
+      clave: f.id,
+      titulo: `Fecha ${f.numero}`,
+      detalle: f.dia ? formatearFechaCorta(f.dia) : "Día a definir",
+      fin: esProxima ? estado("pendiente", "Próxima") : resumenFecha,
+      abierto: plegado.has(f.id) ? plegado.get(f.id) : esProxima,
+      destacado: esProxima,
+      contenido: listaPartidos(delaFecha.map((p) => filaDePartido(p, f))),
+    });
   }
 
   /** Posiciones del sorteo, solo para consultar: se cargan al armar una rueda con la plantilla, en Temporada. */
   function seccionSorteo() {
     const lista = [...equipos.values()].filter((et) => et.posicion !== null).sort((a, b) => (a.posicion ?? 0) - (b.posicion ?? 0));
     if (!lista.length) return "";
-    return html`<details class="f-inicio__sorteo">
-      <summary class="f-inicio__sorteo-resumen">Sorteo de posiciones</summary>
-      <div class="f-inicio__sorteo-cuerpo">
-        <p class="l-pagina__subtitulo">Es la posición que le tocó a cada equipo en el lanzamiento de la temporada.</p>
+    return plegable({
+      titulo: "Sorteo de posiciones",
+      conAire: true,
+      contenido: html`<p class="l-pagina__subtitulo">Es la posición que le tocó a cada equipo en el lanzamiento de la temporada.</p>
         <ol class="f-inicio__posiciones" role="list">
           ${lista.map(
             (et) => html`<li class="f-inicio__posicion">
@@ -177,9 +179,8 @@ export async function render(contenedor, _params) {
               <span class="f-inicio__posicion-nombre">${et.equipo.nombre}</span>
             </li>`,
           )}
-        </ol>
-      </div>
-    </details>`;
+        </ol>`,
+    });
   }
 
   function pintarTodo() {
@@ -222,11 +223,7 @@ export async function render(contenedor, _params) {
         <section class="f-inicio__fixture" aria-label="Fixture">
 
           <div class="f-inicio__controles">
-            <div class="f-inicio__torneos" role="group" aria-label="Rueda" ${torneos.length ? "" : "hidden"}>
-              ${torneos.map(
-                (t) => html`<button class="f-inicio__torneo" type="button" data-accion="torneo" data-valor="${t.id}" aria-pressed="${String(t.id === torneoId)}">${t.nombre}</button>`,
-              )}
-            </div>
+            ${segmentos({ etiqueta: "Rueda", accion: "torneo", elegido: torneoId, opciones: torneos.map((t) => ({ valor: t.id, texto: t.nombre })) })}
             ${miEquipoTemporadaId
               ? html`<label class="f-inicio__filtro">
                   <input class="f-inicio__filtro-check" type="checkbox" data-filtro="mi-equipo" ${soloMiEquipo ? "checked" : ""}>
@@ -386,7 +383,7 @@ export async function render(contenedor, _params) {
     "toggle",
     (evento) => {
       const detalles = /** @type {HTMLDetailsElement} */ (evento.target);
-      const id = detalles.getAttribute?.("data-fecha");
+      const id = detalles.getAttribute?.("data-plegable");
       if (id) plegado.set(id, detalles.open);
     },
     true,
