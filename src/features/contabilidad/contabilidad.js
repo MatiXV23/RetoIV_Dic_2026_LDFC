@@ -18,6 +18,7 @@ import { html, pintar } from "../../core/html.js";
 import { alerta } from "../../shared/ui/alerta.js";
 import { boton } from "../../shared/ui/boton.js";
 import { campo } from "../../shared/ui/campo.js";
+import { chips, marcarChip } from "../../shared/ui/chips.js";
 import { abrirDialogo, confirmar } from "../../shared/ui/dialogo.js";
 import { icono } from "../../shared/ui/icono.js";
 import { inputMonto } from "../../shared/ui/input-monto.js";
@@ -87,7 +88,7 @@ export async function render(contenedor, _params) {
             <h1>Pagos</h1>
             <p class="l-pagina__subtitulo">Cobros y pagos de la liga.</p>
           </div>
-          <div class="f-contabilidad__acciones">
+          <div class="l-pagina__acciones">
             ${boton({ texto: "Registrar pago", icono: "flecha-abajo", accion: "nuevo", valor: "egreso" })}
             ${boton({ texto: "Registrar cobro", variante: "primario", icono: "flecha-arriba", accion: "nuevo", valor: "ingreso" })}
           </div>
@@ -101,11 +102,12 @@ export async function render(contenedor, _params) {
 
         <div class="f-contabilidad__filtros">
           ${busquedaLista({ id: "cont-buscar", etiqueta: "Buscar", placeholder: "Buscá por concepto", valor: filtros.texto })}
-          <div class="f-contabilidad__chips" role="group" aria-label="Qué mostrar">
-            ${[["todos", "Todos"], ["ingreso", "Cobros"], ["egreso", "Pagos"], ["anulados", "Anulados"]].map(
-              ([valor, texto]) => html`<button class="f-contabilidad__chip" type="button" data-accion="filtrar" data-valor="${valor}" aria-pressed="${String(filtros.tipo === valor)}">${texto}</button>`,
-            )}
-          </div>
+          ${chips({
+            etiqueta: "Qué mostrar",
+            accion: "filtrar",
+            elegido: filtros.tipo,
+            opciones: [["todos", "Todos"], ["ingreso", "Cobros"], ["egreso", "Pagos"], ["anulados", "Anulados"]].map(([valor, texto]) => ({ valor, texto })),
+          })}
         </div>
 
         <div data-lista></div>
@@ -139,17 +141,18 @@ export async function render(contenedor, _params) {
         orden: filtros.orden,
         total: lista.length,
         columnas: [
-          { clave: "tipo", titulo: "Tipo", ordenable: true },
+          { clave: "tipo", titulo: "Tipo", ordenable: true, sinEtiqueta: true },
           { clave: "concepto", titulo: "Concepto", principal: true, ordenable: true },
-          { clave: "fecha", titulo: "Fecha", ordenable: true },
-          { clave: "monto", titulo: "Monto", numerica: true, ordenable: true },
+          { clave: "fecha", titulo: "Fecha", ordenable: true, sinEtiqueta: true },
+          { clave: "monto", titulo: "Monto", numerica: true, ordenable: true, fin: true },
         ],
         filas: lista.slice(0, filtros.mostrar).map((m) => ({
           id: m.id,
+          accion: "detalle",
           atenuada: !!m.anulacion,
           celdas: {
             tipo: celdaTipo(m),
-            concepto: html`<button class="f-contabilidad__concepto" type="button" data-accion="detalle" data-valor="${m.id}">${m.concepto}</button>`,
+            concepto: m.concepto,
             fecha: formatearFecha(m.fecha),
             monto: celdaMonto(m),
           },
@@ -315,7 +318,7 @@ export async function render(contenedor, _params) {
     if (accion === "detalle") return abrirDetalle(valor);
     if (accion === "filtrar") {
       filtros.tipo = valor;
-      contenedor.querySelectorAll(".f-contabilidad__chip").forEach((c) => c.setAttribute("aria-pressed", String(c.getAttribute("data-valor") === valor)));
+      marcarChip(contenedor, valor);
     } else if (accion === "mostrar-mas") filtros.mostrar += POR_PAGINA;
     else if (accion === "ordenar") filtros.orden = { clave: valor, desc: filtros.orden.clave === valor ? !filtros.orden.desc : valor === "fecha" };
     else return;

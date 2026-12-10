@@ -21,6 +21,7 @@ import { confirmar } from "./shared/ui/dialogo.js";
 import { skeleton } from "./shared/ui/skeleton.js";
 import { mostrarToast } from "./shared/ui/toast.js";
 import { vacio } from "./shared/ui/vacio.js";
+import { montarBotonTutorial } from "./tutorial.js";
 
 const raiz = /** @type {HTMLElement} */ (document.getElementById("app"));
 const NOMBRE_APP = "Fútbol Comercial";
@@ -207,6 +208,7 @@ async function avisoDeTemporada() {
 async function arrancar() {
   pintar(raiz, html`<div class="l-main">${skeleton()}</div>`);
   await restaurarSesion();
+  montarBotonTutorial();
   escuchar(mostrar);
 }
 

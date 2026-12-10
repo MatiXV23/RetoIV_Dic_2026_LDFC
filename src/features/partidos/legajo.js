@@ -26,6 +26,7 @@ import { campo } from "../../shared/ui/campo.js";
 import { abrirDialogo } from "../../shared/ui/dialogo.js";
 import { escudo } from "../../shared/ui/escudo.js";
 import { estado } from "../../shared/ui/estado.js";
+import { icono } from "../../shared/ui/icono.js";
 import { busquedaLista, normalizarBusqueda } from "../../shared/ui/lista-tabla.js";
 import { mostrarToast } from "../../shared/ui/toast.js";
 import { vacio } from "../../shared/ui/vacio.js";
@@ -329,7 +330,8 @@ function encabezado(datos) {
     cancha?.nombre ?? null,
   ].filter(Boolean);
 
-  return html`<section class="f-partidos__partido" aria-label="Datos del partido">
+  return html`<header class="f-partidos__partido">
+    <h1 class="u-oculto-visual">Legajo del partido: ${local.equipo.nombre} vs ${visitante.equipo.nombre}</h1>
     <div class="f-partidos__contexto">
       <span>${torneo?.nombre ?? ""} · Fecha ${fecha.numero}</span>
       ${estado(/** @type {any} */ (e.tipo), e.texto)}
@@ -348,7 +350,7 @@ function encabezado(datos) {
       </div>
     </div>
     <p class="f-partidos__detalles">${detalles.join(" · ")}</p>
-  </section>`;
+  </header>`;
 }
 
 /**
@@ -460,32 +462,26 @@ function seccionFormulario(datos, puedeCargar) {
 function vista(datos) {
   const usuario = usuarioActual();
   const puedeFormulario = !datos.soloConsulta && puede(usuario, "cargar:formulario-arbitral");
-  const [local, visitante] = datos.lados;
   // Un solo primario por pantalla: el formulario para el cuerpo neutral, la planilla para el delegado.
   const primarioPlanilla = !puedeFormulario;
   const descargables = formulariosParaDescargar(datos);
 
   return html`<section class="l-pagina f-partidos">
-    <div class="f-partidos__volver">${boton({ texto: "Volver al fixture", variante: "fantasma", href: "#/inicio" })}</div>
-    <header class="l-pagina__encabezado">
-      <div class="l-pagina__titulos">
-        <h1>${local.equipo.nombre} vs ${visitante.equipo.nombre}</h1>
-        <p class="l-pagina__subtitulo">Legajo del partido</p>
-      </div>
-      ${descargables
-        ? boton({
-            texto: descargables === "todos" ? "Descargar formularios" : "Descargar planilla para firmar",
-            icono: "flecha-abajo",
-            accion: "descargar-formularios",
-          })
-        : ""}
-    </header>
-
-    ${seccionAlertas(datos)}
+    <a class="l-pagina__volver" href="#/inicio">${icono("izquierda")}Volver al fixture</a>
     ${encabezado(datos)}
+    ${seccionAlertas(datos)}
 
     <section class="l-pagina__seccion">
-      <h2 class="l-pagina__seccion-titulo">Planillas de jugadores</h2>
+      <div class="f-partidos__seccion-encabezado">
+        <h2 class="l-pagina__seccion-titulo">Planillas de jugadores</h2>
+        ${descargables
+          ? boton({
+              texto: descargables === "todos" ? "Descargar formularios" : "Descargar planilla para firmar",
+              icono: "flecha-abajo",
+              accion: "descargar-formularios",
+            })
+          : ""}
+      </div>
       <div class="f-partidos__planillas">
         ${datos.lados.map((lado) => tarjetaPlanilla(datos, lado, primarioPlanilla && lado.esDelUsuario))}
       </div>

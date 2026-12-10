@@ -50,6 +50,7 @@
   --text-lg: 1.125rem;  /* 18 */
   --text-xl: 1.375rem;  /* 22 */
   --text-2xl: 1.75rem;  /* 28 */
+  --text-3xl: 2.25rem;  /* 36, solo el marcador del partido */
   --leading-tight: 1.25;
   --leading-normal: 1.5;
   --weight-normal: 400;
@@ -93,6 +94,8 @@
 
   /* Tamaños. Breakpoints: 600, 900 y 1200 px (en @media se escriben literales: CSS no acepta variables ahí). */
   --hit-min: 44px;
+  --control-min: 36px;               /* alto visible de chips y segmentos; el área de toque llega a --hit-min */
+  --fila-min: 56px;                  /* alto mínimo de una fila de lista */
   --content-max: 1200px;
   --header-height: 64px;
   --bottom-bar-height: 64px;

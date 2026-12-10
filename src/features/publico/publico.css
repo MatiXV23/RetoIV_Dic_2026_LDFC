@@ -7,46 +7,14 @@
   gap: var(--space-5);
 }
 
-/* Selector de rueda (control segmentado). El cambio no se anima. */
-.f-publico__ruedas {
-  display: flex;
-  gap: var(--space-1);
-  padding: var(--space-1);
-  width: fit-content;
-  max-width: 100%;
-  overflow-x: auto;
-  background: var(--color-surface-2);
-  border-radius: var(--radius-md);
-}
-
-.f-publico__rueda {
-  min-height: var(--hit-min);
-  padding: var(--space-2) var(--space-3);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--color-text-muted);
-  font-weight: var(--weight-medium);
-  white-space: nowrap;
-}
-
-.f-publico__rueda:hover {
-  color: var(--color-text);
-}
-
-.f-publico__rueda[aria-pressed="true"] {
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-weight: var(--weight-semibold);
-  box-shadow: var(--shadow-1);
-}
-
-/* Fechas y partidos */
+/* Fechas destacadas: próxima fecha y últimos resultados */
 
 .f-publico__fecha {
+  overflow: hidden;
   background: var(--color-surface);
-  border: var(--border-width) solid var(--color-border);
+  border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
 }
 
 .f-publico__resumen {
@@ -54,12 +22,9 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1) var(--space-3);
-  min-height: var(--hit-min);
-  padding: var(--space-3) var(--space-4);
-}
-
-summary.f-publico__resumen {
-  cursor: pointer;
+  min-height: var(--fila-min);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: var(--border-width) solid var(--color-border);
 }
 
 .f-publico__dia {
@@ -67,65 +32,12 @@ summary.f-publico__resumen {
   color: var(--color-text-muted);
 }
 
-.f-publico__partidos {
-  border-top: var(--border-width) solid var(--color-border);
-}
+/* Todas las fechas de la rueda */
 
-.f-publico__partido {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-1) var(--space-2);
-  padding: var(--space-3) var(--space-4);
-}
-
-.f-publico__partido + .f-publico__partido {
-  border-top: var(--border-width) solid var(--color-border);
-}
-
-.f-publico__equipo {
+.f-publico__fechas {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: var(--space-2);
-  min-width: 0;
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-}
-
-.f-publico__equipo--visitante {
-  justify-content: flex-end;
-  text-align: right;
-}
-
-.f-publico__nombre {
-  min-width: 0;
-  overflow-wrap: break-word;
-  line-height: var(--leading-tight);
-}
-
-.f-publico__centro {
-  min-width: calc(var(--space-7) + var(--space-2));
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-2);
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-
-.f-publico__centro--resultado {
-  color: var(--color-text);
-  font-weight: var(--weight-bold);
-}
-
-.f-publico__detalle {
-  grid-column: 1 / -1;
-  display: flex;
-  justify-content: center;
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-  text-align: center;
 }
 
 /* Noticias */

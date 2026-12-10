@@ -30,10 +30,13 @@ const TRAZOS = {
   salir: '<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>',
   reiniciar: '<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/>',
   derecha: '<path d="m9 6 6 6-6 6"/>',
+  izquierda: '<path d="m15 6-6 6 6 6"/>',
+  cancha: '<path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/>',
   "flecha-arriba": '<path d="M12 19V5M6 11l6-6 6 6"/>',
   "flecha-abajo": '<path d="M12 5v14M6 13l6 6 6-6"/>',
   documento: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
   sitio: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3"/>',
+  ayuda: '<circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 0 1 5.4.9c0 1.9-2.7 2.3-2.7 4M12 17.2v.01"/>',
   anulada: '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
 };
 

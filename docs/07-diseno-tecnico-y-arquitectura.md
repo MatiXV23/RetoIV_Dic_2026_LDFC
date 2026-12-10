@@ -25,8 +25,9 @@ src/
 ├── main.js                   # arranque: sesión, layout y router
 ├── layout.js                 # header, buscador de jugador, menú lateral y barra inferior
 ├── layout-publico.js         # marco del sitio público, sin sesión
+├── tutorial.js               # botón flotante que abre el tutorial
 ├── rutas.js                  # declaración de rutas
-├── assets/                   # logo provisorio (C-24)
+├── assets/                   # logo provisorio (C-24), documentos de la liga y tutorial/ (página con capturas)
 ├── styles/                   # estilos globales
 │   ├── index.css             # solo @import de los demás CSS, en orden
 │   ├── tokens.css            # única fuente de colores, espacios, tipografía, sombras, motion

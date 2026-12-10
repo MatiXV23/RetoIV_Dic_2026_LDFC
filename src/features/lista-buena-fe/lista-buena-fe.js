@@ -27,6 +27,7 @@ import { enlace } from "../../core/router.js";
 import { alerta } from "../../shared/ui/alerta.js";
 import { boton } from "../../shared/ui/boton.js";
 import { campo } from "../../shared/ui/campo.js";
+import { chips, marcarChip } from "../../shared/ui/chips.js";
 import { abrirDialogo, confirmar } from "../../shared/ui/dialogo.js";
 import { escudo } from "../../shared/ui/escudo.js";
 import { estado as estadoUi } from "../../shared/ui/estado.js";
@@ -207,7 +208,7 @@ export async function render(contenedor, _params) {
             <p class="l-pagina__subtitulo">${temporada.nombre} · Habilitación ${cuando}</p>
           </div>
           ${(puedeValidar && pendientes.length) || puedeInscribir
-            ? html`<div class="f-lista-buena-fe__botones">
+            ? html`<div class="l-pagina__acciones">
                 ${puedeDescargar ? boton({ texto: "Descargar planilla para firmar", icono: "flecha-abajo", accion: "descargar-planilla" }) : ""}
                 ${puedeInscribir && puedeValidar && pendientes.length ? boton({ texto: "Inscribir jugador", accion: "inscribir" }) : ""}
                 <div class="f-lista-buena-fe__accion">
@@ -252,12 +253,7 @@ export async function render(contenedor, _params) {
             placeholder: verDatos ? "Nombre, N° o cédula" : "Nombre o N°",
             valor: vista.texto,
           })}
-          <div class="f-lista-buena-fe__chips" role="group" aria-label="Filtrar por estado">
-            ${FILTROS.map(
-              ([valor, texto]) => html`<button class="f-lista-buena-fe__chip" type="button" data-accion="filtrar" data-valor="${valor}"
-                aria-pressed="${String(vista.filtro === valor)}">${texto}</button>`,
-            )}
-          </div>
+          ${chips({ etiqueta: "Filtrar por estado", accion: "filtrar", elegido: vista.filtro, opciones: FILTROS.map(([valor, texto]) => ({ valor, texto })) })}
         </div>
 
         <div class="f-lista-buena-fe__lista" data-region="lista"></div>
@@ -304,10 +300,10 @@ export async function render(contenedor, _params) {
     const columnas = [
       { clave: "numero", titulo: "N°", ordenable: true, numerica: true, soloDesktop: true },
       { clave: "jugador", titulo: "Jugador", ordenable: true, principal: true },
-      ...(!datos.et ? [{ clave: "equipo", titulo: "Equipo", ordenable: true }] : []),
-      { clave: "estado", titulo: "Habilitación", ordenable: true },
-      { clave: "sancion", titulo: "Sanción", ordenable: true },
-      ...(datos.et && (puedeValidar || puedePresentar) ? [{ clave: "acciones", titulo: "Acciones", sinEtiqueta: true }] : []),
+      ...(!datos.et ? [{ clave: "equipo", titulo: "Equipo", ordenable: true, sinEtiqueta: true }] : []),
+      { clave: "estado", titulo: "Habilitación", ordenable: true, sinEtiqueta: true },
+      { clave: "sancion", titulo: "Sanción", ordenable: true, sinEtiqueta: true },
+      ...(datos.et && (puedeValidar || puedePresentar) ? [{ clave: "acciones", titulo: "Acciones", fin: true }] : []),
     ];
 
     pintar(
@@ -391,9 +387,7 @@ export async function render(contenedor, _params) {
     if (accion === "filtrar") {
       vista.filtro = valor;
       vista.mostrar = POR_PAGINA;
-      contenedor.querySelectorAll(".f-lista-buena-fe__chip").forEach((chip) => {
-        chip.setAttribute("aria-pressed", String(chip.getAttribute("data-valor") === valor));
-      });
+      marcarChip(contenedor, valor);
       pintarLista();
     }
     if (accion === "ordenar") {

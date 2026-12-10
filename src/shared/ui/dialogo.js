@@ -70,11 +70,12 @@ export function confirmar({ titulo, texto, textoConfirmar, textoCancelar = "Canc
  * @param {string} props.titulo
  * @param {import('../../core/html.js').HtmlSeguro} props.contenido
  * @param {boolean} [props.ancho]  para contenido más ancho (por ejemplo una planilla)
+ * @param {boolean} [props.completo]  ocupa casi toda la pantalla y el contenido maneja su scroll (por ejemplo una página)
  * @returns {{ dialogo: HTMLDialogElement, cerrar: () => void }}
  */
-export function abrirDialogo({ titulo, contenido, ancho = false }) {
+export function abrirDialogo({ titulo, contenido, ancho = false, completo = false }) {
   const dialogo = document.createElement("dialog");
-  dialogo.className = `ui-dialogo${ancho ? " ui-dialogo--ancho" : ""}`;
+  dialogo.className = `ui-dialogo${ancho ? " ui-dialogo--ancho" : ""}${completo ? " ui-dialogo--completo" : ""}`;
   dialogo.setAttribute("aria-labelledby", "ui-dialogo-titulo");
   pintar(
     dialogo,

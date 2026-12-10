@@ -15,6 +15,7 @@ import { html, pintar } from "../../core/html.js";
 import { alerta } from "../../shared/ui/alerta.js";
 import { boton } from "../../shared/ui/boton.js";
 import { campo } from "../../shared/ui/campo.js";
+import { chips, marcarChip } from "../../shared/ui/chips.js";
 import { abrirDialogo, confirmar } from "../../shared/ui/dialogo.js";
 import { escudo } from "../../shared/ui/escudo.js";
 import { estado } from "../../shared/ui/estado.js";
@@ -61,8 +62,8 @@ export async function render(contenedor, { id }) {
     const eventos = partidos.flatMap((p) => p.eventos);
     pintar(contenedor, html`<section class="l-pagina f-jugadores">
       ${hab ? alerta({ tono: hab.habilitado ? "exito" : "peligro", titulo: `${hab.habilitado ? "Habilitado" : "No habilitado"} para el ${formatearFecha(fecha)}`, contenido: html`<ul class="f-jugadores__motivos">${hab.motivos.map((m) => html`<li>${m.texto}</li>`)}</ul>` }) : ""}
-      <header class="f-jugadores__encabezado">${equipo ? escudo(equipo, { tamano: "md" }) : ""}<div class="l-pagina__titulos"><h1>${jugador.nombre} ${jugador.apellido}</h1><p class="l-pagina__subtitulo">${equipo?.nombre ?? ""}${ins ? ` · N° ${ins.numero}` : ""}</p></div>
-        ${puedeSancionar && ins && temporada.id === actual.id ? html`<div class="f-jugadores__acciones">${boton({ texto: "Sancionar", icono: "tarjeta", accion: "sancionar" })}</div>` : ""}</header>
+      <header class="f-jugadores__encabezado"><div class="f-jugadores__identidad">${equipo ? escudo(equipo, { tamano: "md" }) : ""}<div class="l-pagina__titulos"><h1>${jugador.nombre} ${jugador.apellido}</h1><p class="l-pagina__subtitulo">${equipo?.nombre ?? ""}${ins ? ` · N° ${ins.numero}` : ""}</p></div></div>
+        ${puedeSancionar && ins && temporada.id === actual.id ? html`<div class="l-pagina__acciones">${boton({ texto: "Sancionar", icono: "tarjeta", accion: "sancionar" })}</div>` : ""}</header>
       ${hab?.avisos.length ? alerta({ tono: "aviso", titulo: "A tener en cuenta", contenido: html`<ul class="f-jugadores__motivos">${hab.avisos.map((a) => html`<li>${a.texto}</li>`)}</ul>` }) : ""}
       <details class="f-jugadores__consulta" ${fechaElegida || temporada.id !== actual.id ? "open" : ""}>
       <summary class="f-jugadores__consulta-titulo">Consultar otra fecha o temporada</summary>
@@ -74,10 +75,10 @@ export async function render(contenedor, { id }) {
       </form>
       </details>
       ${verDatos ? html`<dl class="f-jugadores__datos"><div><dt>Cédula</dt><dd>${formatearCedula(jugador.cedula)}</dd></div><div><dt>Nacimiento</dt><dd>${formatearFecha(jugador.fechaNacimiento)}</dd></div><div><dt>Cupo</dt><dd>${ins.cupo ? CUPOS[ins.cupo] : "Libre"}</dd></div>${ins.procedencia ? html`<div><dt>Viene de</dt><dd>${ins.procedencia}</dd></div>` : ""}</dl>` : html`<p class="l-pagina__subtitulo">Los datos personales y los motivos de habilitación los ven su equipo y el cuerpo neutral.</p>`}
-      <dl class="f-jugadores__datos"><div><dt>Partidos jugados</dt><dd>${partidos.length}</dd></div>${["gol", "amarilla", "roja"].map((tipo) => html`<div><dt>${{ gol: "Goles", amarilla: "Amarillas", roja: "Rojas" }[tipo]}</dt><dd>${eventos.filter((e) => e.tipo === tipo).length}</dd></div>`)}</dl>
+      <dl class="f-jugadores__numeros"><div><dt>Partidos jugados</dt><dd>${partidos.length}</dd></div>${["gol", "amarilla", "roja"].map((tipo) => html`<div><dt>${{ gol: "Goles", amarilla: "Amarillas", roja: "Rojas" }[tipo]}</dt><dd>${eventos.filter((e) => e.tipo === tipo).length}</dd></div>`)}</dl>
       <section class="l-pagina__seccion"><h2 class="l-pagina__seccion-titulo">Historial de todas las temporadas</h2>
-        <div class="f-jugadores__filtros">${campo({ id: "jug-vista", etiqueta: "Ver historial de", control: html`<select class="ui-campo__control" id="jug-vista" name="vista">${[ ["inscripciones", "Inscripciones"], ["partidos", "Partidos jugados"], ["sanciones", "Sanciones"], ...(inscripciones.some((i) => puedeVer(i.equipoTemporadaId, "ver:deuda")) ? [["cargos", "Cargos y deudas"]] : []) ].map(([valor, nombre]) => html`<option value="${valor}" ${valor === vista ? "selected" : ""}>${nombre}</option>`)}</select>` })}
-        ${busquedaLista({ id: "jug-buscar", etiqueta: "Buscar en el historial", placeholder: "Buscá por equipo, temporada o concepto", valor: texto })}</div>
+        <div class="f-jugadores__historial">${chips({ etiqueta: "Ver historial de", accion: "vista", elegido: vista, opciones: [ ["inscripciones", "Inscripciones"], ["partidos", "Partidos jugados"], ["sanciones", "Sanciones"], ...(inscripciones.some((i) => puedeVer(i.equipoTemporadaId, "ver:deuda")) ? [["cargos", "Cargos y deudas"]] : []) ].map(([valor, texto]) => ({ valor, texto })) })}
+        ${busquedaLista({ id: "jug-buscar", etiqueta: "Buscar en el historial", placeholder: "Equipo, temporada o concepto", valor: texto })}</div>
         <div data-lista></div>
       </section>
     </section>`);
@@ -87,19 +88,19 @@ export async function render(contenedor, { id }) {
   function pintarLista() {
     let columnas, filas;
     if (vista === "partidos") {
-      columnas = [{ clave: "detalle", titulo: "Partido", principal: true, ordenable: true }, { clave: "equipo", titulo: "Equipo", ordenable: true }, { clave: "fecha", titulo: "Día", ordenable: true }, { clave: "eventos", titulo: "Formulario arbitral" }];
+      columnas = [{ clave: "detalle", titulo: "Partido", principal: true, ordenable: true }, { clave: "equipo", titulo: "Equipo", ordenable: true, sinEtiqueta: true }, { clave: "fecha", titulo: "Día", ordenable: true, sinEtiqueta: true }, { clave: "eventos", titulo: "Formulario arbitral", sinEtiqueta: true }];
       filas = historia.partidosJugados.map((p) => ({ id: p.partido.id, href: `#/partidos/${p.partido.id}`, fecha: p.partido.dia ?? "", detalle: `${nombreTemporada(p.equipoTemporadaId)} · ${p.torneo?.nombre ?? ""} · vs ${nombreEquipo(p.rivalId)}`, equipo: nombreEquipo(p.equipoTemporadaId), eventos: p.partido.estado !== "jugado" ? "Partido sin jugar: firmó la planilla" : p.conFormulario ? `${p.eventos.filter((e) => e.tipo === "gol").length} goles · ${p.eventos.filter((e) => e.tipo === "amarilla").length} amarillas · ${p.eventos.filter((e) => e.tipo === "roja").length} rojas` : "Sin formulario arbitral" }));
     } else if (vista === "sanciones") {
-      columnas = [{ clave: "detalle", titulo: "Sanción", principal: true, ordenable: true }, { clave: "equipo", titulo: "Equipo", ordenable: true }, { clave: "fecha", titulo: "Desde", ordenable: true }, { clave: "estado", titulo: "Estado" }, ...(puedeSancionar ? [{ clave: "acciones", titulo: "Acciones", sinEtiqueta: true }] : [])];
+      columnas = [{ clave: "detalle", titulo: "Sanción", principal: true, ordenable: true }, { clave: "equipo", titulo: "Equipo", ordenable: true, sinEtiqueta: true }, { clave: "fecha", titulo: "Desde", ordenable: true }, { clave: "estado", titulo: "Estado", sinEtiqueta: true }, ...(puedeSancionar ? [{ clave: "acciones", titulo: "Acciones", fin: true }] : [])];
       filas = historia.sanciones.map((s) => ({ id: s.id, fecha: s.fecha, detalle: `${nombreTemporada(s.equipoTemporadaId)} · ${s.fechas} ${s.fechas === 1 ? "fecha" : "fechas"} · ${{ roja: "Roja", acumulacion: "Acumulación de amarillas", manual: "Manual" }[s.origen] ?? s.origen}${s.motivo ? ` · ${s.motivo}` : ""}${s.articulo ? ` (art. ${s.articulo})` : ""}${s.origen === "roja" && !s.falloEl && !s.anulacion ? " · falta el fallo del Tribunal" : ""}`, equipo: nombreEquipo(s.equipoTemporadaId), estado: estado(estadoSancion(s, { fecha: hoy, partidosEquipo: historia.partidosDeEquipo(s.equipoTemporadaId) })), atenuada: !!s.anulacion, acciones: !s.anulacion && s.tipo === "suspension" ? boton({ texto: "Fallo del Tribunal o anular", variante: "fantasma", icono: "mas", soloIcono: true, accion: "sancion", valor: s.id }) : "" }));
     } else if (vista === "pases") {
-      columnas = [{ clave: "detalle", titulo: "Pase", principal: true, ordenable: true }, { clave: "fecha", titulo: "Día", ordenable: true }, { clave: "estado", titulo: "Estado" }];
+      columnas = [{ clave: "detalle", titulo: "Pase", principal: true, ordenable: true }, { clave: "fecha", titulo: "Día", ordenable: true, sinEtiqueta: true }, { clave: "estado", titulo: "Estado", fin: true }];
       filas = historia.pases.map((p) => ({ id: p.id, fecha: p.fecha, detalle: `${nombreEquipo(insDe(p.inscripcionOrigenId)?.equipoTemporadaId)} → ${nombreEquipo(insDe(p.inscripcionDestinoId)?.equipoTemporadaId)}`, estado: estado(p.anulacion ? "anulada" : "cumplida", p.anulacion ? "Pase anulado" : "Pase registrado"), atenuada: !!p.anulacion }));
     } else if (vista === "cargos") {
-      columnas = [{ clave: "detalle", titulo: "Cargo", principal: true, ordenable: true }, { clave: "equipo", titulo: "Equipo", ordenable: true }, { clave: "fecha", titulo: "Fecha", ordenable: true }, { clave: "monto", titulo: "Monto", numerica: true, ordenable: true }, { clave: "saldo", titulo: "Saldo", numerica: true, ordenable: true }, { clave: "estado", titulo: "Estado" }];
+      columnas = [{ clave: "detalle", titulo: "Cargo", principal: true, ordenable: true }, { clave: "equipo", titulo: "Equipo", ordenable: true, sinEtiqueta: true }, { clave: "fecha", titulo: "Fecha", ordenable: true, sinEtiqueta: true }, { clave: "monto", titulo: "Monto", numerica: true, ordenable: true }, { clave: "saldo", titulo: "Saldo", numerica: true, ordenable: true }, { clave: "estado", titulo: "Estado", fin: true }];
       filas = historia.cargos.filter((c) => puedeVer(c.equipoTemporadaId, "ver:deuda")).map((c) => ({ id: c.id, fecha: c.fecha, detalle: `${nombreTemporada(c.equipoTemporadaId)} · ${c.concepto}`, equipo: nombreEquipo(c.equipoTemporadaId), monto: c.monto, saldo: saldoCargo(c, historia.movimientosDe(c.id), hoy), estado: estado(c.anulacion ? "anulada" : saldoCargo(c, historia.movimientosDe(c.id), hoy) > 0 ? "deuda" : "cumplida", c.anulacion ? "Cargo anulado" : saldoCargo(c, historia.movimientosDe(c.id), hoy) > 0 ? "Pendiente" : "Pagado"), atenuada: !!c.anulacion }));
     } else {
-      columnas = [{ clave: "detalle", titulo: "Inscripción", principal: true, ordenable: true }, { clave: "equipo", titulo: "Equipo", ordenable: true }, { clave: "numero", titulo: "Número", numerica: true, ordenable: true }, { clave: "fecha", titulo: "Fecha", ordenable: true }, { clave: "estado", titulo: "Estado" }];
+      columnas = [{ clave: "detalle", titulo: "Inscripción", principal: true, ordenable: true }, { clave: "equipo", titulo: "Equipo", ordenable: true, sinEtiqueta: true }, { clave: "numero", titulo: "Número", numerica: true, ordenable: true }, { clave: "fecha", titulo: "Fecha", ordenable: true, sinEtiqueta: true }, { clave: "estado", titulo: "Estado", sinEtiqueta: true }];
       filas = inscripciones.map((i) => ({ id: i.id, fecha: i.fecha, detalle: nombreTemporada(i.equipoTemporadaId), equipo: nombreEquipo(i.equipoTemporadaId), numero: i.numero, estado: estado(i.anulacion ? "anulada" : i.baja ? "cumplida" : "habilitado", i.anulacion ? "Inscripción anulada" : i.baja ? `Baja por ${i.baja.motivo} · ${formatearFecha(i.baja.fecha)}` : "Inscripción activa"), atenuada: !!i.anulacion || !!i.baja }));
     }
     filas = filas.filter((f) => !texto || normalizarBusqueda(`${f.detalle} ${f.equipo ?? ""}`).includes(normalizarBusqueda(texto)));
@@ -209,7 +210,6 @@ export async function render(contenedor, { id }) {
     ctx = await contextoTemporada(temporada.id);
     pintarPagina();
   });
-  contenedor.addEventListener("change", (evento) => { if (evento.target.name === "vista") { vista = evento.target.value; mostrar = 25; orden = { clave: "fecha", desc: true }; pintarLista(); } });
   contenedor.addEventListener("input", (evento) => {
     evento.target.setCustomValidity?.("");
     if (evento.target.id === "jug-buscar") { texto = evento.target.value; mostrar = 25; pintarLista(); }
@@ -218,7 +218,8 @@ export async function render(contenedor, { id }) {
     const b = evento.target.closest("[data-accion]");
     if (b?.dataset.accion === "sancionar") return abrirSancionar();
     if (b?.dataset.accion === "sancion") return abrirSancion(b.dataset.valor);
-    if (b?.dataset.accion === "mostrar-mas") mostrar += 25;
+    if (b?.dataset.accion === "vista") { vista = b.dataset.valor; mostrar = 25; orden = { clave: "fecha", desc: true }; marcarChip(contenedor, vista); }
+    else if (b?.dataset.accion === "mostrar-mas") mostrar += 25;
     else if (b?.dataset.accion === "ordenar") orden = { clave: b.dataset.valor, desc: orden.clave === b.dataset.valor && !orden.desc };
     else return;
     pintarLista();

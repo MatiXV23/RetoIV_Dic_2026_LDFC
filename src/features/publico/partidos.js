@@ -8,32 +8,45 @@ import { listarTemporadas, temporadaActual } from "../../core/data/temporadas.js
 import { formatearFechaCorta, hoyIso } from "../../core/formato.js";
 import { html, pintar } from "../../core/html.js";
 import { campo } from "../../shared/ui/campo.js";
-import { escudo } from "../../shared/ui/escudo.js";
 import { estado } from "../../shared/ui/estado.js";
+import { filaPartido, listaPartidos } from "../../shared/ui/partido.js";
+import { plegable } from "../../shared/ui/plegable.js";
+import { segmentos } from "../../shared/ui/segmentos.js";
 import { vacio } from "../../shared/ui/vacio.js";
 
 /** @typedef {import('../../core/domain/fixture-publico.js').FechaPublica} FechaPublica */
 /** @typedef {import('../../core/domain/fixture-publico.js').PartidoPublico} PartidoPublico */
 
-/** @param {PartidoPublico} p */
-function filaPartido(p) {
-  const centro = p.resultado ? `${p.resultado.local} – ${p.resultado.visitante}` : (p.hora ?? "vs");
+/**
+ * El día solo se repite si el partido se juega otro día que su fecha.
+ * @param {PartidoPublico} p
+ * @param {FechaPublica} f
+ */
+function filaDePartido(p, f) {
   const detalle =
     p.estado === "suspendido"
       ? estado("anulada", "Suspendido")
       : p.estado === "sin-programar"
         ? "Día, hora y cancha a confirmar"
-        : [formatearFechaCorta(p.dia), p.cancha].filter(Boolean).join(" · ");
-  return html`<li class="f-publico__partido">
-    <span class="f-publico__equipo">${escudo(p.local)}<span class="f-publico__nombre">${p.local.nombre}</span></span>
-    <span class="f-publico__centro${p.resultado ? " f-publico__centro--resultado" : ""}">${centro}</span>
-    <span class="f-publico__equipo f-publico__equipo--visitante"><span class="f-publico__nombre">${p.visitante.nombre}</span>${escudo(p.visitante)}</span>
-    <span class="f-publico__detalle">${detalle}</span>
-  </li>`;
+        : [p.dia && p.dia !== f.dia ? formatearFechaCorta(p.dia) : "", p.cancha].filter(Boolean).join(" · ");
+  return filaPartido({
+    local: p.local,
+    visitante: p.visitante,
+    centro: p.resultado ? `${p.resultado.local} – ${p.resultado.visitante}` : (p.hora ?? "vs"),
+    esResultado: !!p.resultado,
+    detalle,
+  });
 }
 
 /** @param {FechaPublica} f */
-const listaPartidos = (f) => html`<ul class="f-publico__partidos" role="list">${f.partidos.map(filaPartido)}</ul>`;
+function resumenFecha(f) {
+  const jugados = f.partidos.filter((p) => p.resultado).length;
+  if (!jugados) return "";
+  return jugados === f.partidos.length ? "Jugada" : `${jugados} de ${f.partidos.length} jugados`;
+}
+
+/** @param {FechaPublica} f */
+const partidosDeFecha = (f) => listaPartidos(f.partidos.map((p) => filaDePartido(p, f)));
 
 /** @param {string} titulo @param {FechaPublica | null} f */
 function destacada(titulo, f) {
@@ -42,7 +55,7 @@ function destacada(titulo, f) {
     <h2 class="l-pagina__seccion-titulo">${titulo}</h2>
     <div class="f-publico__fecha">
       <p class="f-publico__resumen"><strong>${f.rueda} · Fecha ${f.numero}</strong>${f.dia ? html`<span class="f-publico__dia">${formatearFechaCorta(f.dia)}</span>` : ""}</p>
-      ${listaPartidos(f)}
+      ${partidosDeFecha(f)}
     </div>
   </section>`;
 }
@@ -80,15 +93,17 @@ export async function render(contenedor, _params) {
           ? html`<div class="f-publico__destacadas">${destacada("Próxima fecha", proxima)}${destacada("Últimos resultados", ultima)}</div>
               <section class="l-pagina__seccion">
                 <h2 class="l-pagina__seccion-titulo">Todas las fechas</h2>
-                <div class="f-publico__ruedas" role="group" aria-label="Rueda">
-                  ${ruedas.map((r) => html`<button class="f-publico__rueda" type="button" data-accion="rueda" data-valor="${r.id}" aria-pressed="${String(r === rueda)}">${r.nombre}</button>`)}
+                ${segmentos({ etiqueta: "Rueda", accion: "rueda", elegido: rueda.id, opciones: ruedas.map((r) => ({ valor: r.id, texto: r.nombre })) })}
+                <div class="f-publico__fechas">
+                  ${rueda.fechas.map((f) =>
+                    plegable({
+                      titulo: `Fecha ${f.numero}`,
+                      detalle: f.dia ? formatearFechaCorta(f.dia) : "Día a confirmar",
+                      fin: resumenFecha(f),
+                      contenido: partidosDeFecha(f),
+                    }),
+                  )}
                 </div>
-                ${rueda.fechas.map(
-                  (f) => html`<details class="f-publico__fecha">
-                    <summary class="f-publico__resumen"><strong>Fecha ${f.numero}</strong><span class="f-publico__dia">${f.dia ? formatearFechaCorta(f.dia) : "Día a confirmar"}</span></summary>
-                    ${listaPartidos(f)}
-                  </details>`,
-                )}
               </section>`
           : vacio({ icono: "calendario", titulo: "Todavía no hay partidos", texto: "Cuando se arme el fixture de la temporada, lo vas a ver acá." })}
       </section>`,

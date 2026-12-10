@@ -65,7 +65,7 @@ export async function render(contenedor, _params) {
     filas = ordenarPor(filas, (f) => f[orden.clave], orden.desc);
     const listaMotivos = (items) => items.length ? html`<ul class="f-habilitaciones__motivos">${items.map((m) => html`<li>${m.texto}</li>`)}</ul>` : "";
     pintar(contenedor.querySelector("[data-lista]"), listaTabla({ etiqueta: "Habilitaciones", orden, total: filas.length,
-      columnas: [{ clave: "jugador", titulo: "Jugador", principal: true, ordenable: true }, { clave: "numero", titulo: "Número", numerica: true, ordenable: true }, { clave: "equipo", titulo: "Equipo", ordenable: true }, { clave: "fecha", titulo: "Para el día", ordenable: true }, { clave: "estado", titulo: "Estado", ordenable: true }, { clave: "motivos", titulo: "Motivos y avisos" }],
+      columnas: [{ clave: "jugador", titulo: "Jugador", principal: true, ordenable: true }, { clave: "numero", titulo: "Número", numerica: true, ordenable: true }, { clave: "equipo", titulo: "Equipo", ordenable: true, sinEtiqueta: true }, { clave: "fecha", titulo: "Para el día", ordenable: true }, { clave: "estado", titulo: "Estado", ordenable: true, fin: true }, { clave: "motivos", titulo: "Motivos y avisos", sinEtiqueta: true }],
       filas: filas.slice(0, mostrar).map((f) => ({ id: f.i.id, href: `#/jugadores/${f.i.jugadorId}`, celdas: { jugador: f.jugador, numero: f.numero, equipo: f.equipo, fecha: formatearFecha(f.fecha), estado: estado(f.hab.habilitado ? "habilitado" : "no-habilitado"), motivos: html`${listaMotivos(f.hab.motivos)}${listaMotivos(f.hab.avisos)}` } })),
       vacio: vacio({ icono: "buscar", titulo: "No hay jugadores para esta consulta", texto: "Revisá el equipo, la fecha o los filtros." }),
     }));

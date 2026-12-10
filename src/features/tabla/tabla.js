@@ -15,6 +15,7 @@ import { html, pintar } from "../../core/html.js";
 import { enlace } from "../../core/router.js";
 import { escudo } from "../../shared/ui/escudo.js";
 import { listaTabla } from "../../shared/ui/lista-tabla.js";
+import { segmentos } from "../../shared/ui/segmentos.js";
 import { vacio } from "../../shared/ui/vacio.js";
 
 const GOLEADORES_POR_PAGINA = 20;
@@ -80,18 +81,15 @@ export async function render(contenedor, _params) {
           </div>
         </header>
 
-        <div class="f-tabla__filtros" role="group" aria-label="Qué partidos contar">
-          ${filtros.map(
-            (f) => html`<button class="f-tabla__filtro" type="button" data-accion="filtrar" data-valor="${f.valor}" aria-pressed="${f.valor === filtro ? "true" : "false"}">${f.texto}</button>`,
-          )}
-        </div>
+        ${segmentos({ etiqueta: "Qué partidos contar", accion: "filtrar", elegido: filtro, opciones: filtros })}
 
         <section class="l-pagina__seccion">
           <h2 class="l-pagina__seccion-titulo">Posiciones</h2>
           ${listaTabla({
             etiqueta: "Tabla de posiciones",
+            compacta: true,
             columnas: [
-              { clave: "pos", titulo: "Pos.", numerica: true, soloDesktop: true },
+              { clave: "pos", titulo: "#", numerica: true },
               { clave: "equipo", titulo: "Equipo", principal: true },
               { clave: "pj", titulo: "PJ", numerica: true },
               { clave: "pg", titulo: "PG", numerica: true, soloDesktop: true },
@@ -111,9 +109,8 @@ export async function render(contenedor, _params) {
                 celdas: {
                   pos: fila.posicion,
                   equipo: html`<span class="f-tabla__equipo${esMio ? " f-tabla__equipo--mio" : ""}">
-                    <span class="f-tabla__pos-movil">${fila.posicion}.</span>
                     ${equipo ? escudo(equipo) : ""}
-                    <span>${equipo?.nombre ?? "—"}</span>
+                    <span class="f-tabla__nombre">${equipo?.nombre ?? "—"}</span>
                     ${esMio ? html`<span class="f-tabla__tu-equipo">Tu equipo</span>` : ""}
                   </span>`,
                   pj: fila.pj,
@@ -138,8 +135,8 @@ export async function render(contenedor, _params) {
             columnas: [
               { clave: "pos", titulo: "Pos.", numerica: true, soloDesktop: true },
               { clave: "jugador", titulo: "Jugador", principal: true },
-              { clave: "equipo", titulo: "Equipo" },
-              { clave: "goles", titulo: "Goles", numerica: true },
+              { clave: "equipo", titulo: "Equipo", sinEtiqueta: true },
+              { clave: "goles", titulo: "Goles", numerica: true, fin: true },
             ],
             filas: goleadores.slice(0, goleadoresVisibles).map((g, i) => {
               const jugador = ctx.jugadores.get(g.jugadorId);
@@ -152,7 +149,7 @@ export async function render(contenedor, _params) {
                   pos: i + 1,
                   jugador: html`<span class="f-tabla__pos-movil">${i + 1}.</span> ${jugador ? `${jugador.nombre} ${jugador.apellido}` : "—"}`,
                   equipo: html`<span class="f-tabla__equipo${esMio ? " f-tabla__equipo--mio" : ""}">${equipo ? escudo(equipo) : ""}<span>${equipo?.nombre ?? "—"}</span></span>`,
-                  goles: html`<strong>${g.goles}</strong>`,
+                  goles: html`<strong class="f-tabla__goles">${g.goles}</strong>`,
                 },
               };
             }),

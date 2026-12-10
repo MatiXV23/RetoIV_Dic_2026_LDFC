@@ -1,40 +1,5 @@
 /* Sanciones (historial del cuerpo neutral): estilos bajo el prefijo .f-sanciones */
 
-/* Vista: control segmentado, igual que en la tabla y el fixture. El cambio no se anima. */
-.f-sanciones__vistas {
-  display: flex;
-  align-self: flex-start;
-  gap: var(--space-1);
-  padding: var(--space-1);
-  max-width: 100%;
-  overflow-x: auto;
-  background: var(--color-surface-2);
-  border-radius: var(--radius-md);
-}
-
-.f-sanciones__vista {
-  min-height: var(--hit-min);
-  padding: var(--space-2) var(--space-3);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--color-text-muted);
-  font-weight: var(--weight-medium);
-  white-space: nowrap;
-}
-
-.f-sanciones__vista:hover {
-  color: var(--color-text);
-}
-
-/* La elegida se marca con fondo, sombra y peso, además del color (nunca solo color). */
-.f-sanciones__vista[aria-pressed="true"] {
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-weight: var(--weight-semibold);
-  box-shadow: var(--shadow-1);
-}
-
 /* Filtros */
 .f-sanciones__filtros {
   display: flex;
@@ -102,4 +67,8 @@
   .f-sanciones__filtros > * {
     flex: 1 1 12rem;
   }
+}
+
+.f-sanciones__legajo {
+  white-space: nowrap;
 }

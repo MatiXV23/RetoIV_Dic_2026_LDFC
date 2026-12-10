@@ -17,6 +17,9 @@ import { boton } from "../../shared/ui/boton.js";
 import { campo } from "../../shared/ui/campo.js";
 import { confirmar } from "../../shared/ui/dialogo.js";
 import { estado } from "../../shared/ui/estado.js";
+import { filaPartido, listaPartidos } from "../../shared/ui/partido.js";
+import { plegable } from "../../shared/ui/plegable.js";
+import { segmentos } from "../../shared/ui/segmentos.js";
 import { mostrarToast } from "../../shared/ui/toast.js";
 import { vacio } from "../../shared/ui/vacio.js";
 
@@ -38,6 +41,9 @@ const TIPOS = {
   rueda: "Suma en la tabla de la temporada",
   liguilla: "Va aparte: tiene su tabla y sus tarjetas (Liguilla)",
 };
+
+/** Clave de las secciones plegadas de parámetros (montos, reglas, multas), que no son fechas. */
+export const PARAMETROS = "parametros";
 
 const plural = (/** @type {number} */ n, /** @type {string} */ uno, /** @type {string} */ varios) => `${n} ${n === 1 ? uno : varios}`;
 
@@ -82,41 +88,46 @@ export function crearFixtureTemporada({ usuarioId, abrirFormulario, refrescar })
 
   // ---------- Pintado ----------
 
-  /** @param {Partido} p @param {boolean} editable */
-  function filaPartido(p, editable) {
+  /** Para la fila de un partido: el equipo con su escudo. Si se dio de baja y no está, va un guion. */
+  const equipoDe = (/** @type {string} */ id) => datos.equipos.find((et) => et.id === id)?.equipo ?? { nombre: "—", iniciales: "—", escudo: null };
+
+  /** @param {Partido} p @param {Fecha} f @param {boolean} editable */
+  function filaDePartido(p, f, editable) {
+    const jugado = p.estado === "jugado";
+    const otroDia = p.dia && p.dia !== f.dia ? formatearFechaCorta(p.dia) : "";
+    const cancha = datos.canchas.find((c) => c.id === p.canchaId)?.nombre ?? "";
     const detalle =
-      p.estado === "jugado" ? `Jugado · ${formatearFechaCorta(p.dia)}`
-      : p.estado === "programado" ? `${formatearFechaCorta(p.dia)} · ${p.horaInicio} · ${datos.canchas.find((c) => c.id === p.canchaId)?.nombre ?? ""}`
-      : p.estado === "suspendido" ? estado("anulada", "Suspendido")
-      : "Sin programar";
+      p.estado === "suspendido" ? estado("anulada", "Suspendido")
+      : p.estado === "sin-programar" ? estado("pendiente", "Sin programar")
+      : [otroDia, cancha, p.estado === "programado" ? `${p.horaInicio} a ${p.horaFin}` : ""].filter(Boolean).join(" · ");
     const cruce = `${nombreEquipo(p.localId)} vs ${nombreEquipo(p.visitanteId)}`;
-    return html`<li class="f-temporada__partido">
-      <span class="f-temporada__partido-datos">
-        <span class="f-temporada__cruce">${p.estado === "jugado" ? `${nombreEquipo(p.localId)} ${p.golesLocal} – ${p.golesVisitante} ${nombreEquipo(p.visitanteId)}` : cruce}</span>
-        <span class="f-temporada__nota">${detalle}</span>
-      </span>
-      ${editable && !impedimento([p]) ? boton({ texto: `Editar ${cruce}`, variante: "fantasma", icono: "mas", soloIcono: true, accion: "editar-partido", valor: p.id }) : ""}
-    </li>`;
+    return filaPartido({
+      local: equipoDe(p.localId),
+      visitante: equipoDe(p.visitanteId),
+      centro: jugado ? `${p.golesLocal} – ${p.golesVisitante}` : p.estado === "programado" ? (p.horaInicio ?? "vs") : "vs",
+      esResultado: jugado,
+      detalle,
+      accion: editable && !impedimento([p]) ? boton({ texto: `Editar ${cruce}`, variante: "fantasma", icono: "mas", soloIcono: true, accion: "editar-partido", valor: p.id }) : undefined,
+    });
   }
 
   /** @param {Fecha} f @param {boolean} editable */
   function bloqueFecha(f, editable) {
     const partidos = partidosDe([f]);
-    return html`<details class="f-temporada__fecha" data-fecha="${f.id}" ${abiertas.has(f.id) ? "open" : ""}>
-      <summary class="f-temporada__fecha-resumen">
-        <span class="f-temporada__fecha-titulo">Fecha ${f.numero}</span>
-        <span class="f-temporada__nota">${f.dia ? formatearFechaCorta(f.dia) : "Día a definir"} · ${partidos.length ? plural(partidos.length, "partido", "partidos") : "Sin partidos"}</span>
-      </summary>
-      <div class="f-temporada__fecha-cuerpo">
-        ${partidos.length ? html`<ul class="f-temporada__partidos" role="list">${partidos.map((p) => filaPartido(p, editable))}</ul>` : ""}
+    return plegable({
+      clave: f.id,
+      titulo: `Fecha ${f.numero}`,
+      detalle: f.dia ? formatearFechaCorta(f.dia) : "Día a definir",
+      fin: partidos.length ? plural(partidos.length, "partido", "partidos") : "Sin partidos",
+      abierto: abiertas.has(f.id),
+      contenido: html`${partidos.length ? listaPartidos(partidos.map((p) => filaDePartido(p, f, editable))) : ""}
         ${editable
-          ? html`<div class="f-temporada__acciones">
+          ? html`<div class="f-temporada__acciones f-temporada__acciones--fecha">
               ${boton({ texto: "Editar fecha", variante: "fantasma", accion: "editar-fecha", valor: f.id })}
               ${boton({ texto: "Agregar partido", accion: "agregar-partido", valor: f.id })}
             </div>`
-          : ""}
-      </div>
-    </details>`;
+          : ""}`,
+    });
   }
 
   /** @param {Torneo} t @param {boolean} editable */
@@ -157,9 +168,7 @@ export function crearFixtureTemporada({ usuarioId, abrirFormulario, refrescar })
         ${editable ? boton({ texto: "Agregar rueda", accion: "agregar-rueda" }) : ""}
       </div>
       ${rueda
-        ? html`<div class="f-temporada__ruedas" role="group" aria-label="Rueda">
-              ${datos.torneos.map((t) => html`<button class="f-temporada__rueda-boton" type="button" data-accion="ver-rueda" data-valor="${t.id}" aria-pressed="${String(t.id === ruedaId)}">${t.nombre}</button>`)}
-            </div>
+        ? html`${segmentos({ etiqueta: "Rueda", accion: "ver-rueda", elegido: ruedaId, opciones: datos.torneos.map((t) => ({ valor: t.id, texto: t.nombre })) })}
             ${panelRueda(rueda, editable)}`
         : vacio({
             icono: "calendario",
@@ -411,8 +420,8 @@ export function crearFixtureTemporada({ usuarioId, abrirFormulario, refrescar })
 
   /** Recuerda qué fechas abrió o cerró el usuario. @param {HTMLDetailsElement} detalles */
   function alPlegar(detalles) {
-    const id = detalles.getAttribute?.("data-fecha");
-    if (!id) return;
+    const id = detalles.getAttribute?.("data-plegable");
+    if (!id || id === PARAMETROS) return;
     if (detalles.open) abiertas.add(id);
     else abiertas.delete(id);
   }

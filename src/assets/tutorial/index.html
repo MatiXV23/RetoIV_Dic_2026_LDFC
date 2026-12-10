@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es-UY">
+<head>
+<meta charset="utf-8">
+<title>Tutorial de la app</title>
+<meta name="claude:search" content="Tutorial paso a paso, con capturas de pantalla, de la demo de gestión de la Liga Salteña de Fútbol Comercial. Explica cómo saber si un jugador está habilitado y cómo encontrar la documentación de un partido, y después repasa el resto de las pantallas. Página clara con encabezado naranja. También: manual de usuario, guía de uso.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>if (window.name === "tutorial-en-la-app") document.documentElement.dataset.theme = "light"; // la app es clara</script>
+<style>
+/* VOICE everyday: un manual corto para gente de la liga
+   IDEA el recorrido de un partido, del control previo a la posible protesta
+   PICTURE las pantallas reales que contestan las dos preguntas
+   COLOUR naranja de la liga, blanco, grises fríos; azul solo para lo que hay que tocar
+   TYPE fuente del sistema, igual que la app
+   LAYOUT banda naranja con las dos preguntas; pasos con texto a la izquierda y captura a la derecha */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14171b);--soft:light-dark(#f5f6f8,#1c2025);--ink:light-dark(#1b1f24,#eceff2);--mute:light-dark(#5b6470,#a7b0bb);--line:light-dark(#dde1e6,#343a42);--brand:#ff6600;--link:light-dark(#b84700,#ff9a57);--mark:light-dark(#1747d1,#8fadff)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ol,ul,figure,dl,dd{margin:0}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+h3{font-size:20px;line-height:1.25;text-wrap:balance}
+a{color:var(--link)}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.band{padding:clamp(32px,4.5vw,64px) max(5vw,16px)}
+.in{max-width:1180px;margin:auto}
+.soft{background:var(--soft)}
+.top{background:var(--brand);color:#1b1f24;padding-block:clamp(24px,3vw,40px) clamp(32px,4vw,56px)}
+.top .cab{display:flex;gap:24px;align-items:center;margin-bottom:28px}
+.top .cab img{width:76px;flex:none}
+.top p{max-width:62ch;margin-top:10px;font-size:17px}
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.dos a{display:flex;flex-direction:column;background:#fff;color:#1b1f24;border-radius:16px;overflow:hidden;text-decoration:none}
+.dos a:hover strong{text-decoration:underline}
+.dos .t{padding:20px 22px 18px}
+.dos strong{display:block;font-size:22px;line-height:1.2;margin-bottom:6px}
+.dos .v{aspect-ratio:2.4;background:#f5f6f8;overflow:hidden;border-top:1px solid #dde1e6;margin-top:auto}
+.dos .v img{display:block;width:100%;height:100%;object-fit:cover;object-position:0 0}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .in{display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px);max-width:none;justify-content:safe center}
+nav a{flex:none;padding:12px 14px;min-height:44px;color:var(--ink);text-decoration:none;font-size:15px}
+nav a:hover{color:var(--link)}
+.lead{max-width:68ch;margin-top:12px;color:var(--mute);font-size:17px}
+.cambio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin-top:24px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.cambio div{padding:16px 20px}
+.cambio div+div{border-left:1px solid var(--line)}
+.cambio b{display:block;margin-bottom:2px}
+.pasos{list-style:none;padding:0;counter-reset:p}
+.pasos>li{counter-increment:p;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:20px 40px;padding-top:40px;align-items:start}
+.pasos h3::before{content:counter(p) ". "}
+#entrar .pasos h3::before{content:none}
+.txt>*+*{margin-top:10px}
+.txt ul{padding-left:20px}
+.txt li+li{margin-top:4px}
+.ruta{color:var(--mute);font-size:15px}
+.shot{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#f5f6f8;cursor:zoom-in}
+.shot img{display:block;width:100%;height:auto}
+.shot+.shot{margin-top:14px}
+.cel{display:grid;grid-template-columns:repeat(2,minmax(0,270px));gap:16px;justify-content:center}
+.cel .shot{margin:0;border-radius:20px}
+.cel figcaption,.par figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.par{display:grid;gap:18px}
+.ok{margin-top:40px;padding:20px 24px;border-radius:12px;background:light-dark(#e6f4ea,#16301f);color:var(--ink)}
+.ok p+p{margin-top:6px}
+.reglas{columns:2;column-gap:40px;margin-top:14px;padding-left:20px}
+.reglas li{break-inside:avoid;margin-bottom:6px}
+.tareas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 28px;margin-top:32px}
+.tareas .shot{aspect-ratio:19/14;margin-bottom:14px}
+.tareas .shot img{height:100%;object-fit:cover;object-position:50% 0}
+.tareas p{margin-top:6px}
+table{border-collapse:collapse;width:100%;margin-top:24px}
+th,td{text-align:left;padding:12px 14px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-size:15px;color:var(--mute);font-weight:600}
+tbody th{font-weight:600}
+.falta{margin-top:20px;padding-left:20px;max-width:75ch}
+.falta li+li{margin-top:8px}
+.nota{margin-top:24px;font-size:15px;color:var(--mute);max-width:75ch}
+#zoom{border:0;padding:0;background:transparent;max-width:min(1280px,96vw);max-height:94vh;overflow:auto}
+#zoom::backdrop{background:rgb(15 20 25/.8)}
+#zoom img{display:block;max-width:100%;max-height:84vh;margin:auto;border-radius:10px}
+#zoom button{display:block;margin:0 auto 10px;min-height:44px;padding:0 20px;border:0;border-radius:10px;background:#fff;color:#1b1f24;font:600 16px system-ui,sans-serif;cursor:pointer}
+@media(max-width:900px){.pasos>li{grid-template-columns:minmax(0,1fr)}.tareas{grid-template-columns:repeat(2,minmax(0,1fr))}nav .in{justify-content:flex-start}}
+@media(max-width:600px){.dos,.cambio,.tareas{grid-template-columns:minmax(0,1fr)}.cambio div+div{border-left:0;border-top:1px solid var(--line)}.reglas{columns:1}.top .cab{align-items:flex-start;gap:16px}.top .cab img{width:52px}.cel{gap:10px}
+table,tbody,tr,th,td{display:block}thead{display:none}tbody tr{padding:12px 0;border-bottom:1px solid var(--line)}tbody th,td{border:0;padding:2px 0}td::before{content:attr(data-l) ": ";color:var(--mute)}}
+@media print{nav{display:none}.pasos>li,.tareas>div{break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <div class="in">
+    <div class="cab">
+      <img src="capturas/logo-blanco.svg" alt="Fútbol Comercial">
+      <div>
+        <h1>Cómo usar la app de la liga</h1>
+        <p>En la entrevista aparecieron dos problemas que se llevan la mayor parte del trabajo a mano. Empezá por ellos; después está el resto de la app.</p>
+      </div>
+    </div>
+    <div class="dos">
+      <a href="#habilitacion">
+        <span class="t"><strong>¿Este jugador puede jugar?</strong>Escribís el nombre y ves si está habilitado y, si no, por qué.</span>
+        <span class="v"><img src="capturas/portada-1.webp" alt="Buscador con Thiago Rodríguez Piriz: no habilitado, debe inscripción"></span>
+      </a>
+      <a href="#partido">
+        <span class="t"><strong>¿Dónde está lo de ese partido?</strong>Abrís el partido y está todo junto: quién firmó, goles, tarjetas y terna.</span>
+        <span class="v"><img src="capturas/portada-2.webp" alt="Legajo de Pistoleros FC contra La Mecánica, con el aviso de un jugador que firmó sin estar habilitado"></span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<nav aria-label="Secciones del tutorial"><div class="in">
+  <a href="#entrar">Entrar</a><a href="#habilitacion">Quién puede jugar</a><a href="#partido">Los papeles del partido</a><a href="#resto">Todo lo demás</a><a href="#permisos">Qué ve cada uno</a><a href="#falta">Lo que falta</a>
+</div></nav>
+
+<main>
+<section class="band" id="entrar"><div class="in">
+  <h2>Antes de empezar: entrar</h2>
+  <p class="lead">Sin entrar, cualquiera ve el fixture y los resultados. Para lo demás hay dos tipos de usuario.</p>
+  <ol class="pasos">
+    <li>
+      <div class="txt">
+        <h3>Tocá «Entrar» y elegí tu rol</h3>
+        <p><strong>Cuerpo neutral:</strong> presidente, vice, tesorero, secretario y vocales. Ven y cargan todo.</p>
+        <p><strong>Delegado:</strong> maneja su equipo y consulta lo público de los demás.</p>
+        <p>En la demo no hay contraseña. Con «Reiniciar demo» volvés a los datos del principio, así que podés probar sin miedo.</p>
+      </div>
+      <button class="shot" type="button"><img src="capturas/publico.webp" width="1800" height="1140" alt="Sitio público con la próxima fecha y los últimos resultados. El botón Entrar está arriba a la derecha"></button>
+    </li>
+  </ol>
+  <p class="nota">En las capturas, el recuadro azul marca dónde tocar o mirar. Tocá cualquier captura para agrandarla. Los jugadores, las cédulas y los resultados son inventados.</p>
+</div></section>
+
+<section class="band soft" id="habilitacion"><div class="in">
+  <h2>Problema 1: saber quién puede jugar</h2>
+  <p class="lead">El ejemplo: es viernes 4 de diciembre y mañana juegan Pistoleros FC y La Mecánica.</p>
+  <div class="cambio">
+    <div><b>Hoy</b>Se cruzan a mano las planillas de participación, las tarjetas y las sanciones.</div>
+    <div><b>Con la app</b>El estado se calcula solo para la fecha de cada partido, y dice el motivo.</div>
+  </div>
+  <ol class="pasos">
+    <li>
+      <div class="txt">
+        <h3>Buscá al jugador</h3>
+        <p class="ruta">Arriba, en cualquier pantalla</p>
+        <p>Escribí el nombre, el número o la cédula. Thiago Rodríguez aparece <strong>No habilitado</strong>: debe la inscripción de $ 450.</p>
+        <p>Si tocás el resultado, se abre su ficha con todo el historial.</p>
+      </div>
+      <button class="shot" type="button"><img src="capturas/p1-buscador.webp" width="1080" height="375" alt="Buscador: Thiago Rodríguez Piriz, número 35 de La Mecánica, no habilitado, debe inscripción de 450 pesos"></button>
+    </li>
+    <li>
+      <div class="txt">
+        <h3>O mirá el equipo entero</h3>
+        <p class="ruta">Listas de buena fe → elegí el equipo → No habilitados</p>
+        <p>En La Mecánica hay tres: a uno le falta la firma, a otro el pago y a otro la foto.</p>
+        <p>Para resolver un documento, tocá los tres puntos de la fila.</p>
+      </div>
+      <button class="shot" type="button"><img src="capturas/p1-lista.webp" width="1425" height="1020" loading="lazy" alt="Lista de buena fe de La Mecánica filtrada por no habilitados: tres jugadores con su motivo"></button>
+    </li>
+    <li>
+      <div class="txt">
+        <h3>Si falta un documento, validalo</h3>
+        <p class="ruta">Tres puntos → Documentación del jugador</p>
+        <p>Cuando Diego Larrosa trae la firma, marcá «Firma del jugador» y tocá «Guardar validación». La app te confirma que quedó habilitado para el sábado.</p>
+        <p>Acá también se marca al que jugó en la liga oficial: queda descartado por el resto de la temporada.</p>
+      </div>
+      <div>
+        <button class="shot" type="button"><img src="capturas/p1-documentacion.webp" width="990" height="848" loading="lazy" alt="Documentación de Diego Larrosa con cédula, foto y firma marcadas"></button>
+        <button class="shot" type="button"><img src="capturas/p1-habilitado.webp" width="1425" height="1020" loading="lazy" alt="La lista ya no muestra a Diego Larrosa y un aviso dice que quedó habilitado para el sábado 5 de diciembre"></button>
+      </div>
+    </li>
+    <li>
+      <div class="txt">
+        <h3>Si debe plata, registrá el cobro</h3>
+        <p class="ruta">Pagos → Registrar cobro</p>
+        <p>Elegí el equipo y, en «Qué paga», la deuda. El concepto y el monto se completan solos.</p>
+        <p>Al guardar, Thiago pasa a <strong>Habilitado</strong>. No hay que tocar nada más.</p>
+      </div>
+      <div>
+        <button class="shot" type="button"><img src="capturas/p1-cobro.webp" width="990" height="969" loading="lazy" alt="Registrar cobro de la inscripción de Thiago Rodríguez Piriz por 450 pesos"></button>
+        <button class="shot" type="button"><img src="capturas/p1-buscador-despues.webp" width="1080" height="375" loading="lazy" alt="El buscador ahora muestra a Thiago Rodríguez Piriz como habilitado para el 5 de diciembre"></button>
+      </div>
+    </li>
+    <li>
+      <div class="txt">
+        <h3>Antes del partido, revisá los dos equipos juntos</h3>
+        <p class="ruta">Inicio → tocá el partido</p>
+        <p>Debajo de los datos del partido están los no habilitados de cada equipo, con el motivo.</p>
+        <p>Después, «A tener en cuenta» avisa quién queda suspendido si le sacan una amarilla más.</p>
+      </div>
+      <button class="shot" type="button"><img src="capturas/p1-partido.webp" width="1425" height="1050" loading="lazy" alt="Partido Pistoleros FC contra La Mecánica: siete no habilitados de un lado, uno del otro y un aviso por amarillas"></button>
+    </li>
+    <li>
+      <div class="txt">
+        <h3>El delegado lo ve en el celular</h3>
+        <p class="ruta">Mi equipo · Rivales</p>
+        <p>De su equipo ve el motivo, y puede inscribir jugadores y avisar qué documentos entrega.</p>
+        <p>De los rivales ve quién está habilitado y quién tiene una sanción. Los demás motivos y la cédula quedan reservados.</p>
+      </div>
+      <div class="cel">
+        <figure><button class="shot" type="button"><img src="capturas/del-equipo.webp" width="780" height="1560" loading="lazy" alt="Mi equipo en el celular: Bruno Suárez Núñez no habilitado, falta la foto"></button><figcaption>Su equipo, con el motivo</figcaption></figure>
+        <figure><button class="shot" type="button"><img src="capturas/del-rivales.webp" width="780" height="1560" loading="lazy" alt="Rivales en el celular: jugadores de Pistoleros FC no habilitados, sin el motivo"></button><figcaption>El rival, sin el motivo</figcaption></figure>
+      </div>
+    </li>
+    <li>
+      <div class="txt">
+        <h3>¿Y estaba habilitado aquel día?</h3>
+        <p class="ruta">Ficha del jugador → Consultar otra fecha o temporada</p>
+        <p>Escribí el día y tocá «Consultar estado». Esteban Cabrera hoy no puede jugar, porque le quedan dos fechas de sanción. El 7 de noviembre sí estaba habilitado.</p>
+      </div>
+      <div class="par">
+        <figure><button class="shot" type="button"><img src="capturas/p1-ficha.webp" width="1425" height="585" loading="lazy" alt="Esteban Cabrera Álvarez no habilitado para el 5 de diciembre, con el día 7 de noviembre escrito en la consulta"></button><figcaption>Para el próximo partido</figcaption></figure>
+        <figure><button class="shot" type="button"><img src="capturas/p1-ficha-fecha.webp" width="1425" height="585" loading="lazy" alt="Esteban Cabrera Álvarez habilitado para el 7 de noviembre"></button><figcaption>Para el 7 de noviembre</figcaption></figure>
+      </div>
+    </li>
+  </ol>
+  <div class="ok">
+    <p><strong>Qué revisa la app para decir «Habilitado»</strong></p>
+    <ul class="reglas">
+      <li>Está en la lista de buena fe del equipo.</li>
+      <li>Tiene validadas la cédula, la foto y la firma.</li>
+      <li>No le quedan fechas de sanción.</li>
+      <li>No jugó en la liga oficial esta temporada.</li>
+      <li>No debe la inscripción ni el pase.</li>
+      <li>Su equipo no tiene deudas ni multas impagas.</li>
+    </ul>
+    <p>Esta regla salió de la entrevista y la liga todavía tiene que confirmarla.</p>
+  </div>
+</div></section>
+
+<section class="band" id="partido"><div class="in">
+  <h2>Problema 2: encontrar los papeles de un partido</h2>
+  <p class="lead">Seguimos con el mismo partido. Todo lo suyo queda en una sola pantalla: el legajo del partido.</p>
+  <div class="cambio">
+    <div><b>Hoy</b>Los formularios son de papel. Ante una protesta hay que buscarlos, y los datos se vuelven a pasar a planillas.</div>
+    <div><b>Con la app</b>Se cargan una vez. De ahí salen el resultado, la tabla, los goleadores y las sanciones.</div>
+  </div>
+  <ol class="pasos">
+    <li>
+      <div class="txt">
+        <h3>Antes: bajá los formularios ya armados</h3>
+        <p class="ruta">Inicio → el partido → Descargar formularios</p>
+        <p>El botón está al lado de «Planillas de jugadores». Sale un PDF con el formulario arbitral y las dos planillas, con los equipos y los jugadores ya escritos. Se imprime y se firma en la cancha, como siempre.</p>
+        <p>El delegado baja solo la planilla de su equipo.</p>
+      </div>
+      <div>
+        <button class="shot" type="button"><img src="capturas/p2-descargar.webp" width="1425" height="930" loading="lazy" alt="Legajo del partido con el botón Descargar formularios marcado, al lado de Planillas de jugadores"></button>
+        <button class="shot" type="button"><img src="capturas/p2-pdf.webp" width="1800" height="1140" loading="lazy" alt="PDF con el formulario arbitral en blanco y la planilla de Pistoleros FC con los nombres de los jugadores"></button>
+      </div>
+    </li>
+    <li>
+      <div class="txt">
+        <h3>Después: marcá quiénes firmaron</h3>
+        <p class="ruta">El partido → Cargar planilla de jugadores</p>
+        <p>Quien firma, jugó. El delegado carga la de su equipo desde el celular; el cuerpo neutral puede cargar o corregir las dos.</p>
+        <p>Si marcás a alguien no habilitado, la app avisa en el momento. En el ejemplo, Bruno Suárez jugó sin tener la foto.</p>
+      </div>
+      <div class="cel">
+        <figure><button class="shot" type="button"><img src="capturas/p2-planilla.webp" width="780" height="1560" loading="lazy" alt="Planilla de La Mecánica: Bruno Suárez marcado, con el aviso firmó sin estar habilitado, falta la foto"></button><figcaption>El aviso en la fila</figcaption></figure>
+        <figure><button class="shot" type="button"><img src="capturas/p2-planilla-aviso.webp" width="780" height="1560" loading="lazy" alt="Final de la planilla: firmó un jugador no habilitado, el rival puede protestar"></button><figcaption>El resumen antes de guardar</figcaption></figure>
+      </div>
+    </li>
+    <li>
+      <div class="txt">
+        <h3>Cargá el formulario arbitral</h3>
+        <p class="ruta">El partido → Cargar formulario arbitral (cuerpo neutral)</p>
+        <p>Escribí la terna y agregá cada gol, amarilla y roja. Si la planilla ya está cargada, elegís solo entre los que firmaron.</p>
+        <p>El resultado no se escribe: se arma con los goles. Revisalo antes de guardar, porque en la demo el formulario guardado no se puede corregir.</p>
+      </div>
+      <button class="shot" type="button"><img src="capturas/p2-formulario.webp" width="1155" height="1385" loading="lazy" alt="Formulario arbitral con la terna, tres goles y una amarilla. El resultado se calcula: Pistoleros FC 1, La Mecánica 2"></button>
+    </li>
+    <li>
+      <div class="txt">
+        <h3>Las sanciones salen solas</h3>
+        <p>La amarilla de Sebastián Castro era la que le faltaba. Al guardar el formulario quedó suspendido una fecha, y el buscador ya lo muestra <strong>No habilitado</strong>.</p>
+        <p>Lo mismo pasa con las rojas y con las multas al equipo por acumularlas.</p>
+      </div>
+      <button class="shot" type="button"><img src="capturas/p2-suspendido.webp" width="1080" height="375" loading="lazy" alt="Buscador: Sebastián Castro Gómez no habilitado, le queda una fecha de sanción"></button>
+    </li>
+    <li>
+      <div class="txt">
+        <h3>Si hay una protesta, abrí el partido</h3>
+        <p class="ruta">Inicio → la rueda → la fecha → el partido</p>
+        <p>Debajo del resultado se lee si todos los que firmaron estaban habilitados <strong>ese día</strong>. Acá el cartel rojo señala a Bruno Suárez.</p>
+        <p>Más abajo están las dos planillas, la terna, los goles y las tarjetas, y quién cargó cada cosa y cuándo.</p>
+      </div>
+      <div>
+        <button class="shot" type="button"><img src="capturas/p2-legajo.webp" width="1425" height="1050" loading="lazy" alt="Legajo del partido jugado, 1 a 2. La Mecánica: firmó un jugador que no estaba habilitado ese día"></button>
+        <button class="shot" type="button"><img src="capturas/p2-legajo-formulario.webp" width="1425" height="1050" loading="lazy" alt="Planillas de los dos equipos con quién las cargó, y el formulario arbitral con la terna y los goles"></button>
+      </div>
+    </li>
+    <li>
+      <div class="txt">
+        <h3>Sirve igual para un partido viejo</h3>
+        <p class="ruta">Inicio → Apertura, Clausura o Liguilla</p>
+        <p>Abrí la fecha y tocá el partido. Si no te acordás de cuándo fue, entrá a la ficha de un jugador y elegí «Partidos jugados» en su historial.</p>
+      </div>
+      <button class="shot" type="button"><img src="capturas/p2-buscar-partido.webp" width="1800" height="1694" loading="lazy" alt="Inicio con el Clausura elegido y la fecha 5 abierta, con sus seis resultados"></button>
+    </li>
+  </ol>
+</div></section>
+
+<section class="band soft" id="resto"><div class="in">
+  <h2>Todo lo demás que podés hacer</h2>
+  <p class="lead">Cada tarea, con el camino para llegar desde el menú.</p>
+  <div class="tareas">
+    <div><button class="shot" type="button"><img src="capturas/inscribir.webp" loading="lazy" alt="Formulario para inscribir un jugador"></button><h3>Inscribir un jugador</h3><p class="ruta">Listas de buena fe (o Mi equipo) → Inscribir jugador</p><p>Empezá por la cédula: si ya jugó en la liga, sus datos aparecen solos. El cargo de inscripción se genera al guardar, y el del pase si viene de otro equipo.</p></div>
+    <div><button class="shot" type="button"><img src="capturas/programar.webp" loading="lazy" alt="Programar un partido: cancha, día y horario"></button><h3>Programar o suspender un partido</h3><p class="ruta">Inicio → tres puntos del partido</p><p>Elegí cancha, día y hora. Un partido suspendido no cuenta como fecha cumplida para las sanciones.</p></div>
+    <div><button class="shot" type="button"><img src="capturas/tabla.webp" loading="lazy" alt="Tabla de posiciones de la temporada"></button><h3>Ver la tabla y los goleadores</h3><p class="ruta">Tabla y goleadores</p><p>De toda la temporada o de cada rueda. Se actualizan con cada formulario arbitral.</p></div>
+    <div><button class="shot" type="button"><img src="capturas/pagos.webp" loading="lazy" alt="Pagos con los totales de cobros, pagos y saldo de caja"></button><h3>Llevar la caja</h3><p class="ruta">Pagos → Registrar cobro o Registrar pago</p><p>Arriba ves lo cobrado, lo pagado y el saldo. Si te equivocaste, abrí el movimiento y anulalo: queda guardado con el motivo.</p></div>
+    <div><button class="shot" type="button"><img src="capturas/sanciones.webp" loading="lazy" alt="Historial de sanciones con su estado"></button><h3>Consultar las sanciones</h3><p class="ruta">Sanciones</p><p>El historial completo, por sanción, por equipo o por jugador. «Ver legajo» te lleva al partido donde empezó.</p></div>
+    <div><button class="shot" type="button"><img src="capturas/sancionar.webp" loading="lazy" alt="Formulario para sancionar a un jugador"></button><h3>Sancionar o cargar un fallo</h3><p class="ruta">Ficha del jugador → Sancionar</p><p>Para el fallo del Tribunal, elegí «Sanciones» en el historial de la ficha y tocá los tres puntos. Ahí también se anula.</p></div>
+    <div><button class="shot" type="button"><img src="capturas/temporada.webp" loading="lazy" alt="Temporada 2026 con sus ruedas y fechas"></button><h3>Armar la temporada</h3><p class="ruta">Temporada</p><p>Creá ruedas, fechas y partidos a mano o con la plantilla de todos contra todos. También se cambian los montos y las reglas del año, y se elige qué temporada ver.</p></div>
+    <div><button class="shot" type="button"><img src="capturas/equipos.webp" loading="lazy" alt="Opciones de un equipo: editar, sancionar o dar de baja"></button><h3>Manejar equipos y canchas</h3><p class="ruta">Equipos y canchas → tres puntos del equipo</p><p>Alta, cambios y baja. Desde acá se multa a un equipo o se suspende a alguien del cuerpo técnico.</p></div>
+    <div><button class="shot" type="button"><img src="capturas/usuarios.webp" loading="lazy" alt="Usuarios del cuerpo neutral y delegados"></button><h3>Dar acceso a la gente</h3><p class="ruta">Usuarios → Crear usuario</p><p>Elegí si es del cuerpo neutral o delegado, y de qué equipo.</p></div>
+  </div>
+  <p class="nota">En <strong>Documentos</strong> están el estatuto y el reglamento en PDF, para abrir o descargar. Los ven los dos roles.</p>
+</div></section>
+
+<section class="band" id="permisos"><div class="in">
+  <h2>Qué ve cada uno</h2>
+  <table>
+    <thead><tr><th>Qué</th><th>Cuerpo neutral</th><th>Delegado</th><th>Sin entrar</th></tr></thead>
+    <tbody>
+      <tr><th>Fixture y resultados</th><td data-l="Cuerpo neutral">Ve y programa</td><td data-l="Delegado">Ve</td><td data-l="Sin entrar">Ve</td></tr>
+      <tr><th>Tabla y goleadores</th><td data-l="Cuerpo neutral">Ve</td><td data-l="Delegado">Ve</td><td data-l="Sin entrar">No</td></tr>
+      <tr><th>Lista de buena fe</th><td data-l="Cuerpo neutral">Todas: inscribe y valida</td><td data-l="Delegado">La suya: inscribe y presenta documentos. De las demás, nombre, número, habilitación y sanción</td><td data-l="Sin entrar">No</td></tr>
+      <tr><th>Motivo de no habilitado</th><td data-l="Cuerpo neutral">De todos</td><td data-l="Delegado">Solo de su equipo</td><td data-l="Sin entrar">No</td></tr>
+      <tr><th>Planilla de jugadores</th><td data-l="Cuerpo neutral">Carga y corrige las dos</td><td data-l="Delegado">Carga la de su equipo y ve la del rival</td><td data-l="Sin entrar">No</td></tr>
+      <tr><th>Formulario arbitral</th><td data-l="Cuerpo neutral">Carga</td><td data-l="Delegado">Ve</td><td data-l="Sin entrar">No</td></tr>
+      <tr><th>Pagos, historial de sanciones, temporada, equipos y usuarios</th><td data-l="Cuerpo neutral">Ve y gestiona</td><td data-l="Delegado">No</td><td data-l="Sin entrar">No</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band soft" id="falta"><div class="in">
+  <h2>Lo que la demo todavía no hace</h2>
+  <ul class="falta">
+    <li><strong>El trámite de la protesta.</strong> El legajo da la información para resolverla, pero el escrito, el descargo y el fallo siguen por fuera.</li>
+    <li><strong>Guardar los papeles escaneados.</strong> Se cargan los datos de los formularios, no la foto ni el PDF firmado.</li>
+    <li><strong>Compartir datos entre dispositivos.</strong> Todo queda en el navegador donde lo cargaste: lo que hagas en tu computadora no aparece en otro celular.</li>
+    <li><strong>Traer el historial real.</strong> Las temporadas 2025 y 2026 de la demo son inventadas.</li>
+    <li><strong>Publicar noticias.</strong> La sección del sitio público es solo una muestra.</li>
+  </ul>
+</div></section>
+</main>
+
+<dialog id="zoom" aria-label="Captura ampliada"><button type="button">Cerrar captura</button><img alt=""></dialog>
+<script>
+{
+  const zoom = document.getElementById("zoom");
+  const grande = zoom.querySelector("img");
+  document.addEventListener("click", (e) => {
+    const captura = e.target.closest(".shot");
+    if (captura) {
+      const img = captura.querySelector("img");
+      grande.src = img.src;
+      grande.alt = img.alt;
+      zoom.showModal();
+    } else if (zoom.open && e.target !== grande) zoom.close();
+  });
+}
+</script>
+</body>
+</html>

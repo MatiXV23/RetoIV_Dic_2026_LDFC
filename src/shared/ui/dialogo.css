@@ -72,3 +72,36 @@
   flex-direction: column;
   gap: var(--space-4);
 }
+
+/* Casi toda la pantalla, para una página entera. El contenido maneja su propio scroll */
+.ui-dialogo--completo {
+  width: min(100% - var(--space-4), var(--content-max));
+  max-width: none;
+  height: calc(100dvh - var(--space-4));
+  max-height: none;
+  padding: var(--space-2) 0 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Sin esto, el scroll sobre el fondo mueve la pantalla de atrás */
+.ui-dialogo--completo::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.ui-dialogo--completo[open] {
+  gap: var(--space-2);
+}
+
+.ui-dialogo--completo .ui-dialogo__encabezado {
+  padding-inline: var(--space-4) var(--space-2);
+}
+
+.ui-dialogo--completo .ui-dialogo__cuerpo {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
