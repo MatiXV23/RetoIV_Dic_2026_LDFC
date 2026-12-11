@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 96 1180 1398" width="1180" height="1398" font-family="Montserrat, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title>Diagrama de flujo: tramitar una protesta según el estatuto</title>
+  <style>
+    .carril { fill: #FFFFFF; stroke: #DADCE9; stroke-width: 1.6; }
+    .carril-sis { fill: #F1F0FF; stroke: #03033A; stroke-width: 1.6; }
+    .carril-etq { fill: #FF6600; font-size: 18px; font-weight: 700; text-anchor: middle; }
+    .paso { fill: #FFFFFF; stroke: #B9BBD3; stroke-width: 1.6; }
+    .paso-pend { fill: #FFFFFF; stroke: #9A9CB8; stroke-width: 1.6; stroke-dasharray: 7 5; }
+    .decision { fill: #FFFFFF; stroke: #03033A; stroke-width: 1.6; stroke-linejoin: round; }
+    .extremo { fill: #03033A; }
+    .texto, .texto-dec, .texto-ext { fill: #03033A; font-size: 16px; text-anchor: middle; }
+    .texto-dec, .texto-ext { font-weight: 700; }
+    .texto-ext { fill: #FFFFFF; }
+    .linea, .linea-pend { fill: none; stroke: #4F5B73; stroke-width: 1.8; stroke-linejoin: round; }
+    .linea-pend { stroke-dasharray: 7 5; }
+    .etq { fill: #03033A; font-size: 16px; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto" preserveAspectRatio="none">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#4F5B73"/>
+    </marker>
+  </defs>
+
+  <rect y="96" width="1180" height="1398" fill="#FFFFFF"/>
+
+  <!-- Carriles: quién hace cada paso -->
+  <rect class="carril" x="24" y="120" width="277" height="1350" rx="14"/>
+  <text class="carril-etq" x="162" y="152">DELEGADO QUE PROTESTA</text>
+  <rect class="carril" x="309" y="120" width="277" height="1350" rx="14"/>
+  <text class="carril-etq" x="447" y="152">CONSEJO SUPERIOR</text>
+  <rect class="carril" x="594" y="120" width="277" height="1350" rx="14"/>
+  <text class="carril-etq" x="732" y="152">DELEGADO PROTESTADO</text>
+  <rect class="carril" x="879" y="120" width="277" height="1350" rx="14"/>
+  <text class="carril-etq" x="1017" y="152">TRIBUNAL ARBITRAL</text>
+
+  <!-- Presentación (art. 73 y 74) -->
+  <rect class="extremo" x="107" y="185" width="110" height="42" rx="21"/>
+  <text class="texto-ext" x="162" y="212">Inicio</text>
+  <rect class="paso" x="42" y="264" width="240" height="72" rx="8"/>
+  <text class="texto" x="162" y="295">Protesta al terminar el</text>
+  <text class="texto" x="162" y="317">partido, ante la terna</text>
+  <path class="linea" d="M162 227 V262" marker-end="url(#flecha)"/>
+  <rect class="paso" x="42" y="393" width="240" height="94" rx="8"/>
+  <text class="texto" x="162" y="424">Acusa en la primera</text>
+  <text class="texto" x="162" y="446">sesión del Consejo</text>
+  <text class="texto" x="162" y="468">Superior</text>
+  <path class="linea" d="M162 336 V393" marker-end="url(#flecha)"/>
+  <rect class="paso" x="42" y="544" width="240" height="72" rx="8"/>
+  <text class="texto" x="162" y="575">Paga 1 UM de</text>
+  <text class="texto" x="162" y="597">derecho de protesta</text>
+  <path class="linea" d="M162 487 V542" marker-end="url(#flecha)"/>
+  <polygon class="decision" points="162,658 280,720 162,782 44,720"/>
+  <text class="texto-dec" x="162" y="715">¿Acusó por</text>
+  <text class="texto-dec" x="162" y="737">escrito?</text>
+  <path class="linea" d="M162 616 V656" marker-end="url(#flecha)"/>
+  <polygon class="decision" points="162,798 280,860 162,922 44,860"/>
+  <text class="texto-dec" x="162" y="844">¿Lo presentó</text>
+  <text class="texto-dec" x="162" y="866">hasta la</text>
+  <text class="texto-dec" x="162" y="888">2.ª sesión?</text>
+  <path class="linea" d="M162 782 V796" marker-end="url(#flecha)"/>
+  <text class="etq" x="148" y="794" text-anchor="end">No</text>
+
+  <!-- Estudio y fallo (art. 39 a 41 y 75) -->
+  <rect class="paso" x="327" y="813" width="240" height="94" rx="8"/>
+  <text class="texto" x="447" y="844">El presidente o el</text>
+  <text class="texto" x="447" y="866">secretario la pasa</text>
+  <text class="texto" x="447" y="888">al Tribunal</text>
+  <path class="linea" d="M280 720 H447 V811" marker-end="url(#flecha)"/>
+  <text class="etq" x="296" y="708" text-anchor="start">Sí</text>
+  <path class="linea" d="M280 860 H325" marker-end="url(#flecha)"/>
+  <text class="etq" x="302" y="848" text-anchor="middle">Sí</text>
+  <rect class="paso" x="612" y="813" width="240" height="94" rx="8"/>
+  <text class="texto" x="732" y="844">Presenta su descargo</text>
+  <text class="texto" x="732" y="866">en 48 h al Consejo</text>
+  <text class="texto" x="732" y="888">Directivo</text>
+  <path class="linea" d="M567 860 H610" marker-end="url(#flecha)"/>
+  <rect class="paso" x="897" y="824" width="240" height="72" rx="8"/>
+  <text class="texto" x="1017" y="855">Estudia el caso</text>
+  <text class="texto" x="1017" y="877">y las pruebas</text>
+  <path class="linea" d="M852 860 H895" marker-end="url(#flecha)"/>
+  <polygon class="decision" points="1017,948 1135,1010 1017,1072 899,1010"/>
+  <text class="texto-dec" x="1017" y="1005">¿Falló en</text>
+  <text class="texto-dec" x="1017" y="1027">14 días?</text>
+  <path class="linea" d="M1017 896 V946" marker-end="url(#flecha)"/>
+  <rect class="paso" x="327" y="974" width="240" height="72" rx="8"/>
+  <text class="texto" x="447" y="1005">Falla el Consejo con</text>
+  <text class="texto" x="447" y="1027">2/3 de los presentes</text>
+  <path class="linea" d="M899 1010 H569" marker-end="url(#flecha)"/>
+  <text class="etq" x="882" y="998" text-anchor="end">No</text>
+  <path class="linea" d="M1017 1072 V1090 H449" marker-end="url(#flecha)"/>
+  <text class="etq" x="1029" y="1088" text-anchor="start">Sí</text>
+
+  <!-- Resultado (art. 74 b) -->
+  <polygon class="decision" points="447,1128 565,1190 447,1252 329,1190"/>
+  <text class="texto-dec" x="447" y="1185">¿Prospera la</text>
+  <text class="texto-dec" x="447" y="1207">protesta?</text>
+  <path class="linea" d="M447 1046 V1126" marker-end="url(#flecha)"/>
+  <rect class="paso" x="42" y="963" width="240" height="94" rx="8"/>
+  <text class="texto" x="162" y="994">Pierde la UM:</text>
+  <text class="texto" x="162" y="1016">la protesta</text>
+  <text class="texto" x="162" y="1038">no prospera</text>
+  <path class="linea" d="M162 922 V961" marker-end="url(#flecha)"/>
+  <text class="etq" x="148" y="944" text-anchor="end">No</text>
+  <path class="linea" d="M329 1190 H252 V1059" marker-end="url(#flecha)"/>
+  <text class="etq" x="312" y="1178" text-anchor="end">No</text>
+  <rect class="paso" x="327" y="1284" width="240" height="72" rx="8"/>
+  <text class="texto" x="447" y="1315">Devuelve la UM</text>
+  <text class="texto" x="447" y="1337">y aplica el fallo</text>
+  <path class="linea" d="M447 1252 V1282" marker-end="url(#flecha)"/>
+  <text class="etq" x="433" y="1272" text-anchor="end">Sí</text>
+  <rect class="extremo" x="392" y="1399" width="110" height="42" rx="21"/>
+  <text class="texto-ext" x="447" y="1426">Fin</text>
+  <path class="linea" d="M447 1356 V1397" marker-end="url(#flecha)"/>
+  <path class="linea" d="M162 1059 V1420 H390" marker-end="url(#flecha)"/>
+</svg>

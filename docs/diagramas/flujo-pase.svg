@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 96 1180 978" width="1180" height="978" font-family="Montserrat, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title>Diagrama de flujo: gestionar un pase</title>
+  <style>
+    .carril { fill: #FFFFFF; stroke: #DADCE9; stroke-width: 1.6; }
+    .carril-sis { fill: #F1F0FF; stroke: #03033A; stroke-width: 1.6; }
+    .carril-etq { fill: #FF6600; font-size: 18px; font-weight: 700; text-anchor: middle; }
+    .paso { fill: #FFFFFF; stroke: #B9BBD3; stroke-width: 1.6; }
+    .paso-pend { fill: #FFFFFF; stroke: #9A9CB8; stroke-width: 1.6; stroke-dasharray: 7 5; }
+    .decision { fill: #FFFFFF; stroke: #03033A; stroke-width: 1.6; stroke-linejoin: round; }
+    .extremo { fill: #03033A; }
+    .texto, .texto-dec, .texto-ext { fill: #03033A; font-size: 16px; text-anchor: middle; }
+    .texto-dec, .texto-ext { font-weight: 700; }
+    .texto-ext { fill: #FFFFFF; }
+    .linea, .linea-pend { fill: none; stroke: #4F5B73; stroke-width: 1.8; stroke-linejoin: round; }
+    .linea-pend { stroke-dasharray: 7 5; }
+    .etq { fill: #03033A; font-size: 16px; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto" preserveAspectRatio="none">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#4F5B73"/>
+    </marker>
+  </defs>
+
+  <rect y="96" width="1180" height="978" fill="#FFFFFF"/>
+
+  <!-- Carriles: quién hace cada paso -->
+  <rect class="carril" x="24" y="120" width="300" height="930" rx="14"/>
+  <text class="carril-etq" x="174" y="152">DELEGADO</text>
+  <rect class="carril-sis" x="332" y="120" width="516" height="930" rx="14"/>
+  <text class="carril-etq" x="590" y="152">SISTEMA</text>
+  <rect class="carril" x="856" y="120" width="300" height="930" rx="14"/>
+  <text class="carril-etq" x="1006" y="152">CUERPO NEUTRAL</text>
+  <rect class="extremo" x="119" y="185" width="110" height="42" rx="21"/>
+  <text class="texto-ext" x="174" y="212">Inicio</text>
+  <rect class="paso" x="46" y="264" width="256" height="72" rx="8"/>
+  <text class="texto" x="174" y="295">Elige al jugador y el</text>
+  <text class="texto" x="174" y="317">equipo de destino</text>
+  <path class="linea" d="M174 227 V262" marker-end="url(#flecha)"/>
+  <polygon class="decision" points="466,238 590,300 466,362 342,300"/>
+  <text class="texto-dec" x="466" y="284">¿Período abierto</text>
+  <text class="texto-dec" x="466" y="306">y cumple el</text>
+  <text class="texto-dec" x="466" y="328">reglamento?</text>
+  <path class="linea" d="M302 300 H340" marker-end="url(#flecha)"/>
+  <path class="linea" d="M466 238 V206 H262 V262" marker-end="url(#flecha)"/>
+  <text class="etq" x="478" y="222" text-anchor="start">No: muestra el motivo</text>
+  <rect class="paso" x="351" y="403" width="230" height="94" rx="8"/>
+  <text class="texto" x="466" y="434">Crea la inscripción</text>
+  <text class="texto" x="466" y="456">en el destino con el</text>
+  <text class="texto" x="466" y="478">número siguiente</text>
+  <path class="linea" d="M466 362 V401" marker-end="url(#flecha)"/>
+  <text class="etq" x="452" y="388" text-anchor="end">Sí</text>
+  <rect class="paso" x="351" y="543" width="230" height="94" rx="8"/>
+  <text class="texto" x="466" y="574">Da de baja la de</text>
+  <text class="texto" x="466" y="596">origen y genera el</text>
+  <text class="texto" x="466" y="618">cargo del pase</text>
+  <path class="linea" d="M466 497 V541" marker-end="url(#flecha)"/>
+  <rect class="paso" x="351" y="694" width="230" height="72" rx="8"/>
+  <text class="texto" x="466" y="725">Le mantiene sus</text>
+  <text class="texto" x="466" y="747">sanciones y amarillas</text>
+  <path class="linea" d="M466 637 V692" marker-end="url(#flecha)"/>
+  <rect class="paso" x="878" y="694" width="256" height="72" rx="8"/>
+  <text class="texto" x="1006" y="725">Valida la firma y</text>
+  <text class="texto" x="1006" y="747">registra el cobro</text>
+  <path class="linea" d="M583 730 H876" marker-end="url(#flecha)"/>
+  <rect class="paso" x="613" y="834" width="210" height="72" rx="8"/>
+  <text class="texto" x="718" y="865">Recalcula la</text>
+  <text class="texto" x="718" y="887">habilitación</text>
+  <path class="linea" d="M1006 766 V870 H825" marker-end="url(#flecha)"/>
+  <rect class="extremo" x="663" y="969" width="110" height="42" rx="21"/>
+  <text class="texto-ext" x="718" y="996">Fin</text>
+  <path class="linea" d="M718 906 V967" marker-end="url(#flecha)"/>
+</svg>

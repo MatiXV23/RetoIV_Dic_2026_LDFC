@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 96 1180 1358" width="1180" height="1358" font-family="Montserrat, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title>Diagrama de flujo: registrar una sanción y seguir su cumplimiento</title>
+  <style>
+    .carril { fill: #FFFFFF; stroke: #DADCE9; stroke-width: 1.6; }
+    .carril-sis { fill: #F1F0FF; stroke: #03033A; stroke-width: 1.6; }
+    .carril-etq { fill: #FF6600; font-size: 18px; font-weight: 700; text-anchor: middle; }
+    .paso { fill: #FFFFFF; stroke: #B9BBD3; stroke-width: 1.6; }
+    .paso-pend { fill: #FFFFFF; stroke: #9A9CB8; stroke-width: 1.6; stroke-dasharray: 7 5; }
+    .decision { fill: #FFFFFF; stroke: #03033A; stroke-width: 1.6; stroke-linejoin: round; }
+    .extremo { fill: #03033A; }
+    .texto, .texto-dec, .texto-ext { fill: #03033A; font-size: 16px; text-anchor: middle; }
+    .texto-dec, .texto-ext { font-weight: 700; }
+    .texto-ext { fill: #FFFFFF; }
+    .linea, .linea-pend { fill: none; stroke: #4F5B73; stroke-width: 1.8; stroke-linejoin: round; }
+    .linea-pend { stroke-dasharray: 7 5; }
+    .etq { fill: #03033A; font-size: 16px; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto" preserveAspectRatio="none">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#4F5B73"/>
+    </marker>
+  </defs>
+
+  <rect y="96" width="1180" height="1358" fill="#FFFFFF"/>
+
+  <!-- Carriles: quién hace cada paso -->
+  <rect class="carril" x="24" y="120" width="300" height="1310" rx="14"/>
+  <text class="carril-etq" x="174" y="152">CUERPO NEUTRAL</text>
+  <rect class="carril-sis" x="332" y="120" width="516" height="1310" rx="14"/>
+  <text class="carril-etq" x="590" y="152">SISTEMA</text>
+  <rect class="carril" x="856" y="120" width="300" height="1310" rx="14"/>
+  <text class="carril-etq" x="1006" y="152">TRIBUNAL DE PENAS</text>
+
+  <!-- Origen de la sanción -->
+  <rect class="extremo" x="119" y="185" width="110" height="42" rx="21"/>
+  <text class="texto-ext" x="174" y="212">Inicio</text>
+  <polygon class="decision" points="174,250 298,312 174,374 50,312"/>
+  <text class="texto-dec" x="174" y="296">¿Sale del</text>
+  <text class="texto-dec" x="174" y="318">formulario</text>
+  <text class="texto-dec" x="174" y="340">arbitral?</text>
+  <path class="linea" d="M174 227 V248" marker-end="url(#flecha)"/>
+  <rect class="paso" x="361" y="276" width="210" height="72" rx="8"/>
+  <text class="texto" x="466" y="307">Genera la sanción</text>
+  <text class="texto" x="466" y="329">automática</text>
+  <path class="linea" d="M298 312 H359" marker-end="url(#flecha)"/>
+  <text class="etq" x="330" y="300" text-anchor="middle">Sí</text>
+  <rect class="paso" x="46" y="423" width="256" height="94" rx="8"/>
+  <text class="texto" x="174" y="454">Carga la sanción en la</text>
+  <text class="texto" x="174" y="476">ficha del jugador</text>
+  <text class="texto" x="174" y="498">o en Equipos</text>
+  <path class="linea" d="M174 374 V421" marker-end="url(#flecha)"/>
+  <text class="etq" x="160" y="404" text-anchor="end">No</text>
+  <rect class="paso" x="361" y="434" width="210" height="72" rx="8"/>
+  <text class="texto" x="466" y="465">Guarda la sanción</text>
+  <text class="texto" x="466" y="487">como vigente</text>
+  <path class="linea" d="M466 348 V432" marker-end="url(#flecha)"/>
+  <path class="linea" d="M302 470 H359" marker-end="url(#flecha)"/>
+
+  <!-- Roja: pena definitiva del Tribunal -->
+  <polygon class="decision" points="466,548 580,610 466,672 352,610"/>
+  <text class="texto-dec" x="466" y="594">¿Es una</text>
+  <text class="texto-dec" x="466" y="616">suspensión</text>
+  <text class="texto-dec" x="466" y="638">por roja?</text>
+  <path class="linea" d="M466 506 V546" marker-end="url(#flecha)"/>
+  <rect class="paso" x="878" y="574" width="256" height="72" rx="8"/>
+  <text class="texto" x="1006" y="605">Fija la pena</text>
+  <text class="texto" x="1006" y="627">definitiva</text>
+  <path class="linea" d="M580 610 H876" marker-end="url(#flecha)"/>
+  <text class="etq" x="598" y="598" text-anchor="start">Sí</text>
+  <rect class="paso" x="613" y="684" width="210" height="72" rx="8"/>
+  <text class="texto" x="718" y="715">Reemplaza las fechas</text>
+  <text class="texto" x="718" y="737">por las del fallo</text>
+  <path class="linea" d="M1006 646 V720 H825" marker-end="url(#flecha)"/>
+  <text class="etq" x="1018" y="680" text-anchor="start">Lo carga el</text>
+  <text class="etq" x="1018" y="700" text-anchor="start">cuerpo neutral</text>
+  <path class="linea" d="M718 756 V790 H468" marker-end="url(#flecha)"/>
+  <path class="linea" d="M466 672 V808" marker-end="url(#flecha)"/>
+  <text class="etq" x="452" y="700" text-anchor="end">No</text>
+
+  <!-- Multa -->
+  <polygon class="decision" points="466,808 580,870 466,932 352,870"/>
+  <text class="texto-dec" x="466" y="865">¿Es una</text>
+  <text class="texto-dec" x="466" y="887">multa?</text>
+  <rect class="paso" x="613" y="823" width="210" height="94" rx="8"/>
+  <text class="texto" x="718" y="854">Genera el cargo al</text>
+  <text class="texto" x="718" y="876">equipo, que se</text>
+  <text class="texto" x="718" y="898">cobra en Pagos</text>
+  <path class="linea" d="M580 870 H611" marker-end="url(#flecha)"/>
+  <text class="etq" x="596" y="856" text-anchor="middle">Sí</text>
+
+  <!-- Cumplimiento -->
+  <rect class="paso" x="351" y="973" width="230" height="94" rx="8"/>
+  <text class="texto" x="466" y="1004">Descuenta una fecha</text>
+  <text class="texto" x="466" y="1026">por partido jugado</text>
+  <text class="texto" x="466" y="1048">(no los suspendidos)</text>
+  <path class="linea" d="M466 932 V971" marker-end="url(#flecha)"/>
+  <text class="etq" x="452" y="958" text-anchor="end">No</text>
+  <polygon class="decision" points="466,1108 580,1170 466,1232 352,1170"/>
+  <text class="texto-dec" x="466" y="1165">¿Quedan fechas</text>
+  <text class="texto-dec" x="466" y="1187">pendientes?</text>
+  <path class="linea" d="M466 1067 V1106" marker-end="url(#flecha)"/>
+  <path class="linea" d="M352 1170 H300 V1020 H349" marker-end="url(#flecha)"/>
+  <text class="etq" x="292" y="1090" text-anchor="end">Sí: sigue vigente</text>
+  <text class="etq" x="292" y="1110" text-anchor="end">y no está habilitado</text>
+  <rect class="paso" x="351" y="1264" width="230" height="72" rx="8"/>
+  <text class="texto" x="466" y="1306">Queda cumplida</text>
+  <path class="linea" d="M466 1232 V1262" marker-end="url(#flecha)"/>
+  <text class="etq" x="452" y="1252" text-anchor="end">No</text>
+  <path class="linea" d="M718 917 V1300 H583" marker-end="url(#flecha)"/>
+  <text class="etq" x="730" y="1120" text-anchor="start">Al pagarse</text>
+  <rect class="extremo" x="411" y="1363" width="110" height="42" rx="21"/>
+  <text class="texto-ext" x="466" y="1390">Fin</text>
+  <path class="linea" d="M466 1336 V1361" marker-end="url(#flecha)"/>
+</svg>

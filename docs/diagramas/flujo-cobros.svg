@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 96 1180 1238" width="1180" height="1238" font-family="Montserrat, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title>Diagrama de flujo: registrar cobros y deudas</title>
+  <style>
+    .carril { fill: #FFFFFF; stroke: #DADCE9; stroke-width: 1.6; }
+    .carril-sis { fill: #F1F0FF; stroke: #03033A; stroke-width: 1.6; }
+    .carril-etq { fill: #FF6600; font-size: 18px; font-weight: 700; text-anchor: middle; }
+    .paso { fill: #FFFFFF; stroke: #B9BBD3; stroke-width: 1.6; }
+    .paso-pend { fill: #FFFFFF; stroke: #9A9CB8; stroke-width: 1.6; stroke-dasharray: 7 5; }
+    .decision { fill: #FFFFFF; stroke: #03033A; stroke-width: 1.6; stroke-linejoin: round; }
+    .extremo { fill: #03033A; }
+    .texto, .texto-dec, .texto-ext { fill: #03033A; font-size: 16px; text-anchor: middle; }
+    .texto-dec, .texto-ext { font-weight: 700; }
+    .texto-ext { fill: #FFFFFF; }
+    .linea, .linea-pend { fill: none; stroke: #4F5B73; stroke-width: 1.8; stroke-linejoin: round; }
+    .linea-pend { stroke-dasharray: 7 5; }
+    .etq { fill: #03033A; font-size: 16px; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto" preserveAspectRatio="none">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#4F5B73"/>
+    </marker>
+  </defs>
+
+  <rect y="96" width="1180" height="1238" fill="#FFFFFF"/>
+
+  <!-- Carriles: quién hace cada paso -->
+  <rect class="carril" x="24" y="120" width="300" height="1190" rx="14"/>
+  <text class="carril-etq" x="174" y="152">CUERPO NEUTRAL</text>
+  <rect class="carril-sis" x="332" y="120" width="516" height="1190" rx="14"/>
+  <text class="carril-etq" x="590" y="152">SISTEMA</text>
+  <rect class="carril" x="856" y="120" width="300" height="1190" rx="14"/>
+  <text class="carril-etq" x="1006" y="152">DELEGADO</text>
+
+  <!-- Cargo y deuda -->
+  <rect class="extremo" x="411" y="185" width="110" height="42" rx="21"/>
+  <text class="texto-ext" x="466" y="212">Inicio</text>
+  <rect class="paso" x="351" y="253" width="230" height="94" rx="8"/>
+  <text class="texto" x="466" y="284">Genera un cargo:</text>
+  <text class="texto" x="466" y="306">inscripción, pase</text>
+  <text class="texto" x="466" y="328">o multa</text>
+  <path class="linea" d="M466 227 V251" marker-end="url(#flecha)"/>
+  <rect class="paso" x="351" y="403" width="230" height="94" rx="8"/>
+  <text class="texto" x="466" y="434">Lo suma a la deuda</text>
+  <text class="texto" x="466" y="456">del jugador o del</text>
+  <text class="texto" x="466" y="478">equipo y no lo habilita</text>
+  <path class="linea" d="M466 347 V401" marker-end="url(#flecha)"/>
+  <rect class="paso" x="878" y="414" width="256" height="72" rx="8"/>
+  <text class="texto" x="1006" y="445">Ve el motivo en</text>
+  <text class="texto" x="1006" y="467">Mi equipo o en la ficha</text>
+  <path class="linea" d="M583 450 H876" marker-end="url(#flecha)"/>
+  <rect class="paso" x="878" y="544" width="256" height="72" rx="8"/>
+  <text class="texto" x="1006" y="586">Paga en la liga</text>
+  <path class="linea" d="M1006 486 V542" marker-end="url(#flecha)"/>
+
+  <!-- Cobro -->
+  <rect class="paso" x="46" y="544" width="256" height="72" rx="8"/>
+  <text class="texto" x="174" y="575">Registra el cobro:</text>
+  <text class="texto" x="174" y="597">cargo, monto y fecha</text>
+  <path class="linea" d="M876 580 H304" marker-end="url(#flecha)"/>
+  <polygon class="decision" points="466,678 590,740 466,802 342,740"/>
+  <text class="texto-dec" x="466" y="724">¿Monto válido</text>
+  <text class="texto-dec" x="466" y="746">y no supera</text>
+  <text class="texto-dec" x="466" y="768">el saldo?</text>
+  <path class="linea" d="M174 616 V740 H340" marker-end="url(#flecha)"/>
+  <path class="linea" d="M466 678 V650 H262 V618" marker-end="url(#flecha)"/>
+  <text class="etq" x="452" y="668" text-anchor="end">No</text>
+  <rect class="paso" x="351" y="854" width="230" height="72" rx="8"/>
+  <text class="texto" x="466" y="885">Guarda el ingreso</text>
+  <text class="texto" x="466" y="907">asociado al cargo</text>
+  <path class="linea" d="M466 802 V852" marker-end="url(#flecha)"/>
+  <text class="etq" x="452" y="830" text-anchor="end">Sí</text>
+  <polygon class="decision" points="466,968 580,1030 466,1092 352,1030"/>
+  <text class="texto-dec" x="466" y="1025">¿Quedó saldo</text>
+  <text class="texto-dec" x="466" y="1047">pendiente?</text>
+  <path class="linea" d="M466 926 V966" marker-end="url(#flecha)"/>
+  <rect class="paso" x="613" y="994" width="210" height="72" rx="8"/>
+  <text class="texto" x="718" y="1025">Pago parcial:</text>
+  <text class="texto" x="718" y="1047">sigue la deuda</text>
+  <path class="linea" d="M580 1030 H611" marker-end="url(#flecha)"/>
+  <text class="etq" x="596" y="1016" text-anchor="middle">Sí</text>
+  <path class="linea" d="M718 994 V582" marker-end="url(#flecha)"/>
+  <rect class="paso" x="351" y="1123" width="230" height="94" rx="8"/>
+  <text class="texto" x="466" y="1154">Salda el cargo y</text>
+  <text class="texto" x="466" y="1176">recalcula la</text>
+  <text class="texto" x="466" y="1198">habilitación</text>
+  <path class="linea" d="M466 1092 V1121" marker-end="url(#flecha)"/>
+  <text class="etq" x="452" y="1112" text-anchor="end">No</text>
+  <rect class="extremo" x="411" y="1241" width="110" height="42" rx="21"/>
+  <text class="texto-ext" x="466" y="1268">Fin</text>
+  <path class="linea" d="M466 1217 V1239" marker-end="url(#flecha)"/>
+</svg>

@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 96 1180 1398" width="1180" height="1398" font-family="Montserrat, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title>Diagrama de flujo: inscribir a un jugador en la lista de buena fe</title>
+  <style>
+    .carril { fill: #FFFFFF; stroke: #DADCE9; stroke-width: 1.6; }
+    .carril-sis { fill: #F1F0FF; stroke: #03033A; stroke-width: 1.6; }
+    .carril-etq { fill: #FF6600; font-size: 18px; font-weight: 700; text-anchor: middle; }
+    .paso { fill: #FFFFFF; stroke: #B9BBD3; stroke-width: 1.6; }
+    .paso-pend { fill: #FFFFFF; stroke: #9A9CB8; stroke-width: 1.6; stroke-dasharray: 7 5; }
+    .decision { fill: #FFFFFF; stroke: #03033A; stroke-width: 1.6; stroke-linejoin: round; }
+    .extremo { fill: #03033A; }
+    .texto, .texto-dec, .texto-ext { fill: #03033A; font-size: 16px; text-anchor: middle; }
+    .texto-dec, .texto-ext { font-weight: 700; }
+    .texto-ext { fill: #FFFFFF; }
+    .linea, .linea-pend { fill: none; stroke: #4F5B73; stroke-width: 1.8; stroke-linejoin: round; }
+    .linea-pend { stroke-dasharray: 7 5; }
+    .etq { fill: #03033A; font-size: 16px; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto" preserveAspectRatio="none">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#4F5B73"/>
+    </marker>
+  </defs>
+
+  <rect y="96" width="1180" height="1398" fill="#FFFFFF"/>
+
+  <!-- Carriles: quién hace cada paso -->
+  <rect class="carril" x="24" y="120" width="300" height="1350" rx="14"/>
+  <text class="carril-etq" x="174" y="152">DELEGADO</text>
+  <rect class="carril-sis" x="332" y="120" width="516" height="1350" rx="14"/>
+  <text class="carril-etq" x="590" y="152">SISTEMA</text>
+  <rect class="carril" x="856" y="120" width="300" height="1350" rx="14"/>
+  <text class="carril-etq" x="1006" y="152">CUERPO NEUTRAL</text>
+
+  <!-- Datos del jugador -->
+  <rect class="extremo" x="119" y="185" width="110" height="42" rx="21"/>
+  <text class="texto-ext" x="174" y="212">Inicio</text>
+  <rect class="paso" x="46" y="264" width="256" height="72" rx="8"/>
+  <text class="texto" x="174" y="295">Toca Inscribir jugador</text>
+  <text class="texto" x="174" y="317">y escribe la cédula</text>
+  <path class="linea" d="M174 227 V262" marker-end="url(#flecha)"/>
+  <polygon class="decision" points="466,238 580,300 466,362 352,300"/>
+  <text class="texto-dec" x="466" y="284">¿Dígito</text>
+  <text class="texto-dec" x="466" y="306">verificador</text>
+  <text class="texto-dec" x="466" y="328">válido?</text>
+  <path class="linea" d="M302 300 H350" marker-end="url(#flecha)"/>
+  <path class="linea" d="M466 238 V206 H262 V262" marker-end="url(#flecha)"/>
+  <text class="etq" x="452" y="228" text-anchor="end">No</text>
+  <polygon class="decision" points="466,388 580,450 466,512 352,450"/>
+  <text class="texto-dec" x="466" y="445">¿Ya tiene ficha</text>
+  <text class="texto-dec" x="466" y="467">en la liga?</text>
+  <path class="linea" d="M466 362 V386" marker-end="url(#flecha)"/>
+  <text class="etq" x="452" y="380" text-anchor="end">Sí</text>
+  <rect class="paso" x="613" y="414" width="210" height="72" rx="8"/>
+  <text class="texto" x="718" y="456">Reutiliza sus datos</text>
+  <path class="linea" d="M580 450 H611" marker-end="url(#flecha)"/>
+  <text class="etq" x="596" y="436" text-anchor="middle">Sí</text>
+  <rect class="paso" x="46" y="414" width="256" height="72" rx="8"/>
+  <text class="texto" x="174" y="445">Carga nombre, apellido</text>
+  <text class="texto" x="174" y="467">y nacimiento</text>
+  <path class="linea" d="M352 450 H304" marker-end="url(#flecha)"/>
+  <text class="etq" x="328" y="436" text-anchor="middle">No</text>
+
+  <!-- Cupo y validaciones -->
+  <rect class="paso" x="46" y="604" width="256" height="72" rx="8"/>
+  <text class="texto" x="174" y="635">Elige el cupo y</text>
+  <text class="texto" x="174" y="657">la procedencia</text>
+  <path class="linea" d="M174 486 V602" marker-end="url(#flecha)"/>
+  <path class="linea" d="M718 486 V530 H176" marker-end="url(#flecha)"/>
+  <polygon class="decision" points="466,578 590,640 466,702 342,640"/>
+  <text class="texto-dec" x="466" y="624">¿Cumple plazo,</text>
+  <text class="texto-dec" x="466" y="646">cupo y no está</text>
+  <text class="texto-dec" x="466" y="668">en otra lista?</text>
+  <path class="linea" d="M302 640 H340" marker-end="url(#flecha)"/>
+  <path class="linea" d="M466 578 V556 H262 V602" marker-end="url(#flecha)"/>
+  <text class="etq" x="478" y="572" text-anchor="start">No: muestra el motivo</text>
+  <rect class="paso" x="351" y="753" width="230" height="94" rx="8"/>
+  <text class="texto" x="466" y="784">Inscribe con número</text>
+  <text class="texto" x="466" y="806">automático y genera el</text>
+  <text class="texto" x="466" y="828">cargo de inscripción</text>
+  <path class="linea" d="M466 702 V751" marker-end="url(#flecha)"/>
+  <text class="etq" x="452" y="734" text-anchor="end">Sí</text>
+
+  <!-- Documentación -->
+  <rect class="paso" x="46" y="764" width="256" height="72" rx="8"/>
+  <text class="texto" x="174" y="795">Presenta cédula,</text>
+  <text class="texto" x="174" y="817">foto y firma</text>
+  <path class="linea" d="M349 800 H304" marker-end="url(#flecha)"/>
+  <rect class="paso" x="878" y="884" width="256" height="72" rx="8"/>
+  <text class="texto" x="1006" y="915">Valida la documentación,</text>
+  <text class="texto" x="1006" y="937">de a una o toda la lista</text>
+  <path class="linea" d="M174 836 V920 H876" marker-end="url(#flecha)"/>
+  <rect class="paso" x="613" y="1014" width="210" height="72" rx="8"/>
+  <text class="texto" x="718" y="1045">Recalcula la</text>
+  <text class="texto" x="718" y="1067">habilitación</text>
+  <path class="linea" d="M1006 956 V1050 H825" marker-end="url(#flecha)"/>
+  <polygon class="decision" points="718,1138 832,1200 718,1262 604,1200"/>
+  <text class="texto-dec" x="718" y="1195">¿Todo validado</text>
+  <text class="texto-dec" x="718" y="1217">y sin deuda?</text>
+  <path class="linea" d="M718 1086 V1136" marker-end="url(#flecha)"/>
+  <rect class="paso" x="361" y="1164" width="210" height="72" rx="8"/>
+  <text class="texto" x="466" y="1195">No habilitado hasta</text>
+  <text class="texto" x="466" y="1217">que complete o pague</text>
+  <path class="linea" d="M604 1200 H573" marker-end="url(#flecha)"/>
+  <text class="etq" x="590" y="1186" text-anchor="middle">No</text>
+  <rect class="paso" x="613" y="1304" width="210" height="72" rx="8"/>
+  <text class="texto" x="718" y="1346">Queda habilitado</text>
+  <path class="linea" d="M718 1262 V1302" marker-end="url(#flecha)"/>
+  <text class="etq" x="704" y="1290" text-anchor="end">Sí</text>
+  <rect class="extremo" x="411" y="1399" width="110" height="42" rx="21"/>
+  <text class="texto-ext" x="466" y="1426">Fin</text>
+  <path class="linea" d="M466 1236 V1397" marker-end="url(#flecha)"/>
+  <path class="linea" d="M718 1376 V1420 H523" marker-end="url(#flecha)"/>
+</svg>

@@ -131,7 +131,7 @@ flowchart LR
 
 ### Diagrama de despliegue
 
-El diagrama muestra nodos lógicos, sin un proveedor de infraestructura definido. El cliente es el navegador del celular o la computadora del usuario. Solo el servidor web recibe tráfico de Internet: termina HTTPS, entrega la build de Angular y reenvía `/api` a la API. La API y la base de datos quedan en una red privada. El servidor web, la API y PostgreSQL pueden convivir en una misma máquina, cada uno en su contenedor.
+El diagrama muestra nodos lógicos, sin un proveedor de infraestructura definido. El cliente es el navegador del celular o la computadora del usuario. Solo el servidor web recibe tráfico de Internet: termina HTTPS, entrega la build de Angular y reenvía `/api` a la API. La API y la base de datos quedan en una red privada, y la API aplica la matriz de permisos a los datos personales (Ley 18.331). El servidor web, la API y PostgreSQL pueden convivir en una misma máquina, cada uno en su contenedor.
 
 En la primera versión solo se completan formularios: no se suben archivos ni imágenes. Por eso el almacenamiento de archivos aparece punteado, como posible expansión.
 

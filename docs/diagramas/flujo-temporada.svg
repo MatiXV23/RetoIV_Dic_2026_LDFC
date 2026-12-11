@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 96 1180 1318" width="1180" height="1318" font-family="Montserrat, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title>Diagrama de flujo: preparar la temporada</title>
+  <style>
+    .carril { fill: #FFFFFF; stroke: #DADCE9; stroke-width: 1.6; }
+    .carril-sis { fill: #F1F0FF; stroke: #03033A; stroke-width: 1.6; }
+    .carril-etq { fill: #FF6600; font-size: 18px; font-weight: 700; text-anchor: middle; }
+    .paso { fill: #FFFFFF; stroke: #B9BBD3; stroke-width: 1.6; }
+    .paso-pend { fill: #FFFFFF; stroke: #9A9CB8; stroke-width: 1.6; stroke-dasharray: 7 5; }
+    .decision { fill: #FFFFFF; stroke: #03033A; stroke-width: 1.6; stroke-linejoin: round; }
+    .extremo { fill: #03033A; }
+    .texto, .texto-dec, .texto-ext { fill: #03033A; font-size: 16px; text-anchor: middle; }
+    .texto-dec, .texto-ext { font-weight: 700; }
+    .texto-ext { fill: #FFFFFF; }
+    .linea, .linea-pend { fill: none; stroke: #4F5B73; stroke-width: 1.8; stroke-linejoin: round; }
+    .linea-pend { stroke-dasharray: 7 5; }
+    .etq { fill: #03033A; font-size: 16px; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto" preserveAspectRatio="none">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#4F5B73"/>
+    </marker>
+  </defs>
+
+  <rect y="96" width="1180" height="1318" fill="#FFFFFF"/>
+
+  <!-- Carriles: quién hace cada paso -->
+  <rect class="carril" x="24" y="120" width="300" height="1270" rx="14"/>
+  <text class="carril-etq" x="174" y="152">CUERPO NEUTRAL</text>
+  <rect class="carril-sis" x="332" y="120" width="824" height="1270" rx="14"/>
+  <text class="carril-etq" x="744" y="152">SISTEMA</text>
+
+  <!-- Temporada y parámetros -->
+  <rect class="extremo" x="119" y="185" width="110" height="42" rx="21"/>
+  <text class="texto-ext" x="174" y="212">Inicio</text>
+  <rect class="paso" x="46" y="264" width="256" height="72" rx="8"/>
+  <text class="texto" x="174" y="295">Crea la temporada:</text>
+  <text class="texto" x="174" y="317">año y fechas clave</text>
+  <path class="linea" d="M174 227 V262" marker-end="url(#flecha)"/>
+  <polygon class="decision" points="590,238 730,300 590,362 450,300"/>
+  <text class="texto-dec" x="590" y="295">¿Año nuevo y</text>
+  <text class="texto-dec" x="590" y="317">fechas en orden?</text>
+  <path class="linea" d="M302 300 H448" marker-end="url(#flecha)"/>
+  <path class="linea" d="M590 238 V206 H262 V262" marker-end="url(#flecha)"/>
+  <text class="etq" x="602" y="222" text-anchor="start">No: muestra los errores</text>
+  <rect class="paso" x="460" y="403" width="260" height="94" rx="8"/>
+  <text class="texto" x="590" y="434">Crea la temporada con</text>
+  <text class="texto" x="590" y="456">los montos y reglas</text>
+  <text class="texto" x="590" y="478">de la anterior</text>
+  <path class="linea" d="M590 362 V401" marker-end="url(#flecha)"/>
+  <text class="etq" x="576" y="388" text-anchor="end">Sí</text>
+  <polygon class="decision" points="590,538 730,600 590,662 450,600"/>
+  <text class="texto-dec" x="590" y="595">¿Trae los</text>
+  <text class="texto-dec" x="590" y="617">equipos?</text>
+  <path class="linea" d="M590 497 V536" marker-end="url(#flecha)"/>
+  <rect class="paso" x="800" y="564" width="260" height="72" rx="8"/>
+  <text class="texto" x="930" y="595">Copia los equipos</text>
+  <text class="texto" x="930" y="617">activos, sin posición</text>
+  <path class="linea" d="M730 600 H798" marker-end="url(#flecha)"/>
+  <text class="etq" x="764" y="586" text-anchor="middle">Sí</text>
+  <path class="linea" d="M930 636 V676 H592" marker-end="url(#flecha)"/>
+
+  <!-- Equipos -->
+  <rect class="paso" x="46" y="744" width="256" height="72" rx="8"/>
+  <text class="texto" x="174" y="775">Agrega o edita</text>
+  <text class="texto" x="174" y="797">los equipos</text>
+  <path class="linea" d="M590 662 V700 H174 V742" marker-end="url(#flecha)"/>
+  <text class="etq" x="576" y="690" text-anchor="end">No</text>
+  <polygon class="decision" points="590,718 730,780 590,842 450,780"/>
+  <text class="texto-dec" x="590" y="775">¿Es un equipo</text>
+  <text class="texto-dec" x="590" y="797">nuevo?</text>
+  <path class="linea" d="M302 780 H448" marker-end="url(#flecha)"/>
+  <rect class="paso" x="800" y="744" width="260" height="72" rx="8"/>
+  <text class="texto" x="930" y="775">Queda pendiente</text>
+  <text class="texto" x="930" y="797">de asamblea</text>
+  <path class="linea" d="M730 780 H798" marker-end="url(#flecha)"/>
+  <text class="etq" x="764" y="766" text-anchor="middle">Sí</text>
+  <path class="linea" d="M930 816 V856 H592" marker-end="url(#flecha)"/>
+
+  <!-- Fixture -->
+  <rect class="paso" x="46" y="903" width="256" height="94" rx="8"/>
+  <text class="texto" x="174" y="934">Agrega las ruedas:</text>
+  <text class="texto" x="174" y="956">Apertura, Clausura</text>
+  <text class="texto" x="174" y="978">y Liguilla</text>
+  <path class="linea" d="M590 842 V880 H174 V903" marker-end="url(#flecha)"/>
+  <text class="etq" x="576" y="870" text-anchor="end">No</text>
+  <polygon class="decision" points="174,1038 298,1100 174,1162 50,1100"/>
+  <text class="texto-dec" x="174" y="1084">¿Arma el</text>
+  <text class="texto-dec" x="174" y="1106">fixture</text>
+  <text class="texto-dec" x="174" y="1128">a mano?</text>
+  <path class="linea" d="M174 997 V1038" marker-end="url(#flecha)"/>
+  <rect class="paso" x="460" y="1053" width="260" height="94" rx="8"/>
+  <text class="texto" x="590" y="1084">Genera los cruces</text>
+  <text class="texto" x="590" y="1106">todos contra todos,</text>
+  <text class="texto" x="590" y="1128">una fecha por semana</text>
+  <path class="linea" d="M298 1100 H458" marker-end="url(#flecha)"/>
+  <text class="etq" x="378" y="1078" text-anchor="middle">No: carga</text>
+  <text class="etq" x="378" y="1124" text-anchor="middle">el sorteo</text>
+  <rect class="paso" x="46" y="1214" width="256" height="72" rx="8"/>
+  <text class="texto" x="174" y="1245">Carga fechas y</text>
+  <text class="texto" x="174" y="1267">partidos a mano</text>
+  <path class="linea" d="M174 1162 V1212" marker-end="url(#flecha)"/>
+  <text class="etq" x="160" y="1194" text-anchor="end">Sí</text>
+  <rect class="paso" x="460" y="1214" width="260" height="72" rx="8"/>
+  <text class="texto" x="590" y="1245">Deja los partidos</text>
+  <text class="texto" x="590" y="1267">sin programar</text>
+  <path class="linea" d="M590 1147 V1212" marker-end="url(#flecha)"/>
+  <path class="linea" d="M302 1250 H458" marker-end="url(#flecha)"/>
+  <rect class="extremo" x="535" y="1319" width="110" height="42" rx="21"/>
+  <text class="texto-ext" x="590" y="1346">Fin</text>
+  <path class="linea" d="M590 1286 V1317" marker-end="url(#flecha)"/>
+</svg>

@@ -511,6 +511,70 @@ erDiagram
 
 El legajo puede estar incompleto durante la carga. Se conserva como máximo una planilla por equipo del encuentro y un formulario arbitral. La confirmación de firmas y del procedimiento de corrección queda en C-13.
 
+## Diagramas de flujo
+
+Cada diagrama separa en carriles quién hace cada paso. Están ordenados por su peso en los [problemas principales](02-analisis-del-negocio.md#orden-de-mejora).
+
+### Partido
+
+Recorre un partido desde su programación hasta la tabla y las sanciones. La planilla y el formulario arbitral se pueden cargar en cualquier orden; el diagrama sigue el de [CU-05](#cu-05-completar-legajo-y-derivar-estadísticas). Las sanciones automáticas siguen el estatuto (art. 70 y 71): cada roja suspende hasta el fallo del Tribunal de Penas, 5 amarillas suspenden una fecha (2 en la Liguilla) y cada 5 expulsados el equipo recibe una multa (3 en la Liguilla). Falta confirmar quién valida y corrige los formularios (C-13).
+
+![Diagrama de flujo de un partido](diagramas/flujo-partido.svg)
+
+### Habilitación de un jugador
+
+Aplica la [regla de habilitación](03-ingenieria-de-requisitos.md#regla-de-habilitación) a la fecha del partido. Revisa todas las condiciones y junta los motivos, salvo que el jugador no esté en la lista: ahí corta enseguida.
+
+![Diagrama de flujo de la habilitación de un jugador](diagramas/flujo-habilitacion.svg)
+
+### Sanción
+
+Sigue una sanción desde que se genera hasta que se cumple. Las sanciones del formulario arbitral salen solas; las demás las carga el cuerpo neutral en la ficha del jugador o en Equipos. La pena definitiva de una roja la fija el Tribunal de Penas y la registra el cuerpo neutral. Una multa se cumple al pagarse. Falta confirmar si las fechas pendientes pasan a la temporada siguiente (C-12).
+
+![Diagrama de flujo de una sanción](diagramas/flujo-sancion.svg)
+
+### Inscripción
+
+Recorre una inscripción en la lista de buena fe, desde la cédula hasta la habilitación. El número de la lista se asigna solo. El jugador queda inscripto aunque falte la documentación o el pago, pero no está habilitado hasta completarlos.
+
+![Diagrama de flujo de una inscripción](diagramas/flujo-inscripcion.svg)
+
+### Cobros y deudas
+
+Muestra cómo un cargo se vuelve deuda y cómo se salda. Cada cobro se registra contra un cargo y admite pagos parciales. El monto de la confirmación de los equipos sigue sin definir (C-14).
+
+![Diagrama de flujo de cobros y deudas](diagramas/flujo-cobros.svg)
+
+### Resultados e historial
+
+Muestra las consultas que se apoyan en lo que se cargó en cada partido. Una temporada anterior queda solo para consulta. La tabla desempata por diferencia de gol hasta confirmar el art. 83 del reglamento (C-27).
+
+![Diagrama de flujo de la consulta de resultados e historial](diagramas/flujo-historial.svg)
+
+### Pase
+
+Sigue un pase tal como lo resuelve la demo: se aplica al confirmar, sin un paso de aprobación como el de [CU-04](#cu-04-gestionar-pase). La validación revisa el período, la lista de destino, el descarte, el cupo y los topes. Las sanciones acompañan al jugador.
+
+![Diagrama de flujo de un pase](diagramas/flujo-pase.svg)
+
+### Preparar la temporada
+
+Recorre el armado de una temporada: parámetros, equipos y fixture. Un equipo nuevo queda pendiente hasta que lo apruebe la asamblea (C-23). La plantilla genera los cruces todos contra todos a partir del sorteo.
+
+![Diagrama de flujo de la preparación de la temporada](diagramas/flujo-temporada.svg)
+
+### Protesta
+
+La demo no tramita protestas ([CU-10](#cu-10-tramitar-protesta)). El diagrama sigue el estatuto (art. 39 a 41 y 73 a 75) para que se vea qué tendría que acompañar el producto. Falta confirmar qué pasa si el protestado no presenta descargo (C-20).
+
+![Diagrama de flujo de una protesta](diagramas/flujo-protesta.svg)
+
+### Sitio público
+
+Muestra qué ve quien entra sin sesión. El fixture y los resultados salen de los mismos datos que carga la liga, sin un paso de publicación aparte; [CU-11](#cu-11-publicar-contenido) queda para después.
+
+![Diagrama de flujo del sitio público](diagramas/flujo-publico.svg)
+
 ## Interacción de consulta y carga del legajo
 
 ```mermaid

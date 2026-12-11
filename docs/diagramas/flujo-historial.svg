@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 96 1180 918" width="1180" height="918" font-family="Montserrat, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title>Diagrama de flujo: consultar resultados e historial</title>
+  <style>
+    .carril { fill: #FFFFFF; stroke: #DADCE9; stroke-width: 1.6; }
+    .carril-sis { fill: #F1F0FF; stroke: #03033A; stroke-width: 1.6; }
+    .carril-etq { fill: #FF6600; font-size: 18px; font-weight: 700; text-anchor: middle; }
+    .paso { fill: #FFFFFF; stroke: #B9BBD3; stroke-width: 1.6; }
+    .paso-pend { fill: #FFFFFF; stroke: #9A9CB8; stroke-width: 1.6; stroke-dasharray: 7 5; }
+    .decision { fill: #FFFFFF; stroke: #03033A; stroke-width: 1.6; stroke-linejoin: round; }
+    .extremo { fill: #03033A; }
+    .texto, .texto-dec, .texto-ext { fill: #03033A; font-size: 16px; text-anchor: middle; }
+    .texto-dec, .texto-ext { font-weight: 700; }
+    .texto-ext { fill: #FFFFFF; }
+    .linea, .linea-pend { fill: none; stroke: #4F5B73; stroke-width: 1.8; stroke-linejoin: round; }
+    .linea-pend { stroke-dasharray: 7 5; }
+    .etq { fill: #03033A; font-size: 16px; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto" preserveAspectRatio="none">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#4F5B73"/>
+    </marker>
+  </defs>
+
+  <rect y="96" width="1180" height="918" fill="#FFFFFF"/>
+
+  <!-- Carriles: quién hace cada paso -->
+  <rect class="carril" x="24" y="120" width="300" height="870" rx="14"/>
+  <text class="carril-etq" x="174" y="152">USUARIO</text>
+  <rect class="carril-sis" x="332" y="120" width="824" height="870" rx="14"/>
+  <text class="carril-etq" x="744" y="152">SISTEMA</text>
+
+  <!-- Temporada que se está viendo -->
+  <rect class="extremo" x="119" y="185" width="110" height="42" rx="21"/>
+  <text class="texto-ext" x="174" y="212">Inicio</text>
+  <rect class="paso" x="46" y="264" width="256" height="72" rx="8"/>
+  <text class="texto" x="174" y="295">Elige la temporada</text>
+  <text class="texto" x="174" y="317">(la actual por defecto)</text>
+  <path class="linea" d="M174 227 V262" marker-end="url(#flecha)"/>
+  <polygon class="decision" points="470,238 584,300 470,362 356,300"/>
+  <text class="texto-dec" x="470" y="284">¿Es una</text>
+  <text class="texto-dec" x="470" y="306">temporada</text>
+  <text class="texto-dec" x="470" y="328">anterior?</text>
+  <path class="linea" d="M302 300 H354" marker-end="url(#flecha)"/>
+  <rect class="paso" x="620" y="264" width="220" height="72" rx="8"/>
+  <text class="texto" x="730" y="295">Avisa y deja</text>
+  <text class="texto" x="730" y="317">solo consultar</text>
+  <path class="linea" d="M584 300 H618" marker-end="url(#flecha)"/>
+  <text class="etq" x="601" y="286" text-anchor="middle">Sí</text>
+  <path class="linea" d="M730 336 V380 H472" marker-end="url(#flecha)"/>
+  <path class="linea" d="M470 362 V400 H174 V406" marker-end="url(#flecha)"/>
+  <text class="etq" x="456" y="376" text-anchor="end">No</text>
+
+  <!-- Qué consulta -->
+  <polygon class="decision" points="174,408 304,470 174,532 44,470"/>
+  <text class="texto-dec" x="174" y="465">¿Ve la tabla y</text>
+  <text class="texto-dec" x="174" y="487">los goleadores?</text>
+  <rect class="paso" x="880" y="423" width="220" height="94" rx="8"/>
+  <text class="texto" x="990" y="454">Calcula la tabla con</text>
+  <text class="texto" x="990" y="476">los partidos jugados</text>
+  <text class="texto" x="990" y="498">de la rueda elegida</text>
+  <path class="linea" d="M304 470 H878" marker-end="url(#flecha)"/>
+  <text class="etq" x="320" y="458" text-anchor="start">Sí</text>
+  <rect class="paso" x="880" y="563" width="220" height="94" rx="8"/>
+  <text class="texto" x="990" y="594">Ordena por puntos y</text>
+  <text class="texto" x="990" y="616">diferencia de gol, y</text>
+  <text class="texto" x="990" y="638">suma los goleadores</text>
+  <path class="linea" d="M990 517 V561" marker-end="url(#flecha)"/>
+  <polygon class="decision" points="174,588 304,650 174,712 44,650"/>
+  <text class="texto-dec" x="174" y="645">¿Busca a</text>
+  <text class="texto-dec" x="174" y="667">un jugador?</text>
+  <path class="linea" d="M174 532 V586" marker-end="url(#flecha)"/>
+  <text class="etq" x="160" y="566" text-anchor="end">No</text>
+  <rect class="paso" x="620" y="614" width="220" height="72" rx="8"/>
+  <text class="texto" x="730" y="645">Arma su historial de</text>
+  <text class="texto" x="730" y="667">todas las temporadas</text>
+  <path class="linea" d="M304 650 H618" marker-end="url(#flecha)"/>
+  <text class="etq" x="320" y="638" text-anchor="start">Sí</text>
+  <rect class="paso" x="620" y="743" width="220" height="94" rx="8"/>
+  <text class="texto" x="730" y="774">Muestra la habilitación</text>
+  <text class="texto" x="730" y="796">y los motivos que</text>
+  <text class="texto" x="730" y="818">le tocan</text>
+  <path class="linea" d="M730 686 V741" marker-end="url(#flecha)"/>
+  <rect class="paso" x="46" y="783" width="256" height="94" rx="8"/>
+  <text class="texto" x="174" y="814">Abre el historial</text>
+  <text class="texto" x="174" y="836">de sanciones (solo el</text>
+  <text class="texto" x="174" y="858">cuerpo neutral)</text>
+  <path class="linea" d="M174 712 V781" marker-end="url(#flecha)"/>
+  <text class="etq" x="160" y="748" text-anchor="end">No</text>
+  <rect class="paso" x="360" y="783" width="220" height="94" rx="8"/>
+  <text class="texto" x="470" y="814">Muestra las sanciones</text>
+  <text class="texto" x="470" y="836">con filtros, sin</text>
+  <text class="texto" x="470" y="858">acciones</text>
+  <path class="linea" d="M302 830 H358" marker-end="url(#flecha)"/>
+
+  <!-- Fin -->
+  <rect class="extremo" x="675" y="919" width="110" height="42" rx="21"/>
+  <text class="texto-ext" x="730" y="946">Fin</text>
+  <path class="linea" d="M730 837 V917" marker-end="url(#flecha)"/>
+  <path class="linea" d="M990 657 V940 H787" marker-end="url(#flecha)"/>
+  <path class="linea" d="M470 877 V940 H673" marker-end="url(#flecha)"/>
+</svg>

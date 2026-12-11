@@ -10,10 +10,8 @@
 .leg{fill:#FAFBFC;stroke:#C9CED6}.lt{font-size:17px;font-weight:700;fill:#1F2937}.h1{font-size:30px;font-weight:700;fill:#0B2A7A}.h2{font-size:17px;fill:#5B6472}</style>
 <rect class="bg" width="3070" height="1980"/>
 <text class="h1" x="40" y="58">Modelo entidad-relación de la demo</text>
-<text class="h2" x="40" y="88">Liga Salteña de Fútbol Comercial · según los datos que guarda la demo al 09/12/2026</text>
+<text class="h2" x="40" y="88">Liga Salteña de Fútbol Comercial · según los datos que guarda la demo al 10/12/2026</text>
 <g>
-<path class="halo" d="M470 210L370 210"/><path class="lin" d="M470 210L370 210"/>
-<path class="halo" d="M270 210L370 210"/><path class="tot" d="M270 210L370 210"/><path class="mid" d="M270 210L370 210"/>
 <path class="halo" d="M470 370L370 370"/><path class="lin" d="M470 370L370 370"/>
 <path class="halo" d="M155 400L155 370L370 370"/><path class="tot" d="M155 400L155 370L370 370"/><path class="mid" d="M155 400L155 370L370 370"/>
 <path class="halo" d="M155 567L155 650"/><path class="lin" d="M155 567L155 650"/>
@@ -84,7 +82,6 @@
 <path class="halo" d="M2990 991L2990 1930L700 1930"/><path class="lin" d="M2990 991L2990 1930L700 1930"/>
 </g>
 <g>
-<rect class="ent" x="40" y="130" width="230" height="167"/><rect class="ent in" x="45" y="135" width="220" height="157"/><text class="nom" x="155" y="158">MULTA_TIPIFICADA</text><line class="sep" x1="45" x2="265" y1="170" y2="170"/><text class="at par" x="56" y="192">id</text><text class="at" x="56" y="215">concepto</text><text class="at" x="56" y="238">cantidad</text><text class="at" x="56" y="261">unidad (UM o UR)</text><text class="at" x="56" y="284">artículo</text>
 <rect class="ent" x="470" y="130" width="270" height="282"/><text class="nom" x="605" y="158">TEMPORADA</text><line class="sep" x1="470" x2="740" y1="170" y2="170"/><text class="at id" x="486" y="192">id</text><text class="at" x="486" y="215">año (único)</text><text class="at" x="486" y="238">nombre</text><text class="at" x="486" y="261">inicio</text><text class="at" x="486" y="284">fin</text><text class="at" x="486" y="307">cierreListaBuenaFe</text><text class="at" x="486" y="330">díaPases</text><text class="at" x="486" y="353">inicioLiguilla</text><text class="at" x="486" y="376">parámetros (montos, cupos,</text><text class="at" x="486" y="399">   tarjetas, puntos…)</text>
 <rect class="ent" x="40" y="400" width="230" height="167"/><text class="nom" x="155" y="428">TORNEO</text><line class="sep" x1="40" x2="270" y1="440" y2="440"/><text class="at id" x="56" y="462">id</text><text class="at" x="56" y="485">nombre</text><text class="at" x="56" y="508">tipo (rueda o liguilla)</text><text class="at" x="56" y="531">orden</text><text class="at op" x="56" y="554">anulación</text>
 <rect class="ent" x="40" y="730" width="230" height="144"/><text class="nom" x="155" y="758">FECHA</text><line class="sep" x1="40" x2="270" y1="770" y2="770"/><text class="at id" x="56" y="792">id</text><text class="at" x="56" y="815">número</text><text class="at op" x="56" y="838">día</text><text class="at op" x="56" y="861">anulación</text>
@@ -101,12 +98,11 @@
 <rect class="ent" x="2400" y="1030" width="240" height="144"/><text class="nom" x="2520" y="1058">PASE</text><line class="sep" x1="2400" x2="2640" y1="1070" y2="1070"/><text class="at id" x="2416" y="1092">id</text><text class="at" x="2416" y="1115">fecha</text><text class="at" x="2416" y="1138">tipo</text><text class="at op" x="2416" y="1161">anulación</text>
 <rect class="ent" x="470" y="1130" width="270" height="144"/><text class="nom" x="605" y="1158">FORMULARIO_ARBITRAL</text><line class="sep" x1="470" x2="740" y1="1170" y2="1170"/><text class="at id" x="486" y="1192">id</text><text class="at" x="486" y="1215">{terna} (3 árbitros)</text><text class="at" x="486" y="1238">observaciones</text><text class="at" x="486" y="1261">cargadoEl</text>
 <rect class="ent" x="470" y="1430" width="270" height="121"/><rect class="ent in" x="475" y="1435" width="260" height="111"/><text class="nom" x="605" y="1458">EVENTO_PARTIDO</text><line class="sep" x1="475" x2="735" y1="1470" y2="1470"/><text class="at par" x="486" y="1492">orden</text><text class="at" x="486" y="1515">tipo (gol, amarilla o roja)</text><text class="at op" x="486" y="1538">minuto</text>
-<rect class="ent" x="1000" y="1400" width="1660" height="124"/><text class="nom" x="1830" y="1428">INSCRIPCIÓN</text><line class="sep" x1="1000" x2="2660" y1="1440" y2="1440"/><text class="at id" x="1040" y="1462">id</text><text class="at" x="1040" y="1485">número</text><text class="at" x="1040" y="1508">fecha</text><text class="at op" x="1400" y="1462">cupo</text><text class="at op" x="1400" y="1485">procedencia</text><text class="at" x="1400" y="1508">penaOfi</text><text class="at op" x="1780" y="1462">descartadoDesde</text><text class="at op" x="1780" y="1485">baja (fecha, motivo)</text><text class="at op" x="1780" y="1508">anulación</text><text class="at op" x="2240" y="1462">{documento} (tipo, presentadoEl,</text><text class="at op" x="2240" y="1485">   presentadoPor, validadoEl,</text><text class="at op" x="2240" y="1508">   validadoPor)</text>
+<rect class="ent" x="1000" y="1400" width="1660" height="124"/><text class="nom" x="1830" y="1428">INSCRIPCIÓN</text><line class="sep" x1="1000" x2="2660" y1="1440" y2="1440"/><text class="at id" x="1040" y="1462">id</text><text class="at" x="1040" y="1485">numeroLBF</text><text class="at" x="1040" y="1508">fecha</text><text class="at op" x="1400" y="1462">cupo</text><text class="at op" x="1400" y="1485">procedencia</text><text class="at" x="1400" y="1508">penaOfi</text><text class="at op" x="1780" y="1462">descartadoDesde</text><text class="at op" x="1780" y="1485">baja (fecha, motivo)</text><text class="at op" x="1780" y="1508">anulación</text><text class="at op" x="2240" y="1462">{documento} (tipo, presentadoEl,</text><text class="at op" x="2240" y="1485">   presentadoPor, validadoEl,</text><text class="at op" x="2240" y="1508">   validadoPor)</text>
 <rect class="ent" x="1520" y="1680" width="460" height="124"/><text class="nom" x="1750" y="1708">JUGADOR</text><line class="sep" x1="1520" x2="1980" y1="1720" y2="1720"/><text class="at id" x="1536" y="1742">id</text><text class="at" x="1536" y="1765">cédula (única)</text><text class="at" x="1536" y="1788">nombre</text><text class="at" x="1756" y="1742">apellido</text><text class="at op" x="1756" y="1765">fechaNacimiento</text>
 <rect class="ent" x="2830" y="870" width="200" height="121"/><text class="nom" x="2930" y="898">USUARIO</text><line class="sep" x1="2830" x2="3030" y1="910" y2="910"/><text class="at id" x="2846" y="932">id</text><text class="at" x="2846" y="955">nombre</text><text class="at" x="2846" y="978">rol</text>
 <rect class="ent sub" x="2690" y="690" width="120" height="44"/><text class="nom" x="2750" y="718">DELEGADO</text>
 <rect class="ent sub" x="2840" y="670" width="190" height="75"/><text class="nom" x="2935" y="698">CUERPO_NEUTRAL</text><line class="sep" x1="2840" x2="3030" y1="710" y2="710"/><text class="at op" x="2856" y="732">cargo</text>
-<path class="rel" d="M304 210L370 179L436 210L370 241Z"/><path class="rel in" d="M313 210L370 184L427 210L370 236Z"/><text class="rn" x="370" y="215">define</text>
 <path class="rel" d="M304 370L370 339L436 370L370 401Z"/><text class="rn" x="370" y="375">organiza</text>
 <path class="rel" d="M89 650L155 619L221 650L155 681Z"/><text class="rn" x="155" y="655">agrupa</text>
 <path class="rel" d="M304 800L370 769L436 800L370 831Z"/><text class="rn" x="370" y="805">incluye</text>
@@ -142,8 +138,6 @@
 <path class="rel" d="M644 1930L700 1899L756 1930L700 1961Z"/><text class="rn" x="700" y="1935">carga</text>
 </g>
 <g>
-<text class="card" x="453" y="202">1</text>
-<text class="card" x="287" y="202">N</text>
 <text class="card" x="453" y="362">1</text>
 <text class="card" x="169" y="389">N</text>
 <text class="card" x="169" y="590">1</text>

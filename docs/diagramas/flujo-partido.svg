@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 96 1180 1322" width="1180" height="1322" font-family="Montserrat, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title>Diagrama de flujo de un partido: cuerpo neutral, sistema y delegado</title>
+  <style>
+    .carril { fill: #FFFFFF; stroke: #DADCE9; stroke-width: 1.6; }
+    .carril-sis { fill: #F1F0FF; stroke: #03033A; stroke-width: 1.6; }
+    .carril-etq { fill: #FF6600; font-size: 18px; font-weight: 700; text-anchor: middle; }
+    .paso { fill: #FFFFFF; stroke: #B9BBD3; stroke-width: 1.6; }
+    .decision { fill: #FFFFFF; stroke: #03033A; stroke-width: 1.6; stroke-linejoin: round; }
+    .extremo { fill: #03033A; }
+    .texto, .texto-dec, .texto-ext { fill: #03033A; font-size: 16px; text-anchor: middle; }
+    .texto-dec, .texto-ext { font-weight: 700; }
+    .texto-ext { fill: #FFFFFF; }
+    .linea { fill: none; stroke: #4F5B73; stroke-width: 1.8; stroke-linejoin: round; }
+    .etq { fill: #03033A; font-size: 16px; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto" preserveAspectRatio="none">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#4F5B73"/>
+    </marker>
+  </defs>
+
+  <rect y="96" width="1180" height="1322" fill="#FFFFFF"/>
+
+  <!-- Carriles: quién hace cada paso -->
+  <rect class="carril" x="24" y="120" width="300" height="1274" rx="14"/>
+  <text class="carril-etq" x="174" y="152">CUERPO NEUTRAL</text>
+  <rect class="carril-sis" x="332" y="120" width="516" height="1274" rx="14"/>
+  <text class="carril-etq" x="590" y="152">SISTEMA</text>
+  <rect class="carril" x="856" y="120" width="300" height="1274" rx="14"/>
+  <text class="carril-etq" x="1006" y="152">DELEGADO</text>
+
+  <!-- Antes del partido -->
+  <rect class="extremo" x="119" y="185" width="110" height="42" rx="21"/>
+  <text class="texto-ext" x="174" y="212">Inicio</text>
+  <rect class="paso" x="46" y="264" width="256" height="72" rx="8"/>
+  <text class="texto" x="174" y="295">Programa el partido:</text>
+  <text class="texto" x="174" y="317">cancha, día y horario</text>
+  <polygon class="decision" points="466,238 580,300 466,362 352,300"/>
+  <text class="texto-dec" x="466" y="295">¿Cancha libre y</text>
+  <text class="texto-dec" x="466" y="317">horario válido?</text>
+  <rect class="paso" x="613" y="256" width="210" height="88" rx="8"/>
+  <text class="texto" x="718" y="284">Publica el partido y</text>
+  <text class="texto" x="718" y="306">calcula quiénes están</text>
+  <text class="texto" x="718" y="328">habilitados</text>
+  <rect class="paso" x="878" y="264" width="256" height="72" rx="8"/>
+  <text class="texto" x="1006" y="295">Revisa su equipo y baja</text>
+  <text class="texto" x="1006" y="317">la planilla para firmar</text>
+  <polygon class="decision" points="174,394 288,456 174,518 60,456"/>
+  <text class="texto-dec" x="174" y="451">¿Se suspende</text>
+  <text class="texto-dec" x="174" y="473">el partido?</text>
+  <path class="linea" d="M174 227 V262" marker-end="url(#flecha)"/>
+  <path class="linea" d="M302 300 H350" marker-end="url(#flecha)"/>
+  <path class="linea" d="M466 238 V206 H262 V262" marker-end="url(#flecha)"/>
+  <text class="etq" x="452" y="228" text-anchor="end">No</text>
+  <path class="linea" d="M580 300 H611" marker-end="url(#flecha)"/>
+  <text class="etq" x="594" y="286" text-anchor="middle">Sí</text>
+  <path class="linea" d="M823 300 H876" marker-end="url(#flecha)"/>
+  <path class="linea" d="M1006 336 V456 H290" marker-end="url(#flecha)"/>
+  <path class="linea" d="M174 394 V338" marker-end="url(#flecha)"/>
+  <text class="etq" x="186" y="374" text-anchor="start">Sí</text>
+
+  <!-- Planilla de jugadores -->
+  <rect class="paso" x="878" y="544" width="256" height="72" rx="8"/>
+  <text class="texto" x="1006" y="575">En la cancha, hace firmar</text>
+  <text class="texto" x="1006" y="597">a quienes juegan</text>
+  <rect class="paso" x="878" y="664" width="256" height="72" rx="8"/>
+  <text class="texto" x="1006" y="695">Carga la planilla con</text>
+  <text class="texto" x="1006" y="717">quienes firmaron</text>
+  <polygon class="decision" points="718,638 832,700 718,762 604,700"/>
+  <text class="texto-dec" x="718" y="695">¿Firmó alguien</text>
+  <text class="texto-dec" x="718" y="717">no habilitado?</text>
+  <rect class="paso" x="361" y="664" width="210" height="72" rx="8"/>
+  <text class="texto" x="466" y="695">Avisa, pero permite</text>
+  <text class="texto" x="466" y="717">guardar igual</text>
+  <rect class="paso" x="361" y="796" width="210" height="72" rx="8"/>
+  <text class="texto" x="466" y="827">Guarda la planilla</text>
+  <text class="texto" x="466" y="849">en el legajo</text>
+  <path class="linea" d="M174 518 V580 H876" marker-end="url(#flecha)"/>
+  <text class="etq" x="186" y="544" text-anchor="start">No</text>
+  <path class="linea" d="M1006 616 V662" marker-end="url(#flecha)"/>
+  <path class="linea" d="M878 700 H834" marker-end="url(#flecha)"/>
+  <path class="linea" d="M604 700 H573" marker-end="url(#flecha)"/>
+  <text class="etq" x="590" y="686" text-anchor="middle">Sí</text>
+  <path class="linea" d="M466 736 V794" marker-end="url(#flecha)"/>
+  <path class="linea" d="M718 762 V832 H573" marker-end="url(#flecha)"/>
+  <text class="etq" x="730" y="786" text-anchor="start">No</text>
+
+  <!-- Formulario arbitral -->
+  <rect class="paso" x="46" y="788" width="256" height="88" rx="8"/>
+  <text class="texto" x="174" y="816">Carga el formulario</text>
+  <text class="texto" x="174" y="838">arbitral que completó</text>
+  <text class="texto" x="174" y="860">la terna</text>
+  <polygon class="decision" points="466,922 580,984 466,1046 352,984"/>
+  <text class="texto-dec" x="466" y="979">¿Formulario</text>
+  <text class="texto-dec" x="466" y="1001">completo?</text>
+  <rect class="paso" x="613" y="940" width="210" height="88" rx="8"/>
+  <text class="texto" x="718" y="968">Calcula el resultado</text>
+  <text class="texto" x="718" y="990">y marca el partido</text>
+  <text class="texto" x="718" y="1012">como jugado</text>
+  <path class="linea" d="M361 832 H304" marker-end="url(#flecha)"/>
+  <path class="linea" d="M174 876 V984 H350" marker-end="url(#flecha)"/>
+  <path class="linea" d="M466 922 V900 H250 V878" marker-end="url(#flecha)"/>
+  <text class="etq" x="452" y="918" text-anchor="end">No</text>
+  <path class="linea" d="M580 984 H611" marker-end="url(#flecha)"/>
+  <text class="etq" x="594" y="970" text-anchor="middle">Sí</text>
+
+  <!-- Sanciones y tabla -->
+  <polygon class="decision" points="718,1062 832,1124 718,1186 604,1124"/>
+  <text class="texto-dec" x="718" y="1119">¿Corresponden</text>
+  <text class="texto-dec" x="718" y="1141">sanciones?</text>
+  <rect class="paso" x="361" y="1088" width="210" height="72" rx="8"/>
+  <text class="texto" x="466" y="1119">Genera suspensiones</text>
+  <text class="texto" x="466" y="1141">y multas automáticas</text>
+  <rect class="paso" x="361" y="1212" width="210" height="88" rx="8"/>
+  <text class="texto" x="466" y="1240">Actualiza la tabla, los</text>
+  <text class="texto" x="466" y="1262">goleadores y las</text>
+  <text class="texto" x="466" y="1284">habilitaciones</text>
+  <rect class="extremo" x="411" y="1335" width="110" height="42" rx="21"/>
+  <text class="texto-ext" x="466" y="1362">Fin</text>
+  <path class="linea" d="M718 1028 V1060" marker-end="url(#flecha)"/>
+  <path class="linea" d="M604 1124 H573" marker-end="url(#flecha)"/>
+  <text class="etq" x="590" y="1110" text-anchor="middle">Sí</text>
+  <path class="linea" d="M466 1160 V1210" marker-end="url(#flecha)"/>
+  <path class="linea" d="M718 1186 V1256 H573" marker-end="url(#flecha)"/>
+  <text class="etq" x="730" y="1210" text-anchor="start">No</text>
+  <path class="linea" d="M466 1300 V1333" marker-end="url(#flecha)"/>
+</svg>

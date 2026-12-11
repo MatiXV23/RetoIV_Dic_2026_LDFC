@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 96 1180 968" width="1180" height="968" font-family="Montserrat, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title>Diagrama de flujo: sitio público</title>
+  <style>
+    .carril { fill: #FFFFFF; stroke: #DADCE9; stroke-width: 1.6; }
+    .carril-sis { fill: #F1F0FF; stroke: #03033A; stroke-width: 1.6; }
+    .carril-etq { fill: #FF6600; font-size: 18px; font-weight: 700; text-anchor: middle; }
+    .paso { fill: #FFFFFF; stroke: #B9BBD3; stroke-width: 1.6; }
+    .paso-pend { fill: #FFFFFF; stroke: #9A9CB8; stroke-width: 1.6; stroke-dasharray: 7 5; }
+    .decision { fill: #FFFFFF; stroke: #03033A; stroke-width: 1.6; stroke-linejoin: round; }
+    .extremo { fill: #03033A; }
+    .texto, .texto-dec, .texto-ext { fill: #03033A; font-size: 16px; text-anchor: middle; }
+    .texto-dec, .texto-ext { font-weight: 700; }
+    .texto-ext { fill: #FFFFFF; }
+    .linea, .linea-pend { fill: none; stroke: #4F5B73; stroke-width: 1.8; stroke-linejoin: round; }
+    .linea-pend { stroke-dasharray: 7 5; }
+    .etq { fill: #03033A; font-size: 16px; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto" preserveAspectRatio="none">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#4F5B73"/>
+    </marker>
+  </defs>
+
+  <rect y="96" width="1180" height="968" fill="#FFFFFF"/>
+
+  <!-- Carriles: quién hace cada paso -->
+  <rect class="carril" x="24" y="120" width="300" height="920" rx="14"/>
+  <text class="carril-etq" x="174" y="152">PÚBLICO</text>
+  <rect class="carril-sis" x="332" y="120" width="516" height="920" rx="14"/>
+  <text class="carril-etq" x="590" y="152">SISTEMA</text>
+  <rect class="carril" x="856" y="120" width="300" height="920" rx="14"/>
+  <text class="carril-etq" x="1006" y="152">CUERPO NEUTRAL O DELEGADO</text>
+  <rect class="extremo" x="119" y="185" width="110" height="42" rx="21"/>
+  <text class="texto-ext" x="174" y="212">Inicio</text>
+  <rect class="paso" x="46" y="264" width="256" height="72" rx="8"/>
+  <text class="texto" x="174" y="295">Entra al sitio</text>
+  <text class="texto" x="174" y="317">de la Liga</text>
+  <path class="linea" d="M174 227 V262" marker-end="url(#flecha)"/>
+  <polygon class="decision" points="466,238 580,300 466,362 352,300"/>
+  <text class="texto-dec" x="466" y="295">¿Tiene sesión</text>
+  <text class="texto-dec" x="466" y="317">iniciada?</text>
+  <path class="linea" d="M302 300 H350" marker-end="url(#flecha)"/>
+  <rect class="paso" x="878" y="264" width="256" height="72" rx="8"/>
+  <text class="texto" x="1006" y="295">Usa la app</text>
+  <text class="texto" x="1006" y="317">según su rol</text>
+  <path class="linea" d="M580 300 H876" marker-end="url(#flecha)"/>
+  <text class="etq" x="598" y="288" text-anchor="start">Sí</text>
+  <rect class="paso" x="351" y="403" width="230" height="94" rx="8"/>
+  <text class="texto" x="466" y="434">Muestra la próxima</text>
+  <text class="texto" x="466" y="456">fecha y los últimos</text>
+  <text class="texto" x="466" y="478">resultados</text>
+  <path class="linea" d="M466 362 V401" marker-end="url(#flecha)"/>
+  <text class="etq" x="452" y="388" text-anchor="end">No</text>
+  <rect class="paso" x="46" y="414" width="256" height="72" rx="8"/>
+  <text class="texto" x="174" y="445">Elige la temporada</text>
+  <text class="texto" x="174" y="467">y la rueda</text>
+  <path class="linea" d="M349 450 H304" marker-end="url(#flecha)"/>
+  <rect class="paso" x="878" y="564" width="256" height="72" rx="8"/>
+  <text class="texto" x="1006" y="595">Programa partidos y</text>
+  <text class="texto" x="1006" y="617">carga formularios</text>
+  <path class="linea" d="M1006 336 V562" marker-end="url(#flecha)"/>
+  <rect class="paso" x="613" y="553" width="210" height="94" rx="8"/>
+  <text class="texto" x="718" y="584">Usa los mismos datos:</text>
+  <text class="texto" x="718" y="606">no hay un paso</text>
+  <text class="texto" x="718" y="628">de publicación</text>
+  <path class="linea" d="M876 600 H825" marker-end="url(#flecha)"/>
+  <rect class="paso" x="351" y="704" width="230" height="72" rx="8"/>
+  <text class="texto" x="466" y="735">Muestra equipos, día,</text>
+  <text class="texto" x="466" y="757">hora, cancha y goles</text>
+  <path class="linea" d="M174 486 V740 H349" marker-end="url(#flecha)"/>
+  <path class="linea" d="M718 647 V740 H583" marker-end="url(#flecha)"/>
+  <polygon class="decision" points="174,798 298,860 174,922 50,860"/>
+  <text class="texto-dec" x="174" y="855">¿Quiere entrar</text>
+  <text class="texto-dec" x="174" y="877">a la app?</text>
+  <path class="linea" d="M466 776 V800 H174 V796" marker-end="url(#flecha)"/>
+  <rect class="paso" x="351" y="824" width="230" height="72" rx="8"/>
+  <text class="texto" x="466" y="855">Pide elegir el usuario</text>
+  <text class="texto" x="466" y="877">y abre su inicio</text>
+  <path class="linea" d="M298 860 H349" marker-end="url(#flecha)"/>
+  <text class="etq" x="314" y="848" text-anchor="start">Sí</text>
+  <rect class="extremo" x="119" y="969" width="110" height="42" rx="21"/>
+  <text class="texto-ext" x="174" y="996">Fin</text>
+  <path class="linea" d="M174 922 V967" marker-end="url(#flecha)"/>
+  <text class="etq" x="160" y="950" text-anchor="end">No</text>
+  <path class="linea" d="M466 896 V990 H231" marker-end="url(#flecha)"/>
+</svg>

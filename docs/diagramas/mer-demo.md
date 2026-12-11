@@ -10,6 +10,7 @@ Representa lo que la demo guarda hoy, según [`modelos.js`](../../src/core/domai
 - El número junto a una entidad dice cuántas hay por cada una del otro lado: una FECHA incluye N PARTIDOS y cada PARTIDO es de 1 FECHA.
 - `TORNEO` es lo que en pantalla se llama **rueda**.
 - `anulación` es un atributo compuesto: motivo, responsable y fecha. Cada una de las `bajas` de un equipo tiene esos mismos datos.
+- `numeroLBF` es el número del jugador en la lista de buena fe de su equipo. Su relación con el N.º LSF está pendiente (C-05).
 - `documento` agrupa la cédula, la foto y la firma de cada inscripción: cuándo y quién las presentó y las validó.
 - `parámetros` de TEMPORADA reúne:
   - **Valores y montos:** valorUm, valorUr, montoInscripcion, montoPase, montoPaseEspecial, montoConfirmacion, montoDerechoProtesta, urEquipoNuevo.
@@ -31,7 +32,7 @@ Representa lo que la demo guarda hoy, según [`modelos.js`](../../src/core/domai
 **Lista de buena fe y pases**
 
 7. Un JUGADOR tiene como máximo una INSCRIPCIÓN activa por temporada.
-8. El número de INSCRIPCIÓN no se repite dentro del mismo EQUIPO_TEMPORADA.
+8. El numeroLBF de una INSCRIPCIÓN no se repite dentro del mismo EQUIPO_TEMPORADA.
 9. Las inscripciones con cupo no superan los topes de los parámetros. El cupo Juvenil exige fechaNacimiento.
 10. Las inscripciones de origen y de destino de un PASE son del mismo jugador y de equipos distintos.
 11. Una INSCRIPCIÓN es origen de un solo PASE no anulado como máximo.

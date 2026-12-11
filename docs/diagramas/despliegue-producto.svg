@@ -1,175 +1,142 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1450 790" width="1450" height="790" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 100 1180 1166" width="1180" height="1166" font-family="Montserrat, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
   <title>Diagrama de despliegue del producto: Angular, Fastify y PostgreSQL</title>
   <style>
-    .bg { fill: #FFFFFF; }
-    .front { fill: #FFFFFF; stroke: #5B6472; stroke-width: 1.4; }
-    .top { fill: #E9ECF1; stroke: #5B6472; stroke-width: 1.4; stroke-linejoin: round; }
-    .side { fill: #D6DBE3; stroke: #5B6472; stroke-width: 1.4; stroke-linejoin: round; }
-    .env { fill: #F5F6F8; stroke: #9AA3AF; stroke-width: 1.2; }
-    .art { fill: #FFF4EC; stroke: #B84700; stroke-width: 1.2; }
-    .fut-front { fill: #FFFFFF; stroke: #9AA3AF; stroke-width: 1.4; stroke-dasharray: 6 4; }
-    .fut-top { fill: #F3F4F6; stroke: #9AA3AF; stroke-width: 1.4; stroke-dasharray: 6 4; stroke-linejoin: round; }
-    .fut-side { fill: #E9ECF1; stroke: #9AA3AF; stroke-width: 1.4; stroke-dasharray: 6 4; stroke-linejoin: round; }
-    .fut-art { fill: #FAFBFC; stroke: #9AA3AF; stroke-width: 1.2; stroke-dasharray: 5 4; }
-    .zona { fill: #FAFBFC; stroke: #8A94A3; stroke-width: 1.4; stroke-dasharray: 8 6; }
-    .notas { fill: #F5F6F8; stroke: #C9CED6; stroke-width: 1; }
-    .ster { fill: #6B7280; font-size: 11px; font-style: italic; text-anchor: middle; }
-    .nombre { fill: #0B2A7A; font-size: 14px; font-weight: 700; text-anchor: middle; }
-    .nombre-fut { fill: #6B7280; font-size: 14px; font-weight: 700; text-anchor: middle; }
-    .nombre-art { fill: #1F2937; font-size: 13px; font-weight: 700; text-anchor: middle; }
-    .nombre-art-fut { fill: #6B7280; font-size: 13px; font-weight: 700; text-anchor: middle; }
-    .det { fill: #374151; font-size: 12px; text-anchor: middle; }
-    .muted { fill: #6B7280; font-size: 12px; text-anchor: middle; }
-    .linea { stroke: #374151; stroke-width: 1.6; fill: none; }
-    .linea-fut { stroke: #9AA3AF; stroke-width: 1.6; fill: none; stroke-dasharray: 6 4; }
-    .etq { fill: #1F2937; font-size: 11px; font-weight: 600; paint-order: stroke; stroke: #FFFFFF; stroke-width: 4px; stroke-linejoin: round; }
-    .etq-fut { fill: #6B7280; font-size: 11px; font-weight: 600; paint-order: stroke; stroke: #FFFFFF; stroke-width: 4px; stroke-linejoin: round; }
-    .titulo { fill: #0B2A7A; font-size: 22px; font-weight: 700; }
-    .subtitulo { fill: #6B7280; font-size: 13px; }
-    .zona-etq { fill: #4B5563; font-size: 12px; }
-    .nota { fill: #374151; font-size: 13px; }
-    .nota-tit { fill: #0B2A7A; font-size: 13px; font-weight: 700; }
+    .zona { fill: #F1F0FF; stroke: #03033A; stroke-width: 1.6; }
+    .nodo { fill: #FFFFFF; stroke: #B9BBD3; stroke-width: 1.6; stroke-linejoin: round; }
+    .cara { fill: #E3E2F5; stroke: #B9BBD3; stroke-width: 1.6; stroke-linejoin: round; }
+    .env { fill: #F8F8FD; stroke: #DADCE9; stroke-width: 1.6; }
+    .art { fill: #FFFFFF; stroke: #DADCE9; stroke-width: 1.6; }
+    .fut-nodo, .art-fut { fill: #F8F8FD; stroke: #9A9CB8; stroke-width: 1.6; stroke-dasharray: 7 5; stroke-linejoin: round; }
+    .zona-etq, .ster, .nombre, .nombre-fut, .sub, .sub-fut, .det, .det-fut, .etq, .etq-fut { text-anchor: middle; }
+    .zona-etq { fill: #FF6600; font-size: 18px; font-weight: 700; }
+    .ster { fill: #5B6072; font-size: 14px; }
+    .nombre, .nombre-fut { fill: #03033A; font-size: 21px; font-weight: 700; }
+    .sub, .sub-fut { fill: #03033A; font-size: 17px; font-weight: 700; }
+    .det, .det-fut { fill: #03033A; font-size: 16px; }
+    .nombre-fut, .sub-fut, .det-fut { fill: #5B6072; }
+    .linea, .linea-fut { stroke: #4F5B73; stroke-width: 1.8; }
+    .linea-fut { stroke-dasharray: 7 5; }
+    .etq, .etq-izq, .etq-fut { fill: #03033A; font-size: 18px; }
+    .etq-fut { fill: #5B6072; }
   </style>
   <defs>
     <symbol id="icono-artefacto" viewBox="0 0 12 15">
-      <path d="M0.6 0.6 H7.6 L11.4 4.4 V14.4 H0.6 Z" fill="#FFFFFF" stroke="#B84700" stroke-width="1"/>
-      <path d="M7.6 0.6 V4.4 H11.4" fill="none" stroke="#B84700" stroke-width="1"/>
+      <path d="M0.6 0.6 H7.6 L11.4 4.4 V14.4 H0.6 Z M7.6 0.6 V4.4 H11.4" fill="none" stroke="#FF6600" stroke-width="1.1"/>
     </symbol>
     <symbol id="icono-artefacto-fut" viewBox="0 0 12 15">
-      <path d="M0.6 0.6 H7.6 L11.4 4.4 V14.4 H0.6 Z" fill="#FFFFFF" stroke="#9AA3AF" stroke-width="1"/>
-      <path d="M7.6 0.6 V4.4 H11.4" fill="none" stroke="#9AA3AF" stroke-width="1"/>
+      <path d="M0.6 0.6 H7.6 L11.4 4.4 V14.4 H0.6 Z M7.6 0.6 V4.4 H11.4" fill="none" stroke="#9A9CB8" stroke-width="1.1"/>
     </symbol>
-    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <path d="M0 0 L10 5 L0 10 Z" fill="#374151"/>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto" preserveAspectRatio="none">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#4F5B73"/>
     </marker>
-    <marker id="flecha-fut" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <path d="M0 0 L10 5 L0 10 Z" fill="#9AA3AF"/>
+    <marker id="flecha-fut" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto" preserveAspectRatio="none">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#4F5B73"/>
     </marker>
   </defs>
 
-  <rect class="bg" x="0" y="0" width="1450" height="790"/>
+  <rect y="100" width="1180" height="1166" fill="#FFFFFF"/>
 
-  <text class="titulo" x="30" y="50">Diagrama de despliegue del producto</text>
-  <text class="subtitulo" x="30" y="76">Sistema de gestión de la Liga · Angular + Fastify + PostgreSQL · sin proveedor de infraestructura definido</text>
+  <!-- Zona: cliente -->
+  <rect class="zona" x="24" y="124" width="470" height="444" rx="14"/>
+  <text class="zona-etq" x="259" y="156">CLIENTE</text>
+  <polygon class="cara" points="48,190 62,176 470,176 456,190"/>
+  <polygon class="cara" points="456,190 470,176 470,530 456,544"/>
+  <rect class="nodo" x="48" y="190" width="408" height="354"/>
+  <text class="ster" x="252" y="214">«device»</text>
+  <text class="nombre" x="252" y="240">Celular o computadora</text>
+  <text class="det" x="252" y="264">Cuerpo neutral y delegados</text>
+  <rect class="env" x="68" y="282" width="368" height="242" rx="8"/>
+  <text class="ster" x="252" y="304">«execution environment»</text>
+  <text class="sub" x="252" y="327">Navegador web</text>
+  <rect class="art" x="88" y="344" width="328" height="160" rx="6"/>
+  <use href="#icono-artefacto" x="392" y="353" width="14" height="17.5"/>
+  <text class="ster" x="252" y="365">«artifact»</text>
+  <text class="sub" x="252" y="387">SPA Angular</text>
+  <text class="det" x="252" y="411">Pantallas y formularios</text>
+  <text class="det" x="252" y="434">Servicios HTTP hacia /api</text>
+  <text class="det" x="252" y="457">Sesión del usuario</text>
+  <text class="det" x="252" y="480">Mobile-first (375 px)</text>
 
-  <!-- Zonas -->
-  <rect class="zona" x="14" y="120" width="322" height="378" rx="12"/>
-  <text class="zona-etq" x="30" y="146"><tspan font-style="italic">«cliente»</tspan> Dispositivo del usuario</text>
+  <!-- Servidor web -->
+  <polygon class="cara" points="710,190 724,176 1132,176 1118,190"/>
+  <polygon class="cara" points="1118,190 1132,176 1132,530 1118,544"/>
+  <rect class="nodo" x="710" y="190" width="408" height="354"/>
+  <text class="ster" x="914" y="214">«device»</text>
+  <text class="nombre" x="914" y="240">Servidor web</text>
+  <text class="det" x="914" y="264">Único punto de entrada público</text>
+  <rect class="env" x="730" y="282" width="368" height="242" rx="8"/>
+  <text class="ster" x="914" y="304">«execution environment»</text>
+  <text class="sub" x="914" y="327">Nginx (proxy inverso)</text>
+  <rect class="art" x="750" y="344" width="328" height="86" rx="6"/>
+  <use href="#icono-artefacto" x="1054" y="353" width="14" height="17.5"/>
+  <text class="ster" x="914" y="365">«artifact»</text>
+  <text class="sub" x="914" y="387">Build de Angular</text>
+  <text class="det" x="914" y="411">HTML, JS y CSS estáticos</text>
+  <rect class="art" x="750" y="442" width="328" height="62" rx="6"/>
+  <use href="#icono-artefacto" x="1054" y="451" width="14" height="17.5"/>
+  <text class="ster" x="914" y="463">«artifact»</text>
+  <text class="sub" x="914" y="485">Certificado TLS</text>
 
-  <rect class="zona" x="740" y="120" width="680" height="510" rx="12"/>
-  <text class="zona-etq" x="760" y="146"><tspan font-style="italic">«red privada»</tspan> Servicios internos: sin acceso directo desde Internet</text>
+  <!-- Zona: red privada -->
+  <rect class="zona" x="24" y="650" width="1132" height="592" rx="14"/>
+  <text class="zona-etq" x="590" y="684">RED PRIVADA</text>
+  <text class="det" x="590" y="710">Servicios internos: sin acceso directo desde Internet</text>
 
-  <!-- ========== Cliente ========== -->
-  <polygon class="top" points="30,184 44,170 320,170 306,184"/>
-  <polygon class="side" points="306,184 320,170 320,466 306,480"/>
-  <rect class="front" x="30" y="184" width="276" height="296"/>
-  <text class="ster" x="168" y="206">«device»</text>
-  <text class="nombre" x="168" y="224">Celular o computadora</text>
-  <text class="muted" x="168" y="242">Cuerpo neutral y delegados</text>
-  <rect class="env" x="46" y="256" width="244" height="208" rx="8"/>
-  <text class="ster" x="168" y="276">«execution environment»</text>
-  <text class="nombre-art" x="168" y="293">Navegador web</text>
-  <rect class="art" x="62" y="308" width="212" height="140" rx="4"/>
-  <use href="#icono-artefacto" x="254" y="314" width="12" height="15"/>
-  <text class="ster" x="168" y="328">«artifact»</text>
-  <text class="nombre-art" x="168" y="346">SPA Angular</text>
-  <text class="det" x="168" y="370">Pantallas y formularios</text>
-  <text class="det" x="168" y="388">Servicios HTTP hacia /api</text>
-  <text class="det" x="168" y="406">Sesión del usuario</text>
-  <text class="muted" x="168" y="430">Mobile-first (375 px)</text>
+  <!-- Servidor de base de datos -->
+  <polygon class="cara" points="48,750 62,736 470,736 456,750"/>
+  <polygon class="cara" points="456,750 470,736 470,980 456,994"/>
+  <rect class="nodo" x="48" y="750" width="408" height="244"/>
+  <text class="ster" x="252" y="774">«device»</text>
+  <text class="nombre" x="252" y="800">Servidor de base de datos</text>
+  <rect class="env" x="68" y="816" width="368" height="158" rx="8"/>
+  <text class="ster" x="252" y="838">«execution environment»</text>
+  <text class="sub" x="252" y="861">PostgreSQL</text>
+  <rect class="art" x="88" y="878" width="328" height="80" rx="6"/>
+  <use href="#icono-artefacto" x="392" y="887" width="14" height="17.5"/>
+  <text class="ster" x="252" y="899">«artifact»</text>
+  <text class="sub" x="252" y="921">Base de la Liga</text>
+  <text class="det" x="252" y="945">Datos e historial</text>
 
-  <!-- ========== Servidor web ========== -->
-  <polygon class="top" points="400,184 414,170 690,170 676,184"/>
-  <polygon class="side" points="676,184 690,170 690,466 676,480"/>
-  <rect class="front" x="400" y="184" width="276" height="296"/>
-  <text class="ster" x="538" y="206">«device»</text>
-  <text class="nombre" x="538" y="224">Servidor web</text>
-  <text class="muted" x="538" y="242">Único punto de entrada público</text>
-  <rect class="env" x="416" y="256" width="244" height="208" rx="8"/>
-  <text class="ster" x="538" y="276">«execution environment»</text>
-  <text class="nombre-art" x="538" y="293">Nginx (proxy inverso)</text>
-  <rect class="art" x="432" y="308" width="212" height="70" rx="4"/>
-  <use href="#icono-artefacto" x="624" y="314" width="12" height="15"/>
-  <text class="ster" x="538" y="328">«artifact»</text>
-  <text class="nombre-art" x="538" y="346">Build de Angular</text>
-  <text class="det" x="538" y="366">HTML, JS y CSS estáticos</text>
-  <rect class="art" x="432" y="390" width="212" height="58" rx="4"/>
-  <use href="#icono-artefacto" x="624" y="396" width="12" height="15"/>
-  <text class="ster" x="538" y="410">«artifact»</text>
-  <text class="nombre-art" x="538" y="428">Certificado TLS</text>
+  <!-- Almacenamiento de archivos (posible expansión) -->
+  <path class="fut-nodo" d="M48 1026 L62 1012 H470 V1204 L456 1218 H48 Z M48 1026 H456 V1218 M456 1026 L470 1012"/>
+  <text class="ster" x="252" y="1050">«device» · posible expansión</text>
+  <text class="nombre-fut" x="252" y="1076">Almacenamiento de archivos</text>
+  <rect class="art-fut" x="68" y="1094" width="368" height="104" rx="6"/>
+  <use href="#icono-artefacto-fut" x="412" y="1103" width="14" height="17.5"/>
+  <text class="ster" x="252" y="1115">«artifact»</text>
+  <text class="sub-fut" x="252" y="1137">Adjuntos e imágenes</text>
+  <text class="det-fut" x="252" y="1161">Fuera de la primera versión:</text>
+  <text class="det-fut" x="252" y="1182">solo se completan formularios</text>
 
-  <!-- ========== Servidor de aplicación ========== -->
-  <polygon class="top" points="770,184 784,170 1080,170 1066,184"/>
-  <polygon class="side" points="1066,184 1080,170 1080,486 1066,500"/>
-  <rect class="front" x="770" y="184" width="296" height="316"/>
-  <text class="ster" x="918" y="206">«device»</text>
-  <text class="nombre" x="918" y="224">Servidor de aplicación</text>
-  <rect class="env" x="786" y="240" width="264" height="246" rx="8"/>
-  <text class="ster" x="918" y="260">«execution environment»</text>
-  <text class="nombre-art" x="918" y="277">Node.js (LTS)</text>
-  <rect class="art" x="802" y="290" width="232" height="128" rx="4"/>
-  <use href="#icono-artefacto" x="1014" y="296" width="12" height="15"/>
-  <text class="ster" x="918" y="310">«artifact»</text>
-  <text class="nombre-art" x="918" y="328">api-liga (Fastify)</text>
-  <text class="det" x="918" y="350">API REST /api/v1</text>
-  <text class="det" x="918" y="368">Autenticación y permisos</text>
-  <text class="det" x="918" y="386">Reglas de dominio: habilitación,</text>
-  <text class="det" x="918" y="403">sanciones y deudas</text>
-  <rect class="art" x="802" y="428" width="232" height="46" rx="4"/>
-  <use href="#icono-artefacto" x="1014" y="434" width="12" height="15"/>
-  <text class="ster" x="918" y="446">«artifact»</text>
-  <text class="nombre-art" x="918" y="464">Configuración y secretos (.env)</text>
+  <!-- Servidor de aplicación -->
+  <polygon class="cara" points="710,750 724,736 1132,736 1118,750"/>
+  <polygon class="cara" points="1118,750 1132,736 1132,1138 1118,1152"/>
+  <rect class="nodo" x="710" y="750" width="408" height="402"/>
+  <text class="ster" x="914" y="774">«device»</text>
+  <text class="nombre" x="914" y="800">Servidor de aplicación</text>
+  <rect class="env" x="730" y="816" width="368" height="316" rx="8"/>
+  <text class="ster" x="914" y="838">«execution environment»</text>
+  <text class="sub" x="914" y="861">Node.js (LTS)</text>
+  <rect class="art" x="750" y="878" width="328" height="160" rx="6"/>
+  <use href="#icono-artefacto" x="1054" y="887" width="14" height="17.5"/>
+  <text class="ster" x="914" y="899">«artifact»</text>
+  <text class="sub" x="914" y="921">api-liga (Fastify)</text>
+  <text class="det" x="914" y="945">API REST /api/v1</text>
+  <text class="det" x="914" y="968">Autenticación y permisos</text>
+  <text class="det" x="914" y="991">Reglas de dominio: habilitación,</text>
+  <text class="det" x="914" y="1014">sanciones y deudas</text>
+  <rect class="art" x="750" y="1050" width="328" height="62" rx="6"/>
+  <use href="#icono-artefacto" x="1054" y="1059" width="14" height="17.5"/>
+  <text class="ster" x="914" y="1071">«artifact»</text>
+  <text class="sub" x="914" y="1093">Configuración y secretos (.env)</text>
 
-  <!-- ========== Servidor de base de datos ========== -->
-  <polygon class="top" points="1140,184 1154,170 1400,170 1386,184"/>
-  <polygon class="side" points="1386,184 1400,170 1400,366 1386,380"/>
-  <rect class="front" x="1140" y="184" width="246" height="196"/>
-  <text class="ster" x="1263" y="206">«device»</text>
-  <text class="nombre" x="1263" y="224">Servidor de base de datos</text>
-  <rect class="env" x="1156" y="240" width="214" height="126" rx="8"/>
-  <text class="ster" x="1263" y="260">«execution environment»</text>
-  <text class="nombre-art" x="1263" y="277">PostgreSQL</text>
-  <rect class="art" x="1172" y="290" width="182" height="64" rx="4"/>
-  <use href="#icono-artefacto" x="1334" y="296" width="12" height="15"/>
-  <text class="ster" x="1263" y="310">«artifact»</text>
-  <text class="nombre-art" x="1263" y="327">Base de la Liga</text>
-  <text class="det" x="1263" y="344">Datos e historial</text>
-
-  <!-- ========== Almacenamiento de archivos (posible expansión) ========== -->
-  <polygon class="fut-top" points="1140,444 1154,430 1400,430 1386,444"/>
-  <polygon class="fut-side" points="1386,444 1400,430 1400,586 1386,600"/>
-  <rect class="fut-front" x="1140" y="444" width="246" height="156"/>
-  <text class="ster" x="1263" y="466">«device» · posible expansión</text>
-  <text class="nombre-fut" x="1263" y="484">Almacenamiento de archivos</text>
-  <rect class="fut-art" x="1156" y="498" width="214" height="88" rx="4"/>
-  <use href="#icono-artefacto-fut" x="1350" y="504" width="12" height="15"/>
-  <text class="ster" x="1263" y="518">«artifact»</text>
-  <text class="nombre-art-fut" x="1263" y="536">Adjuntos e imágenes</text>
-  <text class="muted" x="1263" y="556">Fuera de la primera versión:</text>
-  <text class="muted" x="1263" y="573">solo se completan formularios</text>
-
-  <!-- ========== Rutas de comunicación ========== -->
-  <line class="linea" x1="320" y1="330" x2="398" y2="330" marker-end="url(#flecha)"/>
-  <text class="etq" x="366" y="320" text-anchor="middle">HTTPS :443</text>
-
-  <line class="linea" x1="690" y1="330" x2="768" y2="330" marker-end="url(#flecha)"/>
-  <text class="etq" x="729" y="320" text-anchor="middle">HTTP :3000</text>
-
-  <line class="linea" x1="1080" y1="330" x2="1138" y2="330" marker-end="url(#flecha)"/>
-  <text class="etq" x="1110" y="320" text-anchor="middle">TCP :5432</text>
-
-  <line class="linea-fut" x1="1080" y1="470" x2="1138" y2="470" marker-end="url(#flecha-fut)"/>
-  <text class="etq-fut" x="1110" y="460" text-anchor="middle">HTTPS</text>
-
-  <!-- ========== Notas ========== -->
-  <rect class="notas" x="14" y="530" width="676" height="232" rx="8"/>
-  <text class="nota-tit" x="34" y="558">Notas</text>
-  <text class="nota" x="34" y="584">• Los nodos son lógicos: el servidor web, la API y PostgreSQL pueden</text>
-  <text class="nota" x="46" y="603">convivir en una misma máquina, cada uno en su contenedor.</text>
-  <text class="nota" x="34" y="629">• Solo el servidor web recibe tráfico de Internet. Termina HTTPS,</text>
-  <text class="nota" x="46" y="648">entrega la SPA y reenvía /api al servidor de aplicación.</text>
-  <text class="nota" x="34" y="674">• En la primera versión solo se completan formularios: no se suben archivos</text>
-  <text class="nota" x="46" y="693">ni imágenes. El almacenamiento de archivos (punteado) es una posible expansión.</text>
-  <text class="nota" x="34" y="719">• La API aplica la matriz de permisos a los datos personales (Ley 18.331).</text>
-  <text class="nota" x="34" y="745">• Siguen abiertos: mecanismo de identidad, proveedor y entornos (doc. 07).</text>
+  <!-- Rutas de comunicación -->
+  <line class="linea" x1="470" y1="370" x2="706" y2="370" marker-end="url(#flecha)"/>
+  <text class="etq" x="602" y="356">HTTPS :443</text>
+  <line class="linea" x1="914" y1="544" x2="914" y2="732" marker-end="url(#flecha)"/>
+  <text class="etq-izq" x="930" y="606">HTTP :3000</text>
+  <line class="linea" x1="710" y1="870" x2="474" y2="870" marker-end="url(#flecha)"/>
+  <text class="etq" x="590" y="856">TCP :5432</text>
+  <line class="linea-fut" x1="710" y1="1100" x2="474" y2="1100" marker-end="url(#flecha-fut)"/>
+  <text class="etq-fut" x="590" y="1086">HTTPS</text>
 </svg>
