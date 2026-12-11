@@ -303,7 +303,6 @@
  * @property {string} responsable  id del usuario
  * @property {string} concepto
  * @property {string} rubro
- * @property {string} subrubro
  * @property {string} observaciones
  * @property {string} comprobante
  * @property {number} monto  UYU, siempre positivo

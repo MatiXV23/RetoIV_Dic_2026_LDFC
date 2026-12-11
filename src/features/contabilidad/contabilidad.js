@@ -252,7 +252,6 @@ export async function render(contenedor, _params) {
           monto,
           concepto: valor("concepto"),
           rubro: esCobro ? "Cobros" : "Pagos",
-          subrubro: "",
           comprobante: "",
           observaciones: "",
           responsable: usuario.id,

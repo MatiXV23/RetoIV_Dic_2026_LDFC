@@ -496,7 +496,7 @@ erDiagram
 | Pase | Relación entre inscripción de origen y de destino, fecha y referencia al cargo. Se representa el pase registrado. Los estados del trámite se revisan en C-08. |
 | Sanción | Destinatario único, jugador o equipo. Registra origen, partido y resolución cuando corresponda, vigencia, fechas totales y cumplidas, saldo y observaciones. |
 | Cargo | Obligación de un equipo o inscripción. Guarda concepto, monto en pesos uruguayos y origen, por ejemplo inscripción, pase, confirmación, multa o alta manual. |
-| Movimiento | Ingreso o egreso con fecha, importe, responsable, concepto, rubro, subrubro, comprobante y observaciones. Puede indicar el cargo al que se aplica. |
+| Movimiento | Ingreso o egreso con fecha, importe, responsable, concepto, rubro, comprobante y observaciones. Puede indicar el cargo al que se aplica. |
 | Usuario | Rol y vínculo con un equipo cuando actúa como delegado. Ver la [matriz de permisos](03-ingenieria-de-requisitos.md#permisos-de-consulta-de-la-demo). |
 
 ### Legajo del partido

@@ -13,7 +13,7 @@ const { saldoCargo } = await import("../domain/deuda.js");
 
 const fecha = "2026-12-05";
 const responsable = "usr-prueba";
-const movimiento = (cargoId, monto, dia = fecha) => ({ cargoId, monto, fecha: dia, responsable, tipo: "ingreso", concepto: "Pago de multa ficticia", rubro: "Multas", subrubro: "", comprobante: "PRUEBA", observaciones: "" });
+const movimiento = (cargoId, monto, dia = fecha) => ({ cargoId, monto, fecha: dia, responsable, tipo: "ingreso", concepto: "Pago de multa ficticia", rubro: "Multas", comprobante: "PRUEBA", observaciones: "" });
 
 test("pagar una multa habilita al equipo, conserva el estado anterior y anular el pago vuelve a bloquearlo", async () => {
   await reiniciarDemo();

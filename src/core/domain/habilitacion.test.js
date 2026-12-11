@@ -49,7 +49,6 @@ function pago(cargoId, fecha, monto) {
     responsable: "usr-1",
     concepto: "Pago",
     rubro: "Ingresos",
-    subrubro: "",
     observaciones: "",
     comprobante: "",
     monto,

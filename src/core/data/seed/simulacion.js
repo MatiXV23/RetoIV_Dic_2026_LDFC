@@ -57,8 +57,8 @@ export const movimientos = [];
 let recibos = 0;
 let egresos = 0;
 
-/** @param {Cargo} cargo @param {string} fecha @param {string} subrubro */
-function registrarPago(cargo, fecha, subrubro) {
+/** @param {Cargo} cargo @param {string} fecha */
+function registrarPago(cargo, fecha) {
   movimientos.push({
     id: `mov-${pad(movimientos.length + 1, 4)}`,
     tipo: "ingreso",
@@ -66,7 +66,6 @@ function registrarPago(cargo, fecha, subrubro) {
     responsable: TESORERA,
     concepto: `Pago: ${cargo.concepto.toLowerCase()}`,
     rubro: "Ingresos",
-    subrubro,
     observaciones: "",
     comprobante: `R-${pad(++recibos, 4)}`,
     monto: cargo.monto,
@@ -95,7 +94,7 @@ for (const ins of inscripciones) {
   cargos.push(cargo);
   // Unos pocos quedan sin pagar: aparecen como "no habilitado: debe inscripción".
   const impaga = ins.numero > 30 && az.probabilidad(0.04);
-  if (!impaga) registrarPago(cargo, sumarDias(ins.fecha, az.entero(0, 6)), "Inscripciones");
+  if (!impaga) registrarPago(cargo, sumarDias(ins.fecha, az.entero(0, 6)));
 }
 
 for (const pase of pases) {
@@ -116,7 +115,7 @@ for (const pase of pases) {
     anulacion: null,
   };
   cargos.push(cargo);
-  registrarPago(cargo, pase.fecha, "Pases");
+  registrarPago(cargo, pase.fecha);
 }
 
 // ---------- Índices para calcular habilitaciones rápido ----------
@@ -307,7 +306,7 @@ for (const partido of jugados) {
       sancion.cargoId = cargo.id;
       cargos.push(cargo);
       indexarCargo(cargo);
-      registrarPago(cargo, sumarDias(dia, 5), "Multas");
+      registrarPago(cargo, sumarDias(dia, 5));
       agregar(movimientosPorCargo, cargo.id, movimientos[movimientos.length - 1]);
     }
 
@@ -321,9 +320,9 @@ for (const partido of jugados) {
 
 for (const dia of [...new Set(jugados.map((p) => p.dia))]) {
   const cantidad = jugados.filter((p) => p.dia === dia).length;
-  for (const [concepto, subrubro, porPartido] of [
-    ["Arbitrajes de la fecha", "Arbitraje", 2200],
-    ["Alquiler de canchas", "Canchas", 1200],
+  for (const [concepto, porPartido] of [
+    ["Arbitrajes de la fecha", 2200],
+    ["Alquiler de canchas", 1200],
   ]) {
     movimientos.push({
       id: `mov-${pad(movimientos.length + 1, 4)}`,
@@ -332,7 +331,6 @@ for (const dia of [...new Set(jugados.map((p) => p.dia))]) {
       responsable: TESORERA,
       concepto: /** @type {string} */ (concepto),
       rubro: "Egresos",
-      subrubro: /** @type {string} */ (subrubro),
       observaciones: "Monto ficticio.",
       comprobante: `E-${pad(++egresos, 4)}`,
       monto: cantidad * /** @type {number} */ (porPartido),

@@ -28,7 +28,6 @@ function pago(datos = {}) {
     responsable: "usr-1",
     concepto: "Pago",
     rubro: "Ingresos",
-    subrubro: "Inscripciones",
     observaciones: "",
     comprobante: "R-1",
     monto: 450,
