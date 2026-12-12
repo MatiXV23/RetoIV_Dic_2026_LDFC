@@ -3,9 +3,9 @@
  * Nada se borra: lo que se quita queda anulado, con responsable y fecha, y deja de aparecer en las lecturas.
  */
 
-import { fechasDePlantilla, impedimentoParaQuitar, validarFecha, validarPartido, validarRueda } from "../domain/armado-fixture.js";
+import { impedimentoParaQuitar, validarFecha, validarPartido, validarRueda } from "../domain/armado-fixture.js";
 import { validarProgramacion } from "../domain/programacion.js";
-import { actualizar, anular, crear, crearVarios, listar } from "./almacen.js";
+import { actualizar, anular, crear, listar } from "./almacen.js";
 
 /** @typedef {import('../domain/modelos.js').Partido} Partido */
 /** @typedef {import('../domain/modelos.js').Motivo} Motivo */
@@ -18,9 +18,9 @@ const vigentes = async (/** @type {'torneos' | 'fechas' | 'partidos'} */ colecci
 const noExiste = (/** @type {string} */ que) => /** @type {ConErrores} */ ({ ok: false, errores: [{ codigo: "no-existe", texto: `No encontramos ${que}.` }] });
 
 /**
- * Programa (o reprograma) un partido: cancha, día y horario. TODO(C-02): se carga a mano cada semana.
+ * Programa (o reprograma) un partido: cancha, día y hora. TODO(C-02): se carga a mano cada semana.
  * @param {string} partidoId
- * @param {{ canchaId: string, dia: string, horaInicio: string, horaFin: string }} datos
+ * @param {{ cancha_id: string, dia: string, hora_inicio: string }} datos
  * @returns {Promise<{ ok: true, partido: Partido } | { ok: false, errores: Motivo[] }>}
  */
 export async function programarPartido(partidoId, datos) {
@@ -31,7 +31,7 @@ export async function programarPartido(partidoId, datos) {
     return { ok: false, errores: [{ codigo: "jugado", texto: "El partido ya se jugó: no se puede reprogramar." }] };
   }
   const nombre = (/** @type {string} */ id) => canchas.find((c) => c.id === id)?.nombre ?? "La cancha";
-  const errores = validarProgramacion({ partidoId, ...datos }, partidos, nombre);
+  const errores = validarProgramacion({ partido_id: partidoId, ...datos }, partidos, nombre);
   if (errores.length) return { ok: false, errores };
 
   const actualizado = await actualizar("partidos", partidoId, { ...datos, estado: "programado" });
@@ -57,14 +57,14 @@ export async function suspenderPartido(partidoId) {
  * Agrega una rueda a la temporada (si no trae id) o cambia una que ya existe.
  * @param {Object} datos
  * @param {string} [datos.id]
- * @param {string} datos.temporadaId
+ * @param {string} datos.temporada_id
  * @param {string} datos.nombre
  * @param {import('../domain/modelos.js').TipoTorneo} datos.tipo
  * @param {number} datos.orden  lugar entre las ruedas de la temporada, desde 1; las demás se corren
  * @returns {Promise<{ ok: true, torneo: Torneo } | ConErrores>}
  */
-export async function guardarRueda({ id, temporadaId, nombre, tipo, orden }) {
-  const torneos = (await vigentes("torneos")).filter((t) => t.temporadaId === temporadaId);
+export async function guardarRueda({ id, temporada_id: temporadaId, nombre, tipo, orden }) {
+  const torneos = (await vigentes("torneos")).filter((t) => t.temporada_id === temporadaId);
   const actual = torneos.find((t) => t.id === id);
   if (id && !actual) return noExiste("la rueda");
   const otras = torneos.filter((t) => t.id !== id).sort((a, b) => a.orden - b.orden);
@@ -76,7 +76,7 @@ export async function guardarRueda({ id, temporadaId, nombre, tipo, orden }) {
 
   const torneo = actual
     ? await actualizar("torneos", actual.id, { nombre: nombre.trim(), tipo })
-    : await crear("torneos", { temporadaId, nombre: nombre.trim(), tipo, orden: 0, anulacion: null });
+    : await crear("torneos", { temporada_id: temporadaId, nombre: nombre.trim(), tipo, orden: 0, anulacion: null });
   const ordenadas = [...otras];
   ordenadas.splice(Math.max(0, orden - 1), 0, torneo);
   for (const [i, t] of ordenadas.entries()) if (t.orden !== i + 1) await actualizar("torneos", t.id, { orden: i + 1 });
@@ -85,14 +85,14 @@ export async function guardarRueda({ id, temporadaId, nombre, tipo, orden }) {
 
 /** @param {string} torneoId @returns {Promise<Partido[]>} */
 async function partidosDeRueda(torneoId) {
-  const fechasIds = new Set((await vigentes("fechas")).filter((f) => f.torneoId === torneoId).map((f) => f.id));
-  return (await vigentes("partidos")).filter((p) => fechasIds.has(p.fechaId));
+  const fechasIds = new Set((await vigentes("fechas")).filter((f) => f.torneo_id === torneoId).map((f) => f.id));
+  return (await vigentes("partidos")).filter((p) => fechasIds.has(p.fecha_id));
 }
 
 /** @returns {Promise<Set<string>>} ids de los partidos con planilla o formulario cargado */
 export async function partidosConLegajo() {
   const [planillas, formularios] = await Promise.all([listar("planillas"), listar("formularios")]);
-  return new Set([...planillas, ...formularios].map((x) => x.partidoId));
+  return new Set([...planillas, ...formularios].map((x) => x.partido_id));
 }
 
 /** @param {Partido[]} partidos */
@@ -113,9 +113,9 @@ export async function quitarDelFixture(que, id, responsable) {
   const coleccion = /** @type {const} */ ({ rueda: "torneos", fecha: "fechas", partido: "partidos" })[que];
   if (!(await vigentes(coleccion)).some((x) => x.id === id)) return noExiste("lo que querés quitar");
 
-  const fechas = (await vigentes("fechas")).filter((f) => (que === "rueda" && f.torneoId === id) || (que === "fecha" && f.id === id));
+  const fechas = (await vigentes("fechas")).filter((f) => (que === "rueda" && f.torneo_id === id) || (que === "fecha" && f.id === id));
   const fechasIds = new Set(fechas.map((f) => f.id));
-  const partidos = (await vigentes("partidos")).filter((p) => fechasIds.has(p.fechaId) || (que === "partido" && p.id === id));
+  const partidos = (await vigentes("partidos")).filter((p) => fechasIds.has(p.fecha_id) || (que === "partido" && p.id === id));
   const impedimento = impedimentoParaQuitar(partidos, await partidosConLegajo());
   if (impedimento) return { ok: false, errores: [impedimento] };
 
@@ -126,58 +126,31 @@ export async function quitarDelFixture(que, id, responsable) {
   return { ok: true };
 }
 
-/**
- * Carga una rueda entera con la plantilla de todos contra todos. Solo si la rueda todavía no tiene fechas.
- * @param {string} torneoId
- * @param {Parameters<typeof fechasDePlantilla>[0]} datos
- * @returns {Promise<{ ok: true, fechas: number, partidos: number } | ConErrores>}
- */
-export async function armarConPlantilla(torneoId, datos) {
-  const torneo = (await vigentes("torneos")).find((t) => t.id === torneoId);
-  if (!torneo) return noExiste("la rueda");
-  if ((await vigentes("fechas")).some((f) => f.torneoId === torneoId)) {
-    return { ok: false, errores: [{ codigo: "con-fechas", texto: "La rueda ya tiene fechas. La plantilla se usa en una rueda vacía." }] };
-  }
-  const plantilla = fechasDePlantilla(datos);
-  if (!plantilla.ok) return plantilla;
-
-  // El sorteo del lanzamiento queda en cada equipo: se guarda con la primera rueda que juegan todos.
-  const participaciones = (await listar("equiposTemporada")).filter((et) => et.temporadaId === torneo.temporadaId && !et.baja);
-  if (participaciones.every((et) => et.posicion === null && datos.posiciones[et.id])) {
-    for (const et of participaciones) await actualizar("equiposTemporada", et.id, { posicion: datos.posiciones[et.id] });
-  }
-
-  const fechas = await crearVarios("fechas", plantilla.fechas.map(({ numero, dia }) => ({ torneoId, numero, dia, anulacion: null })));
-  const partidos = await crearVarios("partidos", plantilla.fechas.flatMap((f, i) => f.partidos.map((cruce) => ({ ...partidoVacio(fechas[i].id), ...cruce }))));
-  return { ok: true, fechas: fechas.length, partidos: partidos.length };
-}
-
 // ---------- Fechas ----------
 
 /**
  * Agrega una fecha a la rueda (si no trae id) o cambia una que ya existe.
- * @param {{ id?: string, torneoId: string, numero: number, dia: string | null }} datos
+ * @param {{ id?: string, torneo_id: string, numero: number, dia: string | null }} datos
  * @returns {Promise<{ ok: true, fecha: Fecha } | ConErrores>}
  */
-export async function guardarFecha({ id, torneoId, numero, dia }) {
-  const fechas = (await vigentes("fechas")).filter((f) => f.torneoId === torneoId);
+export async function guardarFecha({ id, torneo_id: torneoId, numero, dia }) {
+  const fechas = (await vigentes("fechas")).filter((f) => f.torneo_id === torneoId);
   if (id && !fechas.some((f) => f.id === id)) return noExiste("la fecha");
   const errores = validarFecha({ numero }, fechas.filter((f) => f.id !== id));
   if (errores.length) return { ok: false, errores };
-  return { ok: true, fecha: id ? await actualizar("fechas", id, { numero, dia }) : await crear("fechas", { torneoId, numero, dia, anulacion: null }) };
+  return { ok: true, fecha: id ? await actualizar("fechas", id, { numero, dia }) : await crear("fechas", { torneo_id: torneoId, numero, dia, anulacion: null }) };
 }
 
 // ---------- Partidos ----------
 
 /** @param {string} fechaId */
 const partidoVacio = (fechaId) => ({
-  fechaId,
-  canchaId: null,
+  fecha_id: fechaId,
+  cancha_id: null,
   dia: null,
-  horaInicio: null,
-  horaFin: null,
-  golesLocal: null,
-  golesVisitante: null,
+  hora_inicio: null,
+  goles_local: null,
+  goles_visitante: null,
   estado: "sin-programar",
   anulacion: null,
 });
@@ -186,13 +159,13 @@ const partidoVacio = (fechaId) => ({
  * Agrega un partido a la fecha (si no trae id) o cambia uno que todavía no tiene datos cargados.
  * @param {Object} datos
  * @param {string} [datos.id]
- * @param {string} datos.fechaId
- * @param {string} datos.localId  EquipoTemporada
- * @param {string} datos.visitanteId  EquipoTemporada
- * @param {{ canchaId: string, dia: string, horaInicio: string, horaFin: string } | null} datos.programacion  null: sin programar
+ * @param {string} datos.fecha_id
+ * @param {string} datos.local_id  EquipoTemporada
+ * @param {string} datos.visitante_id  EquipoTemporada
+ * @param {{ cancha_id: string, dia: string, hora_inicio: string } | null} datos.programacion  null: sin programar
  * @returns {Promise<{ ok: true, partido: Partido } | ConErrores>}
  */
-export async function guardarPartido({ id, fechaId, localId, visitanteId, programacion }) {
+export async function guardarPartido({ id, fecha_id: fechaId, local_id: localId, visitante_id: visitanteId, programacion }) {
   const [partidos, canchas, participaciones, equipos] = await Promise.all([
     vigentes("partidos"),
     listar("canchas"),
@@ -205,23 +178,23 @@ export async function guardarPartido({ id, fechaId, localId, visitanteId, progra
     return { ok: false, errores: [{ codigo: "con-datos", texto: "El partido ya se jugó o tiene una planilla cargada: no se puede cambiar." }] };
   }
   const nombreEquipo = (/** @type {string} */ etId) =>
-    equipos.find((e) => e.id === participaciones.find((et) => et.id === etId)?.equipoId)?.nombre ?? "El equipo";
+    equipos.find((e) => e.id === participaciones.find((et) => et.id === etId)?.equipo_id)?.nombre ?? "El equipo";
   const nombreCancha = (/** @type {string} */ canchaId) => canchas.find((c) => c.id === canchaId)?.nombre ?? "La cancha";
   const errores = [
-    ...validarPartido({ localId, visitanteId }, partidos.filter((p) => p.fechaId === fechaId && p.id !== id), nombreEquipo),
-    ...(programacion ? validarProgramacion({ partidoId: id ?? "", ...programacion }, partidos, nombreCancha) : []),
+    ...validarPartido({ local_id: localId, visitante_id: visitanteId }, partidos.filter((p) => p.fecha_id === fechaId && p.id !== id), nombreEquipo),
+    ...(programacion ? validarProgramacion({ partido_id: id ?? "", ...programacion }, partidos, nombreCancha) : []),
   ];
   if (errores.length) return { ok: false, errores };
 
-  const { canchaId, dia, horaInicio, horaFin, estado } = partidoVacio(fechaId);
+  const { cancha_id: canchaId, dia, hora_inicio: horaInicio, estado } = partidoVacio(fechaId);
   // Cambiar solo los equipos de un partido suspendido no lo reprograma.
   const mismaProgramacion = !!actual && Object.entries(programacion ?? {}).every(([clave, valor]) => actual[clave] === valor);
   const cambios = {
-    localId,
-    visitanteId,
+    local_id: localId,
+    visitante_id: visitanteId,
     ...(programacion
       ? { ...programacion, estado: mismaProgramacion ? actual.estado : "programado" }
-      : { canchaId, dia, horaInicio, horaFin, estado: actual?.estado === "suspendido" && !actual.canchaId ? "suspendido" : estado }),
+      : { cancha_id: canchaId, dia, hora_inicio: horaInicio, estado: actual?.estado === "suspendido" && !actual.cancha_id ? "suspendido" : estado }),
   };
   return { ok: true, partido: actual ? await actualizar("partidos", actual.id, cambios) : await crear("partidos", { ...partidoVacio(fechaId), ...cambios }) };
 }

@@ -30,12 +30,12 @@ function normalizar(texto) {
  * @param {string} texto  lo que escribió el usuario
  * @param {Object} opciones
  * @param {Usuario} opciones.usuario
- * @param {string} opciones.temporadaId
+ * @param {string} opciones.temporada_id
  * @param {string} opciones.hoy  `aaaa-mm-dd`
  * @param {number} [opciones.limite]
  * @returns {Promise<{ resultados: ResultadoBusqueda[], total: number }>}
  */
-export async function buscarJugadores(texto, { usuario, temporadaId, hoy, limite = 8 }) {
+export async function buscarJugadores(texto, { usuario, temporada_id: temporadaId, hoy, limite = 8 }) {
   const consulta = normalizar(texto);
   if (consulta.length < 2 && !/^\d+$/.test(consulta)) return { resultados: [], total: 0 };
 
@@ -48,15 +48,15 @@ export async function buscarJugadores(texto, { usuario, temporadaId, hoy, limite
   const coincidencias = [];
   for (const inscripcion of ctx.inscripciones) {
     if (inscripcion.fecha > hoy || inscripcion.anulacion || (inscripcion.baja && inscripcion.baja.fecha <= hoy)) continue;
-    const jugador = ctx.jugadores.get(inscripcion.jugadorId);
-    const et = ctx.equiposTemporada.get(inscripcion.equipoTemporadaId);
-    const equipo = et && ctx.equipos.get(et.equipoId);
+    const jugador = ctx.jugadores.get(inscripcion.jugador_id);
+    const et = ctx.equiposTemporada.get(inscripcion.equipo_temporada_id);
+    const equipo = et && ctx.equipos.get(et.equipo_id);
     if (!jugador || !equipo) continue;
 
     // TODO(C-18): de otros equipos, el delegado no ve ni busca por cédula.
-    const verDatosPersonales = puede(usuario, "ver:datos-personales", { equipoId: equipo.id });
+    const verDatosPersonales = puede(usuario, "ver:datos-personales", { equipo_id: equipo.id });
     let coincide;
-    if (esNumero) coincide = String(inscripcion.numero) === consulta;
+    if (esNumero) coincide = String(inscripcion.numero_lbf) === consulta;
     else if (esCedula) coincide = verDatosPersonales && jugador.cedula.includes(digitos);
     else {
       const nombre = normalizar(`${jugador.nombre} ${jugador.apellido}`);
@@ -71,7 +71,7 @@ export async function buscarJugadores(texto, { usuario, temporadaId, hoy, limite
   );
 
   const resultados = coincidencias.slice(0, limite).map((c) => {
-    const proximo = proximoPartido(ctx, c.inscripcion.equipoTemporadaId, hoy);
+    const proximo = proximoPartido(ctx, c.inscripcion.equipo_temporada_id, hoy);
     const fecha = proximo?.dia ?? hoy;
     return {
       ...c,
@@ -109,24 +109,24 @@ async function armarIndiceHistorial() {
     await Promise.all(colecciones.map((c) => listar(c)));
 
   const inscripcionesPorJugador = new Map();
-  for (const i of inscripciones) agregarA(inscripcionesPorJugador, i.jugadorId, i);
+  for (const i of inscripciones) agregarA(inscripcionesPorJugador, i.jugador_id, i);
   /** Partidos donde firmó cada inscripción (quien firma, jugó). */
   const planillasPorInscripcion = new Map();
   for (const p of planillas) for (const insId of p.firmaron) agregarA(planillasPorInscripcion, insId, p);
   const partidosPorEquipo = new Map();
   for (const p of partidos) {
     if (p.anulacion) continue;
-    agregarA(partidosPorEquipo, p.localId, p);
-    agregarA(partidosPorEquipo, p.visitanteId, p);
+    agregarA(partidosPorEquipo, p.local_id, p);
+    agregarA(partidosPorEquipo, p.visitante_id, p);
   }
   const sancionesPorJugador = new Map();
-  for (const s of sanciones) if (s.jugadorId) agregarA(sancionesPorJugador, s.jugadorId, s);
+  for (const s of sanciones) if (s.jugador_id) agregarA(sancionesPorJugador, s.jugador_id, s);
   const pasesPorJugador = new Map();
-  for (const p of pases) agregarA(pasesPorJugador, p.jugadorId, p);
+  for (const p of pases) agregarA(pasesPorJugador, p.jugador_id, p);
   const cargosPorInscripcion = new Map();
-  for (const c of cargos) if (c.inscripcionId) agregarA(cargosPorInscripcion, c.inscripcionId, c);
+  for (const c of cargos) if (c.inscripcion_id) agregarA(cargosPorInscripcion, c.inscripcion_id, c);
   const movimientosPorCargo = new Map();
-  for (const m of movimientos) if (m.cargoId) agregarA(movimientosPorCargo, m.cargoId, m);
+  for (const m of movimientos) if (m.cargo_id) agregarA(movimientosPorCargo, m.cargo_id, m);
 
   return {
     version: versionDatos(),
@@ -138,7 +138,7 @@ async function armarIndiceHistorial() {
     cargosPorInscripcion,
     movimientosPorCargo,
     partidos: new Map(partidos.map((p) => [p.id, p])),
-    formularios: new Map(formularios.map((f) => [f.partidoId, f])),
+    formularios: new Map(formularios.map((f) => [f.partido_id, f])),
     fechas: new Map(fechas.map((f) => [f.id, f])),
     torneos: new Map(torneos.map((t) => [t.id, t])),
     temporadas: new Map(temporadas.map((t) => [t.id, t])),
@@ -152,7 +152,7 @@ async function armarIndiceHistorial() {
  * @typedef {Object} PartidoJugado
  * @property {import('../domain/modelos.js').Partido} partido
  * @property {import('../domain/modelos.js').Inscripcion} inscripcion  con la que firmó
- * @property {string} equipoTemporadaId  su equipo en ese partido
+ * @property {string} equipo_temporada_id  su equipo en ese partido
  * @property {string} rivalId  EquipoTemporada rival
  * @property {import('../domain/modelos.js').Fecha | null} fecha
  * @property {import('../domain/modelos.js').Torneo | null} torneo
@@ -179,18 +179,18 @@ export async function historialJugador(jugadorId) {
   const partidosJugados = [];
   for (const inscripcion of inscripciones) {
     for (const planilla of ix.planillasPorInscripcion.get(inscripcion.id) ?? []) {
-      const partido = ix.partidos.get(planilla.partidoId);
+      const partido = ix.partidos.get(planilla.partido_id);
       if (!partido) continue;
-      const fecha = ix.fechas.get(partido.fechaId) ?? null;
+      const fecha = ix.fechas.get(partido.fecha_id) ?? null;
       const formulario = ix.formularios.get(partido.id);
       partidosJugados.push({
         partido,
         inscripcion,
-        equipoTemporadaId: planilla.equipoTemporadaId,
-        rivalId: partido.localId === planilla.equipoTemporadaId ? partido.visitanteId : partido.localId,
+        equipo_temporada_id: planilla.equipo_temporada_id,
+        rivalId: partido.local_id === planilla.equipo_temporada_id ? partido.visitante_id : partido.local_id,
         fecha,
-        torneo: fecha ? (ix.torneos.get(fecha.torneoId) ?? null) : null,
-        eventos: formulario ? formulario.eventos.filter((e) => e.jugadorId === jugadorId) : [],
+        torneo: fecha ? (ix.torneos.get(fecha.torneo_id) ?? null) : null,
+        eventos: formulario ? formulario.eventos.filter((e) => e.jugador_id === jugadorId) : [],
         conFormulario: !!formulario,
       });
     }

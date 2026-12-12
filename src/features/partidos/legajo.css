@@ -437,3 +437,23 @@
     font-size: var(--text-lg);
   }
 }
+
+.f-partidos__sancion {
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.f-partidos__sancion .f-partidos__check {
+  grid-template-columns: auto minmax(0, 1fr);
+  padding: 0;
+}
+
+.f-partidos__sancion-titulo {
+  font-weight: var(--weight-semibold);
+  white-space: normal;
+}
+
+.f-partidos__sancion:has(input[name^="aplicar-"]:not(:checked)) .ui-campo {
+  opacity: 0.5;
+}

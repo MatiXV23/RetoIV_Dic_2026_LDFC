@@ -1,12 +1,13 @@
 /**
  * Temporada → ruedas, fechas y partidos: se cargan, se cambian y se quitan a mano, porque el formato se decide
- * cada año (C-01). Una rueda vacía también se puede armar con la plantilla de todos contra todos.
+ * cada año (C-01). El cuerpo neutral sortea los cruces fuera del sistema, como siempre, y carga cada fecha y
+ * cada partido a mano.
  * Cada cosa se quita desde su propio formulario de edición; con partidos jugados no se puede.
  */
 
 import { listarCanchas } from "../../core/data/canchas.js";
 import { equiposDeTemporada } from "../../core/data/equipos.js";
-import { armarConPlantilla, guardarFecha, guardarPartido, guardarRueda, partidosConLegajo, quitarDelFixture } from "../../core/data/fixture.js";
+import { guardarFecha, guardarPartido, guardarRueda, partidosConLegajo, quitarDelFixture } from "../../core/data/fixture.js";
 import { listarFechas, partidosDeFechas } from "../../core/data/partidos.js";
 import { listarTorneos } from "../../core/data/temporadas.js";
 import { fechaSugerida, impedimentoParaQuitar } from "../../core/domain/armado-fixture.js";
@@ -42,7 +43,7 @@ const TIPOS = {
   liguilla: "Va aparte: tiene su tabla y sus tarjetas (Liguilla)",
 };
 
-/** Clave de las secciones plegadas de parámetros (montos, reglas, multas), que no son fechas. */
+/** Clave de las secciones plegadas de parámetros (montos y reglas), que no son fechas. */
 export const PARAMETROS = "parametros";
 
 const plural = (/** @type {number} */ n, /** @type {string} */ uno, /** @type {string} */ varios) => `${n} ${n === 1 ? uno : varios}`;
@@ -82,8 +83,8 @@ export function crearFixtureTemporada({ usuarioId, abrirFormulario, refrescar })
   }
 
   const nombreEquipo = (/** @type {string} */ id) => datos.equipos.find((et) => et.id === id)?.equipo.nombre ?? "—";
-  const fechasDe = (/** @type {string} */ torneoId) => datos.fechas.filter((f) => f.torneoId === torneoId);
-  const partidosDe = (/** @type {Fecha[]} */ fechas) => datos.partidos.filter((p) => fechas.some((f) => f.id === p.fechaId));
+  const fechasDe = (/** @type {string} */ torneoId) => datos.fechas.filter((f) => f.torneo_id === torneoId);
+  const partidosDe = (/** @type {Fecha[]} */ fechas) => datos.partidos.filter((p) => fechas.some((f) => f.id === p.fecha_id));
   const impedimento = (/** @type {Partido[]} */ partidos) => impedimentoParaQuitar(partidos, datos.conLegajo);
 
   // ---------- Pintado ----------
@@ -95,16 +96,16 @@ export function crearFixtureTemporada({ usuarioId, abrirFormulario, refrescar })
   function filaDePartido(p, f, editable) {
     const jugado = p.estado === "jugado";
     const otroDia = p.dia && p.dia !== f.dia ? formatearFechaCorta(p.dia) : "";
-    const cancha = datos.canchas.find((c) => c.id === p.canchaId)?.nombre ?? "";
+    const cancha = datos.canchas.find((c) => c.id === p.cancha_id)?.nombre ?? "";
     const detalle =
       p.estado === "suspendido" ? estado("anulada", "Suspendido")
       : p.estado === "sin-programar" ? estado("pendiente", "Sin programar")
-      : [otroDia, cancha, p.estado === "programado" ? `${p.horaInicio} a ${p.horaFin}` : ""].filter(Boolean).join(" · ");
-    const cruce = `${nombreEquipo(p.localId)} vs ${nombreEquipo(p.visitanteId)}`;
+      : [otroDia, cancha].filter(Boolean).join(" · "); // la hora ya está en el centro
+    const cruce = `${nombreEquipo(p.local_id)} vs ${nombreEquipo(p.visitante_id)}`;
     return filaPartido({
-      local: equipoDe(p.localId),
-      visitante: equipoDe(p.visitanteId),
-      centro: jugado ? `${p.golesLocal} – ${p.golesVisitante}` : p.estado === "programado" ? (p.horaInicio ?? "vs") : "vs",
+      local: equipoDe(p.local_id),
+      visitante: equipoDe(p.visitante_id),
+      centro: jugado ? `${p.goles_local} – ${p.goles_visitante}` : p.estado === "programado" ? (p.hora_inicio ?? "vs") : "vs",
       esResultado: jugado,
       detalle,
       accion: editable && !impedimento([p]) ? boton({ texto: `Editar ${cruce}`, variante: "fantasma", icono: "mas", soloIcono: true, accion: "editar-partido", valor: p.id }) : undefined,
@@ -148,11 +149,10 @@ export function crearFixtureTemporada({ usuarioId, abrirFormulario, refrescar })
         : vacio({
             icono: "calendario",
             titulo: `${t.nombre} todavía no tiene fechas`,
-            texto: editable ? "Cargalas una por una o armá todos los cruces con la plantilla de todos contra todos." : undefined,
+            texto: editable ? "Agregá cada fecha con sus partidos." : undefined,
             accion: editable
               ? html`<div class="f-temporada__acciones">
                   ${boton({ texto: "Agregar fecha", accion: "agregar-fecha", valor: t.id })}
-                  ${boton({ texto: "Usar la plantilla", accion: "usar-plantilla", valor: t.id })}
                 </div>`
               : undefined,
           })}
@@ -237,7 +237,7 @@ export function crearFixtureTemporada({ usuarioId, abrirFormulario, refrescar })
       guardar: async (d) => {
         const resultado = await guardarRueda({
           id: t?.id,
-          temporadaId,
+          temporada_id: temporadaId,
           nombre: String(d.get("nombre") ?? ""),
           tipo: /** @type {import('../../core/domain/modelos.js').TipoTorneo} */ (String(d.get("tipo"))),
           orden: Number(d.get("orden") ?? 1),
@@ -269,7 +269,7 @@ export function crearFixtureTemporada({ usuarioId, abrirFormulario, refrescar })
           control: html`<input class="ui-campo__control" id="fecha-dia" name="dia" type="date" value="${valores.dia ?? ""}">`,
         })}`,
       guardar: async (d) => {
-        const resultado = await guardarFecha({ id: f?.id, torneoId, numero: Number(d.get("numero")), dia: String(d.get("dia") ?? "") || null });
+        const resultado = await guardarFecha({ id: f?.id, torneo_id: torneoId, numero: Number(d.get("numero")), dia: String(d.get("dia") ?? "") || null });
         if (!resultado.ok) return resultado.errores;
         abiertas.add(resultado.fecha.id);
         return [];
@@ -280,9 +280,9 @@ export function crearFixtureTemporada({ usuarioId, abrirFormulario, refrescar })
 
   /** @param {Fecha} f @param {Partido | null} p  null para agregar uno nuevo */
   function formularioPartido(f, p) {
-    const ocupados = new Set(partidosDe([f]).filter((x) => x.id !== p?.id).flatMap((x) => [x.localId, x.visitanteId]));
+    const ocupados = new Set(partidosDe([f]).filter((x) => x.id !== p?.id).flatMap((x) => [x.local_id, x.visitante_id]));
     // Solo los que todavía no juegan en la fecha. Uno de baja aparece si ya estaba en el partido.
-    const libres = datos.equipos.filter((et) => !ocupados.has(et.id) && (!et.baja || et.id === p?.localId || et.id === p?.visitanteId));
+    const libres = datos.equipos.filter((et) => !ocupados.has(et.id) && (!et.baja || et.id === p?.local_id || et.id === p?.visitante_id));
     if (libres.length < 2) {
       mostrarToast(`Todos los equipos ya juegan en la fecha ${f.numero}.`, { tono: "peligro" });
       return;
@@ -307,86 +307,36 @@ export function crearFixtureTemporada({ usuarioId, abrirFormulario, refrescar })
       titulo: p ? "Editar partido" : `Agregar partido a la fecha ${f.numero}`,
       textoGuardar: p ? "Guardar partido" : "Agregar partido",
       mensaje: p ? "Guardaste el partido." : "Agregaste el partido.",
-      campos: html`${selectorEquipo("localId", "Local", p?.localId)}
-        ${selectorEquipo("visitanteId", "Visitante", p?.visitanteId)}
+      campos: html`${selectorEquipo("local_id", "Local", p?.local_id)}
+        ${selectorEquipo("visitante_id", "Visitante", p?.visitante_id)}
         ${campo({
           id: "partido-canchaId",
           etiqueta: "Cancha",
           ayuda: "Sin cancha, el partido queda sin programar. Después lo podés programar acá o desde el fixture.",
-          control: html`<select class="ui-campo__control" id="partido-canchaId" name="canchaId">
+          control: html`<select class="ui-campo__control" id="partido-canchaId" name="cancha_id">
             <option value="">Sin programar</option>
-            ${datos.canchas.map((c) => html`<option value="${c.id}" ${c.id === p?.canchaId ? "selected" : ""}>${c.nombre}</option>`)}
+            ${datos.canchas.map((c) => html`<option value="${c.id}" ${c.id === p?.cancha_id ? "selected" : ""}>${c.nombre}</option>`)}
           </select>`,
         })}
-        <fieldset class="f-temporada__grupo" data-con-cancha ${p?.canchaId ? "" : "hidden"}>
+        <fieldset class="f-temporada__grupo" data-con-cancha ${p?.cancha_id ? "" : "hidden"}>
           <legend class="u-oculto-visual">Día y hora</legend>
           ${campo({ id: "partido-dia", etiqueta: "Día", control: html`<input class="ui-campo__control" id="partido-dia" name="dia" type="date" value="${p?.dia ?? f.dia ?? ""}">` })}
-          <div class="f-temporada__horas">
-            ${hora("horaInicio", "Empieza", p?.horaInicio ?? HORARIO_DESDE)}
-            ${hora("horaFin", "Termina", p?.horaFin ?? "15:45")}
-          </div>
+          ${hora("hora_inicio", "Hora", p?.hora_inicio ?? HORARIO_DESDE)}
         </fieldset>`,
       guardar: async (d) => {
         const texto = (/** @type {string} */ clave) => String(d.get(clave) ?? "");
         const resultado = await guardarPartido({
           id: p?.id,
-          fechaId: f.id,
-          localId: texto("localId"),
-          visitanteId: texto("visitanteId"),
-          programacion: texto("canchaId") ? { canchaId: texto("canchaId"), dia: texto("dia"), horaInicio: texto("horaInicio"), horaFin: texto("horaFin") } : null,
+          fecha_id: f.id,
+          local_id: texto("local_id"),
+          visitante_id: texto("visitante_id"),
+          programacion: texto("cancha_id") ? { cancha_id: texto("cancha_id"), dia: texto("dia"), hora_inicio: texto("hora_inicio") } : null,
         });
         return resultado.ok ? [] : resultado.errores;
       },
       // Para cargar una fecha entera sin volver a abrir el formulario.
       otro: !p && libres.length >= 4 ? { texto: "Agregar y cargar otro", alGuardar: () => formularioPartido(f, null) } : undefined,
-      quitar: p ? quitar("partido", p.id, `${nombreEquipo(p.localId)} vs ${nombreEquipo(p.visitanteId)}`, [p]) : undefined,
-    });
-  }
-
-  /** @param {Torneo} t */
-  function formularioPlantilla(t) {
-    const equipos = datos.equipos.filter((et) => !et.baja).sort((a, b) => (a.posicion ?? 99) - (b.posicion ?? 99));
-    const sorteados = equipos.every((et, i) => et.posicion === i + 1);
-    // En una Liguilla juegan algunos: se eligen a mano. En una rueda, todos, en el orden del sorteo si ya se hizo.
-    const posicion = (/** @type {number} */ i) => (t.tipo === "liguilla" ? 0 : i + 1);
-    const otraRueda = datos.torneos.some((x) => x.id !== t.id && x.tipo === t.tipo && fechasDe(x.id).length);
-    abrirFormulario({
-      titulo: `Armar ${t.nombre} con la plantilla`,
-      textoGuardar: "Armar fechas y partidos",
-      mensaje: "Se armaron las fechas y los partidos. Los podés cambiar a mano.",
-      campos: html`<p class="l-pagina__subtitulo">
-          Todos contra todos, según la posición de cada equipo.
-          ${t.tipo === "liguilla" ? "Elegí la posición de los que juegan." : sorteados ? "Están las posiciones del sorteo." : "Poné las posiciones que salieron en el sorteo."}
-        </p>
-        <fieldset class="f-temporada__grupo">
-          <legend class="f-temporada__leyenda">Posiciones</legend>
-          <ul class="f-temporada__posiciones" role="list">
-            ${equipos.map(
-              (et, i) => html`<li class="f-temporada__posicion">
-                <label for="pos-${et.id}">${et.equipo.nombre}</label>
-                <select class="ui-campo__control f-temporada__posicion-select" id="pos-${et.id}" name="pos-${et.id}">
-                  <option value="0" ${posicion(i) === 0 ? "selected" : ""}>No juega</option>
-                  ${equipos.map((_, n) => html`<option value="${n + 1}" ${posicion(i) === n + 1 ? "selected" : ""}>${n + 1}</option>`)}
-                </select>
-              </li>`,
-            )}
-          </ul>
-        </fieldset>
-        <label class="f-temporada__check">
-          <input type="checkbox" name="invertir" ${otraRueda && t.tipo === "rueda" ? "checked" : ""}>
-          <span>Invertir la localía (revancha de la rueda anterior)</span>
-        </label>
-        ${campo({
-          id: "plantilla-dia",
-          etiqueta: "Día de la fecha 1",
-          ayuda: "Las demás quedan cada 7 días y las podés cambiar. Dejalo vacío si todavía no se sabe.",
-          control: html`<input class="ui-campo__control" id="plantilla-dia" name="dia" type="date">`,
-        })}`,
-      guardar: async (d) => {
-        const posiciones = Object.fromEntries(equipos.map((et) => [et.id, Number(d.get(`pos-${et.id}`))]).filter(([, n]) => n));
-        const resultado = await armarConPlantilla(t.id, { posiciones, invertir: d.get("invertir") === "on", primerDia: String(d.get("dia") ?? "") || null });
-        return resultado.ok ? [] : resultado.errores;
-      },
+      quitar: p ? quitar("partido", p.id, `${nombreEquipo(p.local_id)} vs ${nombreEquipo(p.visitante_id)}`, [p]) : undefined,
     });
   }
 
@@ -408,12 +358,11 @@ export function crearFixtureTemporada({ usuarioId, abrirFormulario, refrescar })
     const partido = datos.partidos.find((p) => p.id === valor);
     if (accion === "agregar-rueda") formularioRueda(null);
     if (accion === "editar-rueda" && rueda) formularioRueda(rueda);
-    if (accion === "usar-plantilla" && rueda) formularioPlantilla(rueda);
     if (accion === "agregar-fecha" && rueda) formularioFecha(rueda.id, null);
-    if (accion === "editar-fecha" && fecha) formularioFecha(fecha.torneoId, fecha);
+    if (accion === "editar-fecha" && fecha) formularioFecha(fecha.torneo_id, fecha);
     if (accion === "agregar-partido" && fecha) formularioPartido(fecha, null);
     if (accion === "editar-partido" && partido) {
-      const suFecha = datos.fechas.find((f) => f.id === partido.fechaId);
+      const suFecha = datos.fechas.find((f) => f.id === partido.fecha_id);
       if (suFecha) formularioPartido(suFecha, partido);
     }
   }

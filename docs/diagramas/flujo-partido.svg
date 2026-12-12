@@ -109,8 +109,8 @@
   <text class="texto-dec" x="718" y="1119">¿Corresponden</text>
   <text class="texto-dec" x="718" y="1141">sanciones?</text>
   <rect class="paso" x="361" y="1088" width="210" height="72" rx="8"/>
-  <text class="texto" x="466" y="1119">Genera suspensiones</text>
-  <text class="texto" x="466" y="1141">y multas automáticas</text>
+  <text class="texto" x="466" y="1119">Revisa y fija las</text>
+  <text class="texto" x="466" y="1141">sanciones sugeridas</text>
   <rect class="paso" x="361" y="1212" width="210" height="88" rx="8"/>
   <text class="texto" x="466" y="1240">Actualiza la tabla, los</text>
   <text class="texto" x="466" y="1262">goleadores y las</text>

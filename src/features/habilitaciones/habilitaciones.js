@@ -21,14 +21,14 @@ export async function render(contenedor, _params) {
   const temporadas = await listarTemporadas();
   let temporada = await temporadaActual(hoy);
   let ctx = await contextoTemporada(temporada.id);
-  let equipoId = [...ctx.equiposTemporada.values()].find((et) => et.temporadaId === temporada.id && et.equipoId === equipoDelUsuario(usuario))?.id ?? "";
+  let equipoId = [...ctx.equiposTemporada.values()].find((et) => et.temporada_id === temporada.id && et.equipo_id === equipoDelUsuario(usuario))?.id ?? "";
   let fechaElegida = "";
   let texto = "";
   let filtro = "todos";
   let mostrar = 25;
   let orden = { clave: "jugador", desc: false };
-  const nombreEquipo = (id) => ctx.equipos.get(ctx.equiposTemporada.get(id)?.equipoId)?.nombre ?? "";
-  const equipos = () => [...ctx.equiposTemporada.values()].filter((et) => et.temporadaId === temporada.id).sort((a, b) => nombreEquipo(a.id).localeCompare(nombreEquipo(b.id), "es"));
+  const nombreEquipo = (id) => ctx.equipos.get(ctx.equiposTemporada.get(id)?.equipo_id)?.nombre ?? "";
+  const equipos = () => [...ctx.equiposTemporada.values()].filter((et) => et.temporada_id === temporada.id).sort((a, b) => nombreEquipo(a.id).localeCompare(nombreEquipo(b.id), "es"));
   const fechaPara = (id) => fechaElegida || proximoPartido(ctx, id, hoy)?.dia || hoy;
 
   function pintarPagina() {
@@ -51,12 +51,12 @@ export async function render(contenedor, _params) {
   }
 
   function pintarLista() {
-    let filas = ctx.inscripciones.filter((i) => (!equipoId || i.equipoTemporadaId === equipoId) && !i.anulacion && i.fecha <= fechaPara(i.equipoTemporadaId) && !(i.baja && i.baja.fecha <= fechaPara(i.equipoTemporadaId))).map((i) => {
-      const j = ctx.jugadores.get(i.jugadorId);
-      const equipo = ctx.equiposTemporada.get(i.equipoTemporadaId)?.equipoId ?? "";
-      const fecha = fechaPara(i.equipoTemporadaId);
+    let filas = ctx.inscripciones.filter((i) => (!equipoId || i.equipo_temporada_id === equipoId) && !i.anulacion && i.fecha <= fechaPara(i.equipo_temporada_id) && !(i.baja && i.baja.fecha <= fechaPara(i.equipo_temporada_id))).map((i) => {
+      const j = ctx.jugadores.get(i.jugador_id);
+      const equipo = ctx.equiposTemporada.get(i.equipo_temporada_id)?.equipo_id ?? "";
+      const fecha = fechaPara(i.equipo_temporada_id);
       const hab = habilitacionVisible(habilitacionEnContexto(ctx, i, fecha), usuario, equipo);
-      return { i, j, fecha, hab, jugador: `${j?.nombre ?? ""} ${j?.apellido ?? ""}`, equipo: nombreEquipo(i.equipoTemporadaId), numero: i.numero, estado: Number(hab.habilitado) };
+      return { i, j, fecha, hab, jugador: `${j?.nombre ?? ""} ${j?.apellido ?? ""}`, equipo: nombreEquipo(i.equipo_temporada_id), numero: i.numero_lbf, estado: Number(hab.habilitado) };
     });
     const total = filas.length;
     const no = filas.filter((f) => !f.hab.habilitado).length;
@@ -66,11 +66,11 @@ export async function render(contenedor, _params) {
     const listaMotivos = (items) => items.length ? html`<ul class="f-habilitaciones__motivos">${items.map((m) => html`<li>${m.texto}</li>`)}</ul>` : "";
     pintar(contenedor.querySelector("[data-lista]"), listaTabla({ etiqueta: "Habilitaciones", orden, total: filas.length,
       columnas: [{ clave: "jugador", titulo: "Jugador", principal: true, ordenable: true }, { clave: "numero", titulo: "Número", numerica: true, ordenable: true }, { clave: "equipo", titulo: "Equipo", ordenable: true, sinEtiqueta: true }, { clave: "fecha", titulo: "Para el día", ordenable: true }, { clave: "estado", titulo: "Estado", ordenable: true, fin: true }, { clave: "motivos", titulo: "Motivos y avisos", sinEtiqueta: true }],
-      filas: filas.slice(0, mostrar).map((f) => ({ id: f.i.id, href: `#/jugadores/${f.i.jugadorId}`, celdas: { jugador: f.jugador, numero: f.numero, equipo: f.equipo, fecha: formatearFecha(f.fecha), estado: estado(f.hab.habilitado ? "habilitado" : "no-habilitado"), motivos: html`${listaMotivos(f.hab.motivos)}${listaMotivos(f.hab.avisos)}` } })),
+      filas: filas.slice(0, mostrar).map((f) => ({ id: f.i.id, href: `#/jugadores/${f.i.jugador_id}`, celdas: { jugador: f.jugador, numero: f.numero, equipo: f.equipo, fecha: formatearFecha(f.fecha), estado: estado(f.hab.habilitado ? "habilitado" : "no-habilitado"), motivos: html`${listaMotivos(f.hab.motivos)}${listaMotivos(f.hab.avisos)}` } })),
       vacio: vacio({ icono: "buscar", titulo: "No hay jugadores para esta consulta", texto: "Revisá el equipo, la fecha o los filtros." }),
     }));
     const bloqueados = equipos().filter((et) => (!equipoId || et.id === equipoId) && !habilitacionDeEquipoEnContexto(ctx, et.id, fechaPara(et.id)).habilitado);
-    pintar(contenedor.querySelector("[data-alertas]"), html`${bloqueados.map((et) => alerta({ tono: "peligro", titulo: `${nombreEquipo(et.id)}: equipo no habilitado · ${formatearFecha(fechaPara(et.id))}`, contenido: puede(usuario, "ver:deuda", { equipoId: et.equipoId }) ? listaMotivos(habilitacionDeEquipoEnContexto(ctx, et.id, fechaPara(et.id)).motivos) : "Los motivos los ven su equipo y el cuerpo neutral." }))}`);
+    pintar(contenedor.querySelector("[data-alertas]"), html`${bloqueados.map((et) => alerta({ tono: "peligro", titulo: `${nombreEquipo(et.id)}: equipo no habilitado · ${formatearFecha(fechaPara(et.id))}`, contenido: puede(usuario, "ver:deuda", { equipo_id: et.equipo_id }) ? listaMotivos(habilitacionDeEquipoEnContexto(ctx, et.id, fechaPara(et.id)).motivos) : "Los motivos los ven su equipo y el cuerpo neutral." }))}`);
   }
 
   contenedor.addEventListener("submit", async (evento) => {

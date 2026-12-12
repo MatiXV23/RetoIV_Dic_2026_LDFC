@@ -12,6 +12,7 @@ Esta es la especificación de requisitos del sistema (SRS). Define qué capacida
 | Definiciones y términos | [Glosario del proyecto](../AGENTS.md#textos-ui-copy) |
 | Restricciones del alcance | [Pendientes del plan](../PLAN.md#pendiente-de-confirmar) y [arquitectura](07-diseno-tecnico-y-arquitectura.md) |
 | Modelos y comprobación | [Casos de uso y diagramas](04-modelado-del-sistema.md) y [escenarios VA](06-validacion-con-el-cliente.md#escenarios-para-revisar) |
+| Historias, prioridad y MVP | [Historias de usuario](historias-de-usuario.md) |
 
 ## Requisitos funcionales
 
@@ -23,7 +24,7 @@ La prioridad de la primera revisión es una propuesta basada en el relevamiento.
 | RF-02 | Gestionar equipos (alta, edición y baja por temporada), delegados y canchas. Registrar confirmación y dejar a un equipo nuevo pendiente de asamblea. | Tramitar el ingreso completo, con presentación, cobros, votación y constancia de la decisión. | Importante | VA-08 · C-14, C-23, C-28 |
 | RF-03 | Reutilizar la ficha de un jugador mediante los campos de búsqueda permitidos. Inscribirlo en la lista de buena fe por equipo y temporada, registrar cupo y controles documentales, y generar el cargo de inscripción. | Custodiar la documentación y formalizar las altas tardías. Revisar emisión e impresión de carnés. | Imprescindible | VA-01 · C-03 a C-07, C-09, C-15, C-16 |
 | RF-04 | Registrar pases entre temporadas o dentro de la ventana habilitada. Vincular las inscripciones de origen y destino y generar el cargo configurado. Registrar el cupo declarado y la verificación externa de forma manual. | Evaluar una integración institucional con OFI o COMET. | Importante | VA-09 · C-04, C-08, C-10, C-14 |
-| RF-05 | Cargar los cruces a mano o generarlos desde las posiciones sorteadas con una plantilla de ejemplo. Programar manualmente cancha, día y hora. Consultar el fixture por fecha y equipo. | Evaluar el sorteo semanal digital y la comunicación de cambios según el procedimiento acordado. | Imprescindible | VA-02, VA-08 · C-01, C-02, C-15 |
+| RF-05 | Cargar a mano los cruces que el cuerpo neutral sortea fuera del sistema. Programar manualmente cancha, día y hora. Consultar el fixture por fecha y equipo. | Evaluar el sorteo semanal digital y la comunicación de cambios según el procedimiento acordado. | Imprescindible | VA-02, VA-08 · C-01, C-02, C-15 |
 | RF-06 | Consultar el legajo desde el fixture y registrar sus tres formularios como datos estructurados. Los campos del encuentro, las planillas y el formulario arbitral figuran en el [modelo del legajo](04-modelado-del-sistema.md#legajo-del-partido). | Incorporar adjuntos, firmas y proceso formal de validación, cierre y corrección según lo que confirme la Liga. | Imprescindible | VA-02, VA-04 · C-13, C-17, C-18, C-25 |
 | RF-07 | Gestionar sanciones manuales y automatismos de ejemplo, multas, cumplimiento e historial. Consultar por jugador o equipo el estado para el próximo partido o una fecha elegida. La búsqueda muestra el estado y da acceso al historial según [permisos](#permisos-de-consulta-de-la-demo). | Aplicar las reglas reglamentarias verificadas y custodiar las resoluciones que correspondan. | Imprescindible | VA-01, VA-03, VA-05 · C-06 a C-08, C-10 a C-12, C-15, C-18, C-19 |
 | RF-08 | Derivar posiciones y goleadores del mismo registro del partido según [RN-07](#reglas-de-negocio). | Confirmar puntuación, desempates, fair play, premiación y efectos oficiales de las correcciones o fallos. | Importante | VA-04 · C-01, C-13, C-27 |
@@ -47,7 +48,7 @@ Los integrantes del [cuerpo neutral](01-relevamiento-de-informacion.md#personas-
 | Módulo | Cuerpo neutral | Delegado de su equipo | Delegado de otro equipo |
 | --- | --- | --- | --- |
 | Temporada, parámetros y plazos | Gestiona. | Consulta fechas y plazos. | Consulta fechas y plazos. |
-| Fixture | Gestiona ruedas, fechas, partidos, sorteo y programación. | Consulta. | Consulta. |
+| Fixture | Gestiona ruedas, fechas, partidos y programación. | Consulta. | Consulta. |
 | Formulario arbitral | Carga y consulta. | Consulta. | Consulta. |
 | Planilla de jugadores | Consulta y corrige. | Carga la de su equipo y consulta sus avisos autorizados. | Consulta quién jugó. |
 | Tabla y goleadores | Consulta. | Consulta. | Consulta. |
@@ -83,7 +84,7 @@ En la demo, la carga del delegado se guarda directamente. El cuerpo neutral veri
 | --- | --- | --- |
 | RN-01 | La lista de buena fe es anual por equipo. El número identifica la inscripción dentro del ámbito que confirme la Liga. | La distinción entre lista y planillas de partido surge de la entrevista. Pendiente la relación entre número de lista y N.º LSF (C-05 y C-16). |
 | RN-02 | Aplicar la [regla de habilitación](#regla-de-habilitación) al partido o fecha consultados. | Predicados provisionales (C-06 a C-08, C-11, C-12, C-15, C-19). |
-| RN-03 | Configurar por temporada el plazo de lista inicial, el cierre de inscripciones y la ventana de pases. Aplicar los topes de cupos (reglamento, art. 15 a 19 y 23), los límites y montos de los pases (art. 20 y 20 bis) y el impedimento por una pena externa de 10 partidos o más (art. 34). Durante la demo usar cupo declarado y constancia manual de la verificación externa. | Confirmar cortes, recambio de Primera, acreditación de juveniles y prueba externa (C-04, C-08 a C-10). |
+| RN-03 | Configurar por temporada el cierre de inscripciones (el inicio de la Liguilla) y el día de pases. La lista de buena fe no tiene fecha de cierre propia. Aplicar los topes de cupos (reglamento, art. 15 a 19 y 23), los límites y montos de los pases (art. 20 y 20 bis) y el impedimento por una pena externa de 10 partidos o más (art. 34). Durante la demo usar cupo declarado y constancia manual de la verificación externa. | Confirmar cortes, recambio de Primera, acreditación de juveniles y prueba externa (C-04, C-08 a C-10). |
 | RN-04 | La firma del jugador es la evidencia usada en el procedimiento relatado para acreditar su participación. Una participación se cuenta una sola vez por encuentro. | Confirmar cómo tratar firmas faltantes o en conflicto, y cuál es el registro oficial (C-13). |
 | RN-05 | Distinguir evento, sanción y cumplimiento. Configurar como ejemplo una suspensión por cinco amarillas y una fecha automática por roja. Conservar el saldo para revisar el cambio de temporada. | Confirmar doble amonestación, roja, reinicio, aplazados, fechas libres, Liguilla y arrastre (C-10 a C-12). |
 | RN-06 | Calcular la deuda con los cargos vigentes y los movimientos aplicados a ellos. Parametrizar aranceles, valor de la UM y multas por temporada. Como ejemplo configurable, las multas por 5, 10 y 15 rojas son de 2, 4 y 8 UM respectivamente. | Confirmar montos, UM y UR, acumulación de rojas, exigibilidad y efecto de una regularización (C-14, C-15, C-19, C-21). |

@@ -14,7 +14,7 @@ import { listar, obtener } from "./almacen.js";
  */
 export async function listarFechas(torneoIds) {
   const fechas = await listar("fechas");
-  return fechas.filter((f) => torneoIds.includes(f.torneoId) && !f.anulacion);
+  return fechas.filter((f) => torneoIds.includes(f.torneo_id) && !f.anulacion);
 }
 
 /**
@@ -24,7 +24,7 @@ export async function listarFechas(torneoIds) {
  */
 export async function partidosDeFechas(fechaIds) {
   const partidos = await listar("partidos");
-  return partidos.filter((p) => fechaIds.includes(p.fechaId) && !p.anulacion);
+  return partidos.filter((p) => fechaIds.includes(p.fecha_id) && !p.anulacion);
 }
 
 /**
@@ -43,7 +43,7 @@ export async function obtenerPartido(id) {
  */
 export async function planillasDePartido(partidoId) {
   const planillas = await listar("planillas");
-  return planillas.filter((p) => p.partidoId === partidoId);
+  return planillas.filter((p) => p.partido_id === partidoId);
 }
 
 /**
@@ -52,5 +52,5 @@ export async function planillasDePartido(partidoId) {
  */
 export async function formularioDePartido(partidoId) {
   const formularios = await listar("formularios");
-  return formularios.find((f) => f.partidoId === partidoId) ?? null;
+  return formularios.find((f) => f.partido_id === partidoId) ?? null;
 }

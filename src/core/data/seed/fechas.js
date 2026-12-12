@@ -15,14 +15,14 @@ const DIAS_RUEDA_2 = [
   "2026-10-24", "2026-11-07", "2026-11-21", "2026-12-05", "2026-12-12",
 ];
 
-/** TODO(C-01): días supuestos. La primera coincide con `inicioLiguilla` de la temporada. */
+/** TODO(C-01): días supuestos. La primera coincide con `inicio_liguilla` de la temporada. */
 const DIAS_LIGUILLA = ["2026-12-19", "2026-12-20", "2026-12-26", "2026-12-27", "2026-12-30"];
 
 /** @type {import('../../domain/modelos.js').Fecha[]} */
 export const fechas = [
-  ...DIAS_RUEDA_1.map((dia, i) => ({ id: `fec-r1-${pad(i + 1, 2)}`, torneoId: "tor-2026-r1", numero: i + 1, dia })),
-  ...DIAS_RUEDA_2.map((dia, i) => ({ id: `fec-r2-${pad(i + 1, 2)}`, torneoId: "tor-2026-r2", numero: i + 1, dia })),
-  ...DIAS_LIGUILLA.map((dia, i) => ({ id: `fec-lg-${pad(i + 1, 2)}`, torneoId: "tor-2026-lg", numero: i + 1, dia })),
+  ...DIAS_RUEDA_1.map((dia, i) => ({ id: `fec-r1-${pad(i + 1, 2)}`, torneo_id: "tor-2026-r1", numero: i + 1, dia })),
+  ...DIAS_RUEDA_2.map((dia, i) => ({ id: `fec-r2-${pad(i + 1, 2)}`, torneo_id: "tor-2026-r2", numero: i + 1, dia })),
+  ...DIAS_LIGUILLA.map((dia, i) => ({ id: `fec-lg-${pad(i + 1, 2)}`, torneo_id: "tor-2026-lg", numero: i + 1, dia })),
 ];
 
 /** Fechas ya jugadas en los datos de la demo: toda la rueda 1 y la rueda 2 hasta la 9. */

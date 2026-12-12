@@ -166,7 +166,7 @@ flowchart LR
 1. El usuario crea una temporada e indica su año.
 2. Registra las competencias o fases que la integran.
 3. Incorpora los equipos participantes.
-4. Registra los plazos, montos y reglas correspondientes a la temporada.
+4. Registra los plazos de la temporada. Los montos y las reglas se copian de la anterior y no se editan en la demo.
 5. El sistema valida los datos y guarda la información.
 
 **Alternativas:**
@@ -209,7 +209,6 @@ flowchart LR
 
 **Pendientes de validación:**
 
-- Si el sistema realizará los sorteos o solamente registrará sus resultados.
 - Qué controles se necesitan sobre la disponibilidad de canchas, equipos y árbitros.
 - Quién puede modificar la programación y cómo se comunica un cambio.
 - Qué información puede quedar pendiente al programar el encuentro.
@@ -481,6 +480,7 @@ erDiagram
     EQUIPO_TEMPORADA o|--o{ CARGO : debe
     INSCRIPCION o|--o{ CARGO : debe
     CARGO o|--o{ MOVIMIENTO : "se cancela con"
+    USUARIO ||--o{ COTIZACION : carga
     EQUIPO o|--o{ USUARIO : "tiene delegados"
 ```
 
@@ -489,14 +489,15 @@ erDiagram
 | Temporada | Año, referencia al reglamento, fechas configurables de la lista de buena fe, pases y cierre de inscripciones. Parámetros de montos, tarjetas y multas. |
 | Torneo y fecha | Una fase, como Apertura, Clausura o Liguilla, agrupa las jornadas de su temporada. La cantidad, el nombre y el orden se definen cada año. Cada una suma en la tabla de la temporada o va aparte. Lo que se quita queda anulado. |
 | Equipo | Datos permanentes del club, incluidos nombre, escudo, contactos, autoridades y directiva. |
-| Equipo en temporada | Posición sorteada, confirmación, estado de participación y, si se retira, baja con motivo para esa edición. |
+| Equipo en temporada | Confirmación, estado de participación y, si se retira, baja con motivo para esa edición. |
 | Cancha | Sede en el catálogo de la Liga. Puede quedar pendiente en un encuentro todavía sin programación firme. |
 | Jugador | Identidad e historial propios, independientes de sus inscripciones. Los datos personales previstos son nombre, cédula y fecha de nacimiento por confirmar (C-03). |
 | Inscripción | Número y cupo de lista, fecha de inscripción y habilitación registral, fechas de controles, constancia de verificación externa y fecha de efecto de su estado. |
 | Pase | Relación entre inscripción de origen y de destino, fecha y referencia al cargo. Se representa el pase registrado. Los estados del trámite se revisan en C-08. |
 | Sanción | Destinatario único, jugador o equipo. Registra origen, partido y resolución cuando corresponda, vigencia, fechas totales y cumplidas, saldo y observaciones. |
-| Cargo | Obligación de un equipo o inscripción. Guarda concepto, monto en pesos uruguayos y origen, por ejemplo inscripción, pase, confirmación, multa o alta manual. |
-| Movimiento | Ingreso o egreso con fecha, importe, responsable, concepto, rubro, comprobante y observaciones. Puede indicar el cargo al que se aplica. |
+| Cargo | Obligación de un equipo o inscripción. Guarda concepto, unidad (pesos, UM o UR), monto y monto restante en esa unidad, y origen, por ejemplo inscripción, pase, confirmación, multa o alta manual. |
+| Cotización | Valor en pesos de la UM o la UR desde una fecha. Se agrega una nueva cada vez que cambia; las anteriores se conservan. |
+| Movimiento | Ingreso o egreso con fecha, importe, responsable, concepto, rubro, comprobante y observaciones. Puede indicar el cargo al que se aplica; en ese caso guarda la cotización usada y cuánto descontó del cargo. |
 | Usuario | Rol y vínculo con un equipo cuando actúa como delegado. Ver la [matriz de permisos](03-ingenieria-de-requisitos.md#permisos-de-consulta-de-la-demo). |
 
 ### Legajo del partido
@@ -529,7 +530,7 @@ Aplica la [regla de habilitación](03-ingenieria-de-requisitos.md#regla-de-habil
 
 ### Sanción
 
-Sigue una sanción desde que se genera hasta que se cumple. Las sanciones del formulario arbitral salen solas; las demás las carga el cuerpo neutral en la ficha del jugador o en Equipos. La pena definitiva de una roja la fija el Tribunal de Penas y la registra el cuerpo neutral. Una multa se cumple al pagarse. Falta confirmar si las fechas pendientes pasan a la temporada siguiente (C-12).
+Sigue una sanción desde que se genera hasta que se cumple. Las del formulario arbitral las sugiere la app al guardarlo y el cuerpo neutral fija las fechas o el monto, o las descarta; las demás las carga el cuerpo neutral en la ficha del jugador o en Equipos. La pena definitiva de una roja la fija el Tribunal de Penas y la registra el cuerpo neutral. Una multa se cumple al pagarse. Falta confirmar si las fechas pendientes pasan a la temporada siguiente (C-12).
 
 ![Diagrama de flujo de una sanción](diagramas/flujo-sancion.svg)
 
@@ -559,7 +560,7 @@ Sigue un pase tal como lo resuelve la demo: se aplica al confirmar, sin un paso 
 
 ### Preparar la temporada
 
-Recorre el armado de una temporada: parámetros, equipos y fixture. Un equipo nuevo queda pendiente hasta que lo apruebe la asamblea (C-23). La plantilla genera los cruces todos contra todos a partir del sorteo.
+Recorre el armado de una temporada: parámetros, equipos y fixture. Un equipo nuevo queda pendiente hasta que lo apruebe la asamblea (C-23). Los cruces se sortean fuera del sistema, como hasta ahora, y las fechas y los partidos se cargan a mano.
 
 ![Diagrama de flujo de la preparación de la temporada](diagramas/flujo-temporada.svg)
 

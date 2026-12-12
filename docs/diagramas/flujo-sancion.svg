@@ -40,8 +40,8 @@
   <text class="texto-dec" x="174" y="340">arbitral?</text>
   <path class="linea" d="M174 227 V248" marker-end="url(#flecha)"/>
   <rect class="paso" x="361" y="276" width="210" height="72" rx="8"/>
-  <text class="texto" x="466" y="307">Genera la sanción</text>
-  <text class="texto" x="466" y="329">automática</text>
+  <text class="texto" x="466" y="307">Revisa y fija la</text>
+  <text class="texto" x="466" y="329">sanción sugerida</text>
   <path class="linea" d="M298 312 H359" marker-end="url(#flecha)"/>
   <text class="etq" x="330" y="300" text-anchor="middle">Sí</text>
   <rect class="paso" x="46" y="423" width="256" height="94" rx="8"/>

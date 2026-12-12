@@ -9,7 +9,7 @@
 /**
  * @typedef {Object} FilaTabla
  * @property {number} posicion
- * @property {string} equipoTemporadaId
+ * @property {string} equipo_temporada_id
  * @property {number} pj
  * @property {number} pg
  * @property {number} pe
@@ -26,26 +26,26 @@
  * supuesto es puntos, diferencia de gol y goles a favor; falta el criterio real del reglamento.
  * @param {string[]} equiposTemporadaIds  todos los equipos, aunque no hayan jugado
  * @param {Partido[]} partidos  se usan solo los jugados
- * @param {Pick<ParametrosTemporada, 'puntosVictoria' | 'puntosEmpate'>} parametros
+ * @param {Pick<ParametrosTemporada, 'puntos_victoria' | 'puntos_empate'>} parametros
  * @returns {FilaTabla[]}
  */
 export function calcularTabla(equiposTemporadaIds, partidos, parametros) {
   /** @type {Map<string, Omit<FilaTabla, 'posicion'>>} */
   const filas = new Map(
-    equiposTemporadaIds.map((id) => [id, { equipoTemporadaId: id, pj: 0, pg: 0, pe: 0, pp: 0, gf: 0, gc: 0, dif: 0, pts: 0 }]),
+    equiposTemporadaIds.map((id) => [id, { equipo_temporada_id: id, pj: 0, pg: 0, pe: 0, pp: 0, gf: 0, gc: 0, dif: 0, pts: 0 }]),
   );
 
   for (const p of partidos) {
-    if (p.estado !== "jugado" || p.golesLocal === null || p.golesVisitante === null) continue;
-    const local = filas.get(p.localId);
-    const visitante = filas.get(p.visitanteId);
+    if (p.estado !== "jugado" || p.goles_local === null || p.goles_visitante === null) continue;
+    const local = filas.get(p.local_id);
+    const visitante = filas.get(p.visitante_id);
     if (!local || !visitante) continue;
-    sumar(local, p.golesLocal, p.golesVisitante, parametros);
-    sumar(visitante, p.golesVisitante, p.golesLocal, parametros);
+    sumar(local, p.goles_local, p.goles_visitante, parametros);
+    sumar(visitante, p.goles_visitante, p.goles_local, parametros);
   }
 
   return [...filas.values()]
-    .sort((a, b) => b.pts - a.pts || b.dif - a.dif || b.gf - a.gf || a.equipoTemporadaId.localeCompare(b.equipoTemporadaId))
+    .sort((a, b) => b.pts - a.pts || b.dif - a.dif || b.gf - a.gf || a.equipo_temporada_id.localeCompare(b.equipo_temporada_id))
     .map((fila, i) => ({ posicion: i + 1, ...fila }));
 }
 
@@ -53,7 +53,7 @@ export function calcularTabla(equiposTemporadaIds, partidos, parametros) {
  * @param {Omit<FilaTabla, 'posicion'>} fila
  * @param {number} favor
  * @param {number} contra
- * @param {Pick<ParametrosTemporada, 'puntosVictoria' | 'puntosEmpate'>} parametros
+ * @param {Pick<ParametrosTemporada, 'puntos_victoria' | 'puntos_empate'>} parametros
  */
 function sumar(fila, favor, contra, parametros) {
   fila.pj++;
@@ -62,10 +62,10 @@ function sumar(fila, favor, contra, parametros) {
   fila.dif = fila.gf - fila.gc;
   if (favor > contra) {
     fila.pg++;
-    fila.pts += parametros.puntosVictoria;
+    fila.pts += parametros.puntos_victoria;
   } else if (favor === contra) {
     fila.pe++;
-    fila.pts += parametros.puntosEmpate;
+    fila.pts += parametros.puntos_empate;
   } else {
     fila.pp++;
   }
@@ -73,8 +73,8 @@ function sumar(fila, favor, contra, parametros) {
 
 /**
  * @typedef {Object} FilaGoleador
- * @property {string} jugadorId
- * @property {string} equipoTemporadaId  el último equipo con el que hizo un gol
+ * @property {string} jugador_id
+ * @property {string} equipo_temporada_id  el último equipo con el que hizo un gol
  * @property {number} goles
  */
 
@@ -88,10 +88,10 @@ export function calcularGoleadores(eventos) {
   const porJugador = new Map();
   for (const e of eventos) {
     if (e.tipo !== "gol") continue;
-    const fila = porJugador.get(e.jugadorId) ?? { jugadorId: e.jugadorId, equipoTemporadaId: e.equipoTemporadaId, goles: 0 };
+    const fila = porJugador.get(e.jugador_id) ?? { jugador_id: e.jugador_id, equipo_temporada_id: e.equipo_temporada_id, goles: 0 };
     fila.goles++;
-    fila.equipoTemporadaId = e.equipoTemporadaId;
-    porJugador.set(e.jugadorId, fila);
+    fila.equipo_temporada_id = e.equipo_temporada_id;
+    porJugador.set(e.jugador_id, fila);
   }
-  return [...porJugador.values()].sort((a, b) => b.goles - a.goles || a.jugadorId.localeCompare(b.jugadorId));
+  return [...porJugador.values()].sort((a, b) => b.goles - a.goles || a.jugador_id.localeCompare(b.jugador_id));
 }

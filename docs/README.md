@@ -7,6 +7,7 @@
 | [01. Relevamiento de información](01-relevamiento-de-informacion.md) | Contexto, necesidades, actores, fuentes e insumos faltantes. | Basado en la primera entrevista |
 | [02. Análisis del negocio](02-analisis-del-negocio.md) | Procesos actuales, problemas y prioridades de mejora. | Para revisar con la Liga |
 | [03. Ingeniería de requisitos](03-ingenieria-de-requisitos.md) | Catálogo funcional y no funcional, reglas y criterios de aceptación. | Reglas sujetas a validación |
+| [Historias de usuario](historias-de-usuario.md) | Complementa la etapa 03: historias por grupo, con prioridad, si entran en el MVP y su estado en la demo. | Propuesta para revisar con la Liga |
 | [04. Modelado del sistema](04-modelado-del-sistema.md) | [Flujo de datos](04-modelado-del-sistema.md#dfd-de-nivel-1), [casos de uso](04-modelado-del-sistema.md#diagrama-de-casos-de-uso), entidades, secuencia y [estados](04-modelado-del-sistema.md#estado-de-una-suspensión-deportiva). | Modelo conceptual |
 | [05. Diseño funcional](05-diseno-funcional.md) | Navegación, flujos y bocetos para celular y escritorio. | Bocetos para revisión |
 | [06. Validación con el cliente](06-validacion-con-el-cliente.md) | Guion, casos, registro de correcciones y acta de alcance. | Aprobación pendiente |

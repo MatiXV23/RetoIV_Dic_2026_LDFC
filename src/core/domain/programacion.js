@@ -1,5 +1,5 @@
 /**
- * Reglas de la programación semanal del fixture (cancha, día y horario) y del sorteo de posiciones.
+ * Reglas de la programación semanal del fixture (cancha, día y hora).
  */
 
 /** @typedef {import('./modelos.js').Partido} Partido */
@@ -13,14 +13,13 @@ export const HORARIO_DESDE = "14:00";
 export const HORARIO_HASTA = "18:00";
 
 /**
- * Valida la programación de un partido: horario dentro de la franja, fin después del inicio
- * y la cancha libre en ese horario.
+ * Valida la programación de un partido: la hora dentro de la franja y la cancha libre a esa hora.
+ * Los partidos no tienen hora de fin: dos chocan si son en la misma cancha, el mismo día y a la misma hora.
  * @param {Object} datos
- * @param {string} datos.partidoId  el que se programa (se ignora al buscar choques)
- * @param {string} datos.canchaId
+ * @param {string} datos.partido_id  el que se programa (se ignora al buscar choques)
+ * @param {string} datos.cancha_id
  * @param {string} datos.dia  `aaaa-mm-dd`
- * @param {string} datos.horaInicio  `HH:MM`
- * @param {string} datos.horaFin  `HH:MM`
+ * @param {string} datos.hora_inicio  `HH:MM`
  * @param {Partido[]} otrosPartidos  partidos que pueden chocar (por ejemplo, los del mismo día)
  * @param {(canchaId: string) => string} [nombreCancha]  para el texto del error
  * @returns {Motivo[]}
@@ -28,57 +27,28 @@ export const HORARIO_HASTA = "18:00";
 export function validarProgramacion(datos, otrosPartidos, nombreCancha = (id) => id) {
   /** @type {Motivo[]} */
   const errores = [];
-  if (!datos.canchaId) errores.push({ codigo: "sin-cancha", texto: "Elegí una cancha." });
+  if (!datos.cancha_id) errores.push({ codigo: "sin-cancha", texto: "Elegí una cancha." });
   if (!datos.dia) errores.push({ codigo: "sin-dia", texto: "Elegí el día." });
-  if (!datos.horaInicio || !datos.horaFin) {
-    errores.push({ codigo: "sin-hora", texto: "Completá la hora de inicio y la de fin." });
+  if (!datos.hora_inicio) {
+    errores.push({ codigo: "sin-hora", texto: "Completá la hora." });
     return errores;
   }
-  if (datos.horaInicio < HORARIO_DESDE || datos.horaFin > HORARIO_HASTA) {
+  if (datos.hora_inicio < HORARIO_DESDE || datos.hora_inicio >= HORARIO_HASTA) {
     errores.push({ codigo: "fuera-de-horario", texto: `Los partidos se juegan entre las ${HORARIO_DESDE} y las ${HORARIO_HASTA}.` });
-  }
-  if (datos.horaFin <= datos.horaInicio) {
-    errores.push({ codigo: "fin-antes-de-inicio", texto: "La hora de fin tiene que ser después de la de inicio." });
   }
 
   const choque = otrosPartidos.find(
     (p) =>
-      p.id !== datos.partidoId &&
+      p.id !== datos.partido_id &&
       p.estado !== "suspendido" &&
-      p.canchaId === datos.canchaId &&
+      p.cancha_id === datos.cancha_id &&
       p.dia === datos.dia &&
-      p.horaInicio !== null &&
-      p.horaFin !== null &&
-      p.horaInicio < datos.horaFin &&
-      datos.horaInicio < p.horaFin,
+      p.hora_inicio === datos.hora_inicio,
   );
   if (choque) {
     errores.push({
       codigo: "cancha-ocupada",
-      texto: `${nombreCancha(datos.canchaId)} ya tiene un partido de ${choque.horaInicio} a ${choque.horaFin} ese día.`,
-    });
-  }
-  return errores;
-}
-
-/**
- * Valida un sorteo de posiciones: cada equipo con una posición distinta, de 1 a la cantidad de equipos.
- * @param {Record<string, number>} posiciones  equipoTemporadaId → posición
- * @returns {Motivo[]}
- */
-export function validarSorteo(posiciones) {
-  const valores = Object.values(posiciones);
-  const n = valores.length;
-  /** @type {Motivo[]} */
-  const errores = [];
-  if (valores.some((v) => !Number.isInteger(v) || v < 1 || v > n)) {
-    errores.push({ codigo: "fuera-de-rango", texto: `Cada equipo tiene que tener una posición del 1 al ${n}.` });
-  }
-  const repetidas = [...new Set(valores.filter((v, i) => valores.indexOf(v) !== i))].sort((a, b) => a - b);
-  if (repetidas.length) {
-    errores.push({
-      codigo: "repetidas",
-      texto: `Hay posiciones repetidas: ${repetidas.join(", ")}. Cada posición va a un solo equipo.`,
+      texto: `${nombreCancha(datos.cancha_id)} ya tiene un partido a las ${choque.hora_inicio} ese día.`,
     });
   }
   return errores;

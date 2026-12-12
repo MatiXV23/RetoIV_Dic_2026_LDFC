@@ -4,6 +4,7 @@
  */
 
 import { canchas } from "./canchas.js";
+import { cotizaciones } from "./cotizaciones.js";
 import { equiposTemporada } from "./equipos-temporada.js";
 import { equipos } from "./equipos.js";
 import { fechas } from "./fechas.js";
@@ -37,5 +38,6 @@ export function generarSeed() {
     sanciones,
     cargos,
     movimientos,
+    cotizaciones,
   });
 }

@@ -29,5 +29,5 @@ export const jugadores = Array.from({ length: CANTIDAD_JUGADORES }, (_, i) => ({
   nombre: elegir(NOMBRES),
   apellido: `${elegir(APELLIDOS)} ${elegir(APELLIDOS)}`,
   // Entre 16 y 42 años al inicio de la temporada 2026.
-  fechaNacimiento: sumarDias("1984-01-01", entero(0, 26 * 365)),
+  fecha_nacimiento: sumarDias("1984-01-01", entero(0, 26 * 365)),
 }));

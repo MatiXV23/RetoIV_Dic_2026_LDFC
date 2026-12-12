@@ -31,14 +31,14 @@ export async function render(contenedor, { alEntrar }) {
   const [usuarios, equipos] = await Promise.all([listarUsuarios(), listarEquipos()]);
   const equipoPorId = new Map(equipos.map((e) => [e.id, e]));
   const { cuerpoNeutral, delegados: sinOrden } = agruparPorRol(usuarios);
-  const delegados = sinOrden.sort((a, b) => (equipoPorId.get(a.equipoId)?.nombre ?? "").localeCompare(equipoPorId.get(b.equipoId)?.nombre ?? "", "es"));
+  const delegados = sinOrden.sort((a, b) => (equipoPorId.get(a.equipo_id)?.nombre ?? "").localeCompare(equipoPorId.get(b.equipo_id)?.nombre ?? "", "es"));
 
   const rapidoNeutral = usuarios.find((u) => u.id === RAPIDO_CUERPO_NEUTRAL) ?? cuerpoNeutral[0];
   const rapidoDelegado = usuarios.find((u) => u.id === RAPIDO_DELEGADO) ?? delegados[0];
-  const equipoRapido = equipoPorId.get(rapidoDelegado?.equipoId ?? "");
+  const equipoRapido = equipoPorId.get(rapidoDelegado?.equipo_id ?? "");
 
   /** @param {import('../../core/domain/modelos.js').Usuario} u */
-  const detalleUsuario = (u) => (u.cargo ? u.cargo : equipoPorId.get(u.equipoId ?? "")?.nombre ?? nombreRol(u));
+  const detalleUsuario = (u) => (u.cargo ? u.cargo : equipoPorId.get(u.equipo_id ?? "")?.nombre ?? nombreRol(u));
 
   pintar(
     contenedor,
@@ -54,23 +54,26 @@ export async function render(contenedor, { alEntrar }) {
         </div>
 
         <div class="f-login__rapidos">
-          <button class="f-login__rapido" type="button" data-accion="entrar" data-valor="${rapidoNeutral.id}">
-            <span class="f-login__rapido-icono">${icono("escudo", { tamano: "lg" })}</span>
-            <span class="f-login__rapido-textos">
-              <span class="f-login__rapido-titulo">Entrar como cuerpo neutral</span>
-              <span class="f-login__rapido-detalle">${rapidoNeutral.nombre} · ${rapidoNeutral.cargo} · acceso total</span>
-            </span>
-            ${icono("derecha")}
-          </button>
-
-          <button class="f-login__rapido" type="button" data-accion="entrar" data-valor="${rapidoDelegado.id}">
-            <span class="f-login__rapido-icono">${equipoRapido ? escudo(equipoRapido, { tamano: "md" }) : icono("usuario", { tamano: "lg" })}</span>
-            <span class="f-login__rapido-textos">
-              <span class="f-login__rapido-titulo">Entrar como delegado</span>
-              <span class="f-login__rapido-detalle">${rapidoDelegado.nombre} · ${equipoRapido?.nombre ?? ""}</span>
-            </span>
-            ${icono("derecha")}
-          </button>
+          ${rapidoNeutral
+            ? html`<button class="f-login__rapido" type="button" data-accion="entrar" data-valor="${rapidoNeutral.id}">
+                <span class="f-login__rapido-icono">${icono("escudo", { tamano: "lg" })}</span>
+                <span class="f-login__rapido-textos">
+                  <span class="f-login__rapido-titulo">Entrar como cuerpo neutral</span>
+                  <span class="f-login__rapido-detalle">${rapidoNeutral.nombre}${rapidoNeutral.cargo ? ` · ${rapidoNeutral.cargo}` : ""} · acceso total</span>
+                </span>
+                ${icono("derecha")}
+              </button>`
+            : ""}
+          ${rapidoDelegado
+            ? html`<button class="f-login__rapido" type="button" data-accion="entrar" data-valor="${rapidoDelegado.id}">
+                <span class="f-login__rapido-icono">${equipoRapido ? escudo(equipoRapido, { tamano: "md" }) : icono("usuario", { tamano: "lg" })}</span>
+                <span class="f-login__rapido-textos">
+                  <span class="f-login__rapido-titulo">Entrar como delegado</span>
+                  <span class="f-login__rapido-detalle">${rapidoDelegado.nombre} · ${equipoRapido?.nombre ?? ""}</span>
+                </span>
+                ${icono("derecha")}
+              </button>`
+            : ""}
         </div>
 
         <details class="f-login__otros">
@@ -79,23 +82,25 @@ export async function render(contenedor, { alEntrar }) {
             ${[
               { titulo: "Cuerpo neutral", lista: cuerpoNeutral },
               { titulo: "Delegados", lista: delegados },
-            ].map(
-              (grupo) => html`<div class="f-login__grupo">
-                <h2 class="f-login__grupo-titulo">${grupo.titulo}</h2>
-                <ul class="f-login__usuarios" role="list">
-                  ${grupo.lista.map((u) => {
-                    const equipo = equipoPorId.get(u.equipoId ?? "");
-                    return html`<li>
-                      <button class="f-login__usuario" type="button" data-accion="entrar" data-valor="${u.id}">
-                        ${equipo ? escudo(equipo) : icono("usuario")}
-                        <span class="f-login__usuario-nombre">${u.nombre}</span>
-                        <span class="f-login__usuario-detalle">${detalleUsuario(u)}</span>
-                      </button>
-                    </li>`;
-                  })}
-                </ul>
-              </div>`,
-            )}
+            ]
+              .filter((grupo) => grupo.lista.length)
+              .map(
+                (grupo) => html`<div class="f-login__grupo">
+                  <h2 class="f-login__grupo-titulo">${grupo.titulo}</h2>
+                  <ul class="f-login__usuarios" role="list">
+                    ${grupo.lista.map((u) => {
+                      const equipo = equipoPorId.get(u.equipo_id ?? "");
+                      return html`<li>
+                        <button class="f-login__usuario" type="button" data-accion="entrar" data-valor="${u.id}">
+                          ${equipo ? escudo(equipo) : icono("usuario")}
+                          <span class="f-login__usuario-nombre">${u.nombre}</span>
+                          <span class="f-login__usuario-detalle">${detalleUsuario(u)}</span>
+                        </button>
+                      </li>`;
+                    })}
+                  </ul>
+                </div>`,
+              )}
           </div>
         </details>
 

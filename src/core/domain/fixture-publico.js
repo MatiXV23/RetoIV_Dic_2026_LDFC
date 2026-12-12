@@ -37,8 +37,8 @@ export function armarFixturePublico({ torneos, fechas, partidos, equipos, cancha
 
   /** @param {import('./modelos.js').Partido} p @returns {PartidoPublico[]} */
   const publicar = (p) => {
-    const local = equipoDe.get(p.localId);
-    const visitante = equipoDe.get(p.visitanteId);
+    const local = equipoDe.get(p.local_id);
+    const visitante = equipoDe.get(p.visitante_id);
     if (!local || !visitante) return [];
     const conDia = p.estado === "jugado" || p.estado === "programado";
     return [
@@ -47,9 +47,9 @@ export function armarFixturePublico({ torneos, fechas, partidos, equipos, cancha
         visitante,
         estado: p.estado,
         dia: conDia ? p.dia : null,
-        hora: conDia ? p.horaInicio : null,
-        cancha: conDia ? (nombreCancha.get(p.canchaId ?? "") ?? null) : null,
-        resultado: p.estado === "jugado" ? { local: p.golesLocal ?? 0, visitante: p.golesVisitante ?? 0 } : null,
+        hora: conDia ? p.hora_inicio : null,
+        cancha: conDia ? (nombreCancha.get(p.cancha_id ?? "") ?? null) : null,
+        resultado: p.estado === "jugado" ? { local: p.goles_local ?? 0, visitante: p.goles_visitante ?? 0 } : null,
       },
     ];
   };
@@ -60,9 +60,9 @@ export function armarFixturePublico({ torneos, fechas, partidos, equipos, cancha
       id: t.id,
       nombre: t.nombre,
       fechas: fechas
-        .filter((f) => f.torneoId === t.id)
+        .filter((f) => f.torneo_id === t.id)
         .sort((a, b) => a.numero - b.numero)
-        .map((f) => ({ id: f.id, rueda: t.nombre, numero: f.numero, dia: f.dia, partidos: partidos.filter((p) => p.fechaId === f.id).flatMap(publicar) }))
+        .map((f) => ({ id: f.id, rueda: t.nombre, numero: f.numero, dia: f.dia, partidos: partidos.filter((p) => p.fecha_id === f.id).flatMap(publicar) }))
         .filter((f) => f.partidos.length),
     }))
     .filter((r) => r.fechas.length);

@@ -9,14 +9,14 @@
 
 /**
  * Las fechas clave tienen que estar dentro de la temporada y en orden:
- * cierre de la lista de buena fe ≤ día de pases ≤ inicio de la Liguilla. TODO(C-08, C-09)
- * @param {Pick<Temporada, 'inicio' | 'fin' | 'cierreListaBuenaFe' | 'diaPases' | 'inicioLiguilla'>} t
+ * día de pases ≤ inicio de la Liguilla. TODO(C-08, C-09)
+ * @param {Pick<Temporada, 'inicio' | 'fin' | 'dia_pases' | 'inicio_liguilla'>} t
  * @returns {Motivo[]}
  */
 export function validarFechasClave(t) {
   /** @type {Motivo[]} */
   const errores = [];
-  const claves = [t.inicio, t.fin, t.cierreListaBuenaFe, t.diaPases, t.inicioLiguilla];
+  const claves = [t.inicio, t.fin, t.dia_pases, t.inicio_liguilla];
   if (claves.some((f) => !f)) {
     errores.push({ codigo: "incompleto", texto: "Completá todas las fechas." });
     return errores;
@@ -24,20 +24,17 @@ export function validarFechasClave(t) {
   if (t.fin <= t.inicio) {
     errores.push({ codigo: "fin-antes-de-inicio", texto: "El fin de la temporada tiene que ser después del inicio." });
   }
-  if ([t.cierreListaBuenaFe, t.diaPases, t.inicioLiguilla].some((f) => f < t.inicio || f > t.fin)) {
+  if ([t.dia_pases, t.inicio_liguilla].some((f) => f < t.inicio || f > t.fin)) {
     errores.push({ codigo: "fuera-de-temporada", texto: "Las fechas clave tienen que estar dentro de la temporada." });
   }
-  if (t.diaPases < t.cierreListaBuenaFe) {
-    errores.push({ codigo: "pases-antes-de-lista", texto: "El día de pases tiene que ser después del cierre de la lista de buena fe." });
-  }
-  if (t.inicioLiguilla < t.diaPases) {
+  if (t.inicio_liguilla < t.dia_pases) {
     errores.push({ codigo: "liguilla-antes-de-pases", texto: "La Liguilla tiene que empezar después del día de pases." });
   }
   return errores;
 }
 
 /**
- * @param {Pick<Temporada, 'anio' | 'inicio' | 'fin' | 'cierreListaBuenaFe' | 'diaPases' | 'inicioLiguilla'>} t
+ * @param {Pick<Temporada, 'anio' | 'inicio' | 'fin' | 'dia_pases' | 'inicio_liguilla'>} t
  * @param {Pick<Temporada, 'anio'>[]} otras
  * @returns {Motivo[]}
  */
@@ -53,35 +50,33 @@ export function validarTemporadaNueva(t, otras) {
 
 /** Parámetros que tienen que ser enteros mayores que cero. */
 const ENTEROS_POSITIVOS = /** @type {const} */ ([
-  ["amarillasPorFecha", "Amarillas para suspender"],
-  ["amarillasPorFechaLiguilla", "Amarillas para suspender en la Liguilla"],
-  ["fechasPorRoja", "Fechas por roja"],
-  ["rojasPorMulta", "Expulsados para la multa"],
-  ["rojasPorMultaLiguilla", "Expulsados para la multa en la Liguilla"],
-  ["expulsadosParaObservacion", "Expulsados en un partido para quedar observado"],
-  ["penaExternaMinima", "Partidos de pena externa"],
+  ["amarillas_por_fecha", "Amarillas para suspender"],
+  ["amarillas_por_fecha_liguilla", "Amarillas para suspender en la Liguilla"],
+  ["fechas_por_roja", "Fechas por roja"],
+  ["rojas_por_multa", "Expulsados para la multa"],
+  ["rojas_por_multa_liguilla", "Expulsados para la multa en la Liguilla"],
+  ["expulsados_para_observacion", "Expulsados en un partido para quedar observado"],
+  ["pena_externa_minima", "Partidos de pena externa"],
 ]);
 
 /** Topes por equipo: enteros; con cero no se permite ninguno. */
 const TOPES = /** @type {const} */ ([
-  ["cuposPrimera", "Jugadores de Primera"],
-  ["cuposPrimeraEquipoNuevo", "Primera adicional para un equipo nuevo"],
-  ["cuposOriundo", "Oriundos"],
-  ["cuposJuvenil", "Juveniles"],
-  ["pasesEspecialesPorEquipo", "Pases por equipo el día de pases"],
+  ["cupos_primera", "Jugadores de Primera"],
+  ["cupos_primera_equipo_nuevo", "Primera adicional para un equipo nuevo"],
+  ["cupos_oriundo", "Oriundos"],
+  ["cupos_juvenil", "Juveniles"],
+  ["pases_especiales_por_equipo", "Pases por equipo el día de pases"],
 ]);
 
 /** Parámetros que pueden ser cero pero no negativos. */
 const NO_NEGATIVOS = /** @type {const} */ ([
-  ["valorUm", "Valor de la UM"],
-  ["valorUr", "Valor de la UR"],
-  ["montoInscripcion", "Inscripción"],
-  ["montoPase", "Pase entre temporadas"],
-  ["montoPaseEspecial", "Pase del día de pases"],
-  ["urEquipoNuevo", "UR de equipo nuevo"],
-  ["umMultaRojas", "UM de la multa por rojas"],
-  ["puntosVictoria", "Puntos por victoria"],
-  ["puntosEmpate", "Puntos por empate"],
+  ["monto_inscripcion", "Inscripción"],
+  ["monto_pase", "Pase entre temporadas"],
+  ["monto_pase_especial", "Pase del día de pases"],
+  ["ur_equipo_nuevo", "UR de equipo nuevo"],
+  ["um_multa_rojas", "UM de la multa por rojas"],
+  ["puntos_victoria", "Puntos por victoria"],
+  ["puntos_empate", "Puntos por empate"],
 ]);
 
 /**
@@ -105,21 +100,16 @@ export function validarParametros(p) {
     const v = p[clave];
     if (typeof v !== "number" || !Number.isFinite(v) || v < 0) errores.push({ codigo: clave, texto: `${nombre}: tiene que ser un número mayor o igual a 0.` });
   }
-  for (const [clave, nombre] of /** @type {const} */ ([["montoConfirmacion", "Confirmación"], ["montoDerechoProtesta", "Derecho de protesta"]])) {
+  for (const [clave, nombre] of /** @type {const} */ ([["monto_confirmacion", "Confirmación"], ["monto_derecho_protesta", "Derecho de protesta"]])) {
     const v = p[clave];
     if (v !== null && (typeof v !== "number" || !Number.isFinite(v) || v < 0)) {
       errores.push({ codigo: clave, texto: `${nombre}: dejalo vacío si no está definido, o poné un monto mayor o igual a 0.` });
     }
   }
-  if (typeof p.rojaReiniciaAmarillas !== "boolean") {
-    errores.push({ codigo: "rojaReiniciaAmarillas", texto: "Indicá si la roja vuelve a cero las amarillas." });
+  if (typeof p.roja_reinicia_amarillas !== "boolean") {
+    errores.push({ codigo: "roja_reinicia_amarillas", texto: "Indicá si la roja vuelve a cero las amarillas." });
   }
-  for (const multa of p.multas ?? []) {
-    if (typeof multa.cantidad !== "number" || !Number.isFinite(multa.cantidad) || multa.cantidad < 0) {
-      errores.push({ codigo: `multa-${multa.id}`, texto: `${multa.concepto}: tiene que ser un número mayor o igual a 0.` });
-    }
-  }
-  if (p.puntosEmpate > p.puntosVictoria) {
+  if (p.puntos_empate > p.puntos_victoria) {
     errores.push({ codigo: "puntos", texto: "El empate no puede dar más puntos que la victoria." });
   }
   return errores;

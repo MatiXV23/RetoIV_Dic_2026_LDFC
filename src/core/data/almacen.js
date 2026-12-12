@@ -8,15 +8,15 @@
  * Nada se borra: no hay `eliminar`. Los registros se anulan con `anular`.
  */
 
-// v6: pases y cupos según el reglamento de marzo de 2026.
+// v10: la temporada ya no tiene cierre de la lista de buena fe.
 // Cambiar la versión regenera los datos de la demo.
 const PREFIJO = "lsfc-demo:datos:";
-const CLAVE = `${PREFIJO}v6`;
+const CLAVE = `${PREFIJO}v10`;
 
 /**
  * @typedef {'temporadas' | 'torneos' | 'fechas' | 'canchas' | 'equipos' | 'equiposTemporada' | 'usuarios'
  *   | 'jugadores' | 'inscripciones' | 'pases' | 'partidos' | 'planillas' | 'formularios' | 'sanciones'
- *   | 'cargos' | 'movimientos'} Coleccion
+ *   | 'cargos' | 'movimientos' | 'cotizaciones'} Coleccion
  */
 
 /** @type {Record<string, any[]> | null} */

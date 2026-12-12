@@ -59,7 +59,7 @@ export function obtenerTemporada(id) {
  */
 export async function listarTorneos(temporadaId) {
   const torneos = await listar("torneos");
-  return torneos.filter((t) => t.temporadaId === temporadaId && !t.anulacion).sort((a, b) => a.orden - b.orden);
+  return torneos.filter((t) => t.temporada_id === temporadaId && !t.anulacion).sort((a, b) => a.orden - b.orden);
 }
 
 /**
@@ -73,7 +73,7 @@ export function actualizarTemporada(id, cambios) {
 }
 
 /**
- * Crea una temporada sin ruedas, con los parámetros de otra. Los equipos empiezan sin posición sorteada y sin confirmar.
+ * Crea una temporada sin ruedas, con los parámetros de otra. Los equipos empiezan sin confirmar.
  * @param {Omit<Temporada, 'id' | 'nombre' | 'parametros'>} datos
  * @param {Temporada} base  de dónde se copian los parámetros y los equipos
  * @param {{ conEquipos: boolean }} opciones
@@ -84,9 +84,9 @@ export async function crearTemporada(datos, base, { conEquipos }) {
   if (errores.length) return { ok: false, errores };
   const temporada = await crear("temporadas", { ...datos, nombre: `Temporada ${datos.anio}`, parametros: base.parametros });
   if (conEquipos) {
-    const equipos = (await listar("equiposTemporada")).filter((et) => et.temporadaId === base.id && !et.baja);
-    for (const { equipoId, estado } of equipos) {
-      await crear("equiposTemporada", { equipoId, temporadaId: temporada.id, posicion: null, confirmado: false, estado, baja: null });
+    const equipos = (await listar("equiposTemporada")).filter((et) => et.temporada_id === base.id && !et.baja);
+    for (const { equipo_id: equipoId, estado } of equipos) {
+      await crear("equiposTemporada", { equipo_id: equipoId, temporada_id: temporada.id, confirmado: false, estado, baja: null });
     }
   }
   return { ok: true, temporada };

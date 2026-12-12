@@ -1,10 +1,30 @@
 /** Repositorio de contabilidad: cargos (lo que se debe) y movimientos (ingresos y egresos). */
 
-import { validarMovimiento } from "../domain/contabilidad.js";
-import { anular, crear, listar, obtener } from "./almacen.js";
+import { validarCargo, validarMovimiento } from "../domain/contabilidad.js";
+import { validarCotizacion } from "../domain/cotizaciones.js";
+import { aplicarPago, montoRestante, saldoCargo } from "../domain/deuda.js";
+import { actualizar, anular, crear, listar, obtener } from "./almacen.js";
 
 /** @typedef {import('../domain/modelos.js').Cargo} Cargo */
 /** @typedef {import('../domain/modelos.js').Movimiento} Movimiento */
+/** @typedef {import('../domain/modelos.js').Cotizacion} Cotizacion */
+
+/** @returns {Promise<Cotizacion[]>} de la más nueva a la más vieja */
+export async function listarCotizaciones() {
+  const cotizaciones = await listar("cotizaciones");
+  return cotizaciones.sort((a, b) => b.vigente_desde.localeCompare(a.vigente_desde));
+}
+
+/**
+ * Agrega un valor nuevo de la UM o la UR. Los anteriores se conservan: los pagos viejos guardan el suyo.
+ * @param {Omit<Cotizacion, 'id'>} cotizacion
+ * @returns {Promise<Cotizacion>}
+ */
+export async function agregarCotizacion(cotizacion) {
+  const errores = validarCotizacion(cotizacion);
+  if (errores.length) throw new Error(errores.map((e) => e.texto).join(" "));
+  return crear("cotizaciones", cotizacion);
+}
 
 /**
  * @param {string} temporadaId
@@ -12,7 +32,7 @@ import { anular, crear, listar, obtener } from "./almacen.js";
  */
 export async function cargosDeTemporada(temporadaId) {
   const cargos = await listar("cargos");
-  return cargos.filter((c) => c.temporadaId === temporadaId);
+  return cargos.filter((c) => c.temporada_id === temporadaId);
 }
 
 /**
@@ -21,7 +41,7 @@ export async function cargosDeTemporada(temporadaId) {
  */
 export async function cargosDeEquipo(equipoTemporadaId) {
   const cargos = await listar("cargos");
-  return cargos.filter((c) => c.equipoTemporadaId === equipoTemporadaId);
+  return cargos.filter((c) => c.equipo_temporada_id === equipoTemporadaId);
 }
 
 /** @returns {Promise<Movimiento[]>} del más nuevo al más viejo */
@@ -32,25 +52,56 @@ export async function listarMovimientos() {
 
 /**
  * Crea un cargo (lo que alguien debe).
- * @param {Omit<Cargo, 'id' | 'anulacion'>} cargo
+ * @param {Omit<Cargo, 'id' | 'anulacion' | 'unidad' | 'monto_restante'> & { unidad?: Cargo['unidad'] }} cargo  en UYU si no se dice otra unidad
  * @returns {Promise<Cargo>}
  */
 export function crearCargo(cargo) {
-  return crear("cargos", { ...cargo, anulacion: null });
+  return crear("cargos", { unidad: "UYU", ...cargo, monto_restante: cargo.monto, anulacion: null });
 }
 
 /**
- * Registra un movimiento del tesorero (ingreso o egreso). Si cancela un cargo, lleva su `cargoId`.
- * @param {Omit<Movimiento, 'id' | 'anulacion'>} movimiento
+ * Crea un cargo a mano: lo que un equipo debe y no sale de una inscripción, un pase ni una multa.
+ * Cuenta como deuda del equipo. TODO(C-15): confirmar qué deuda impide jugar.
+ * @param {Pick<Cargo, 'temporada_id' | 'concepto' | 'unidad' | 'monto' | 'equipo_temporada_id' | 'fecha'>} cargo
+ * @returns {Promise<Cargo>}
+ */
+export function crearCargoManual(cargo) {
+  const errores = validarCargo(cargo);
+  if (errores.length) return Promise.reject(new Error(errores.map((e) => e.texto).join(" ")));
+  return crearCargo({ ...cargo, concepto: cargo.concepto.trim(), inscripcion_id: null, origen: "manual", origen_id: null });
+}
+
+/**
+ * Hace lo de un trigger de la base: recalcula el `monto_restante` del cargo con sus pagos vigentes.
+ * @param {string} cargoId
+ */
+async function actualizarRestante(cargoId) {
+  const cargo = await obtener("cargos", cargoId);
+  if (!cargo) return;
+  const movimientos = await listar("movimientos");
+  await actualizar("cargos", cargoId, { monto_restante: montoRestante(cargo, movimientos) });
+}
+
+/**
+ * Registra un movimiento del tesorero (ingreso o egreso). Si cancela un cargo, lleva su `cargo_id`:
+ * se convierte con la cotización del día del pago, se guarda cuánto descontó y se actualiza el
+ * `monto_restante` del cargo (lo que en la base haría un trigger).
+ * @param {Omit<Movimiento, 'id' | 'anulacion' | 'cotizacion' | 'monto_cancelado'>} movimiento  monto en UYU
  * @returns {Promise<Movimiento>}
  */
 export async function registrarMovimiento(movimiento) {
-  const errores = validarMovimiento(movimiento, {
-    cargo: movimiento.cargoId ? await obtener("cargos", movimiento.cargoId) : null,
-    movimientos: await listarMovimientos(),
-  });
+  const cargo = movimiento.cargo_id ? await obtener("cargos", movimiento.cargo_id) : null;
+  const movimientos = await listarMovimientos();
+  const cotizaciones = await listar("cotizaciones");
+  const errores = validarMovimiento(movimiento, { cargo, movimientos, cotizaciones });
   if (errores.length) throw new Error(errores.map((e) => e.texto).join(" "));
-  return crear("movimientos", { ...movimiento, anulacion: null });
+  if (!cargo) return crear("movimientos", { ...movimiento, cotizacion: null, monto_cancelado: null, anulacion: null });
+
+  const pago = aplicarPago(cargo, movimiento.monto, saldoCargo(cargo, movimientos, "9999-12-31"), cotizaciones, movimiento.fecha);
+  if (!pago) throw new Error("No hay cotización para la fecha del pago.");
+  const creado = await crear("movimientos", { ...movimiento, ...pago, anulacion: null });
+  await actualizarRestante(cargo.id);
+  return creado;
 }
 
 /**
@@ -59,8 +110,10 @@ export async function registrarMovimiento(movimiento) {
  * @param {{ motivo: string, responsable: string }} anulacion
  * @returns {Promise<Movimiento>}
  */
-export function anularMovimiento(id, anulacion) {
-  return anular("movimientos", id, anulacion);
+export async function anularMovimiento(id, anulacion) {
+  const anulado = await anular("movimientos", id, anulacion);
+  if (anulado.cargo_id) await actualizarRestante(anulado.cargo_id);
+  return anulado;
 }
 
 /**

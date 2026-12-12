@@ -25,7 +25,7 @@ function fechaCorta(iso) {
 export function inscripcionActiva(inscripciones, jugadorId, fecha) {
   return (
     inscripciones.find(
-      (i) => i.jugadorId === jugadorId && !i.anulacion && i.fecha <= fecha && !(i.baja && i.baja.fecha <= fecha),
+      (i) => i.jugador_id === jugadorId && !i.anulacion && i.fecha <= fecha && !(i.baja && i.baja.fecha <= fecha),
     ) ?? null
   );
 }
@@ -44,36 +44,36 @@ export function inscripcionActiva(inscripciones, jugadorId, fecha) {
  * @param {Temporada} datos.temporada
  * @param {string} datos.fecha  día de la inscripción
  * @param {string} datos.cedula
- * @param {string | null} datos.jugadorId  si el jugador ya existe (de otra temporada)
+ * @param {string | null} datos.jugador_id  si el jugador ya existe (de otra temporada)
  * @param {number} datos.penaOfiPartidos  partidos de pena en OFI u otra organización (0 si no tiene)
  * @param {Inscripcion[]} datos.inscripcionesTemporada
  * @param {import('./modelos.js').Cupo | null} [datos.cupo]  null: Libre
  * @param {import('./cupos.js').CuposEquipo} datos.cupos  lugares usados y topes del equipo
- * @param {string | null} [datos.fechaNacimiento]  la cargada o la que ya tenía el jugador
+ * @param {string | null} [datos.fecha_nacimiento]  la cargada o la que ya tenía el jugador
  * @returns {Motivo[]}
  */
-export function validarInscripcion({ temporada, fecha, cedula, jugadorId, penaOfiPartidos, inscripcionesTemporada, cupos, cupo = null, fechaNacimiento = null }) {
+export function validarInscripcion({ temporada, fecha, cedula, jugador_id: jugadorId, penaOfiPartidos, inscripcionesTemporada, cupos, cupo = null, fecha_nacimiento: fechaNacimiento = null }) {
   /** @type {Motivo[]} */
   const errores = [];
   if (!esCedulaValida(cedula)) {
     errores.push({ codigo: "cedula-invalida", texto: "La cédula no es válida. Revisá el dígito verificador." });
   }
-  if (fecha > temporada.inicioLiguilla) {
+  if (fecha > temporada.inicio_liguilla) {
     errores.push({
       codigo: "fuera-de-plazo",
-      texto: `Las inscripciones cerraron el ${fechaCorta(temporada.inicioLiguilla)}, al empezar la Liguilla.`,
+      texto: `Las inscripciones cerraron el ${fechaCorta(temporada.inicio_liguilla)}, al empezar la Liguilla.`,
     });
   }
-  if (penaOfiPartidos >= temporada.parametros.penaExternaMinima) {
+  if (penaOfiPartidos >= temporada.parametros.pena_externa_minima) {
     errores.push({
       codigo: "pena-ofi",
-      texto: `Tiene una pena de ${penaOfiPartidos} partidos: con ${temporada.parametros.penaExternaMinima} o más no se puede inscribir.`,
+      texto: `Tiene una pena de ${penaOfiPartidos} partidos: con ${temporada.parametros.pena_externa_minima} o más no se puede inscribir.`,
     });
   }
   if (cupo === "juvenil" && !fechaNacimiento) {
     errores.push({ codigo: "nacimiento-juvenil", texto: "Para el cupo Juvenil cargá la fecha de nacimiento." });
   } else {
-    errores.push(...validarCupo({ cupo, cupos, fechaNacimiento, anio: temporada.anio }));
+    errores.push(...validarCupo({ cupo, cupos, fecha_nacimiento: fechaNacimiento, anio: temporada.anio }));
   }
   if (jugadorId && inscripcionActiva(inscripcionesTemporada, jugadorId, fecha)) {
     errores.push({
@@ -90,5 +90,5 @@ export function validarInscripcion({ temporada, fecha, cedula, jugadorId, penaOf
  * @returns {number}
  */
 export function siguienteNumero(inscripcionesEquipo) {
-  return inscripcionesEquipo.reduce((max, i) => Math.max(max, i.numero), 0) + 1;
+  return inscripcionesEquipo.reduce((max, i) => Math.max(max, i.numero_lbf), 0) + 1;
 }

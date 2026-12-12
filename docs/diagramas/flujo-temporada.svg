@@ -54,7 +54,7 @@
   <path class="linea" d="M590 497 V536" marker-end="url(#flecha)"/>
   <rect class="paso" x="800" y="564" width="260" height="72" rx="8"/>
   <text class="texto" x="930" y="595">Copia los equipos</text>
-  <text class="texto" x="930" y="617">activos, sin posición</text>
+  <text class="texto" x="930" y="617">activos</text>
   <path class="linea" d="M730 600 H798" marker-end="url(#flecha)"/>
   <text class="etq" x="764" y="586" text-anchor="middle">Sí</text>
   <path class="linea" d="M930 636 V676 H592" marker-end="url(#flecha)"/>
@@ -83,27 +83,18 @@
   <text class="texto" x="174" y="978">y Liguilla</text>
   <path class="linea" d="M590 842 V880 H174 V903" marker-end="url(#flecha)"/>
   <text class="etq" x="576" y="870" text-anchor="end">No</text>
-  <polygon class="decision" points="174,1038 298,1100 174,1162 50,1100"/>
-  <text class="texto-dec" x="174" y="1084">¿Arma el</text>
-  <text class="texto-dec" x="174" y="1106">fixture</text>
-  <text class="texto-dec" x="174" y="1128">a mano?</text>
-  <path class="linea" d="M174 997 V1038" marker-end="url(#flecha)"/>
-  <rect class="paso" x="460" y="1053" width="260" height="94" rx="8"/>
-  <text class="texto" x="590" y="1084">Genera los cruces</text>
-  <text class="texto" x="590" y="1106">todos contra todos,</text>
-  <text class="texto" x="590" y="1128">una fecha por semana</text>
-  <path class="linea" d="M298 1100 H458" marker-end="url(#flecha)"/>
-  <text class="etq" x="378" y="1078" text-anchor="middle">No: carga</text>
-  <text class="etq" x="378" y="1124" text-anchor="middle">el sorteo</text>
+  <rect class="paso" x="46" y="1053" width="256" height="94" rx="8"/>
+  <text class="texto" x="174" y="1084">Sortea los cruces</text>
+  <text class="texto" x="174" y="1106">fuera del sistema,</text>
+  <text class="texto" x="174" y="1128">como siempre</text>
+  <path class="linea" d="M174 997 V1051" marker-end="url(#flecha)"/>
   <rect class="paso" x="46" y="1214" width="256" height="72" rx="8"/>
   <text class="texto" x="174" y="1245">Carga fechas y</text>
   <text class="texto" x="174" y="1267">partidos a mano</text>
-  <path class="linea" d="M174 1162 V1212" marker-end="url(#flecha)"/>
-  <text class="etq" x="160" y="1194" text-anchor="end">Sí</text>
+  <path class="linea" d="M174 1147 V1212" marker-end="url(#flecha)"/>
   <rect class="paso" x="460" y="1214" width="260" height="72" rx="8"/>
   <text class="texto" x="590" y="1245">Deja los partidos</text>
   <text class="texto" x="590" y="1267">sin programar</text>
-  <path class="linea" d="M590 1147 V1212" marker-end="url(#flecha)"/>
   <path class="linea" d="M302 1250 H458" marker-end="url(#flecha)"/>
   <rect class="extremo" x="535" y="1319" width="110" height="42" rx="21"/>
   <text class="texto-ext" x="590" y="1346">Fin</text>

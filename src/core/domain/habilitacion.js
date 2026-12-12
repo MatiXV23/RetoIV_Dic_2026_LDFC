@@ -27,6 +27,15 @@ const montoUyu = new Intl.NumberFormat("es-UY", {
   maximumFractionDigits: 2,
 });
 
+/**
+ * Un saldo en su unidad: `$ 900` o `2 UM`.
+ * @param {number} cantidad
+ * @param {import('./modelos.js').Unidad} [unidad]
+ */
+function importe(cantidad, unidad = "UYU") {
+  return unidad === "UYU" ? montoUyu.format(cantidad) : `${new Intl.NumberFormat("es-UY", { maximumFractionDigits: 2 }).format(cantidad)} ${unidad}`;
+}
+
 /** @param {string} iso */
 function fechaCorta(iso) {
   const [a, m, d] = iso.split("-");
@@ -44,11 +53,15 @@ export function habilitacionEquipo({ cargosEquipo, movimientos }, fecha) {
   const pendientes = cargosPendientes(cargosEquipo, movimientos, fecha);
   if (pendientes.length === 0) return { habilitado: true, motivos: [] };
 
-  const total = pendientes.reduce((t, c) => t + c.saldo, 0);
+  // Los saldos se suman por unidad: los de UM o UR se pasan a pesos recién al pagar. TODO(C-14)
+  /** @type {Map<string, number>} */
+  const porUnidad = new Map();
+  for (const { cargo, saldo } of pendientes) porUnidad.set(cargo.unidad ?? "UYU", (porUnidad.get(cargo.unidad ?? "UYU") ?? 0) + saldo);
+  const total = [...porUnidad].map(([unidad, saldo]) => importe(saldo, /** @type {any} */ (unidad))).join(" y ");
   const texto =
     pendientes.length === 1
-      ? `El equipo tiene deuda: ${pendientes[0].cargo.concepto} (${montoUyu.format(total)}).`
-      : `El equipo tiene ${pendientes.length} cargos impagos por ${montoUyu.format(total)}.`;
+      ? `El equipo tiene deuda: ${pendientes[0].cargo.concepto} (${total}).`
+      : `El equipo tiene ${pendientes.length} cargos impagos por ${total}.`;
   return { habilitado: false, motivos: [{ codigo: "deuda-equipo", texto }] };
 }
 
@@ -101,19 +114,19 @@ export function calcularHabilitacion(datos, fecha) {
       texto: `Se dio de baja de este equipo${porPase} el ${fechaCorta(inscripcion.baja.fecha)}.`,
     });
   }
-  if (inscripcion.penaOfi) {
+  if (inscripcion.pena_ofi) {
     motivos.push({ codigo: "pena-ofi", texto: "Tiene una pena de OFI que impide inscribirlo." });
   }
 
   // 2. Documentación
   const validado = (/** @type {string | null} */ dia) => dia !== null && dia <= fecha;
-  if (!validado(inscripcion.cedulaValidadaEl)) {
+  if (!validado(inscripcion.cedula_validada_el)) {
     motivos.push({ codigo: "falta-cedula", texto: "Falta validar la cédula vigente." });
   }
-  if (!validado(inscripcion.fotoValidadaEl)) {
+  if (!validado(inscripcion.foto_validada_el)) {
     motivos.push({ codigo: "falta-foto", texto: "Falta la foto." });
   }
-  if (!validado(inscripcion.firmaValidadaEl)) {
+  if (!validado(inscripcion.firma_validada_el)) {
     motivos.push({ codigo: "falta-firma", texto: "Falta la firma." });
   }
 
@@ -129,13 +142,13 @@ export function calcularHabilitacion(datos, fecha) {
   }
 
   // 4. Descartado por jugar en la liga oficial
-  if (inscripcion.descartadoDesde && inscripcion.descartadoDesde <= fecha) {
+  if (inscripcion.descartado_desde && inscripcion.descartado_desde <= fecha) {
     motivos.push({ codigo: "descartado", texto: "Descartado: jugó en la liga oficial esta temporada." });
   }
 
   // 5. Deuda propia
   for (const { cargo, saldo } of cargosPendientes(cargosJugador, movimientos, fecha)) {
-    motivos.push({ codigo: "deuda-jugador", texto: `Debe ${cargo.concepto.toLowerCase()} (${montoUyu.format(saldo)}).` });
+    motivos.push({ codigo: "deuda-jugador", texto: `Debe ${cargo.concepto.toLowerCase()} (${importe(saldo, cargo.unidad)}).` });
   }
 
   // 6. Deuda del equipo
@@ -144,7 +157,7 @@ export function calcularHabilitacion(datos, fecha) {
   const avisos = paraAvisos
     ? avisosDeSancion(
         {
-          jugadorId: inscripcion.jugadorId,
+          jugador_id: inscripcion.jugador_id,
           sanciones,
           partidosEquipo,
           eventosTemporada: paraAvisos.eventosTemporada,

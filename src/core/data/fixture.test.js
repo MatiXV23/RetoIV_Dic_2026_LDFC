@@ -5,14 +5,14 @@ import assert from "node:assert/strict";
 const memoria = new Map();
 globalThis.localStorage = /** @type {any} */ ({ getItem: (k) => memoria.get(k) ?? null, setItem: (k, v) => memoria.set(k, v), removeItem: (k) => memoria.delete(k) });
 const { listar, reiniciarDemo } = await import("./almacen.js");
-const { armarConPlantilla, guardarFecha, guardarPartido, guardarRueda, quitarDelFixture } = await import("./fixture.js");
+const { guardarFecha, guardarPartido, guardarRueda, quitarDelFixture } = await import("./fixture.js");
 const { listarFechas, obtenerPartido, partidosDeFechas } = await import("./partidos.js");
 const { crearTemporada, listarTemporadas, listarTorneos, temporadaActual, temporadaEnVista, verTemporada } = await import("./temporadas.js");
 const { darDeBajaEquipo, equiposDeTemporada, guardarEquipo, reincorporarEquipo, sumarEquipoATemporada } = await import("./equipos.js");
 
 const HOY = "2026-12-09";
 const responsable = "usr-prueba";
-const datos2027 = { anio: 2027, inicio: "2027-04-01", fin: "2027-12-18", cierreListaBuenaFe: "2027-04-10", diaPases: "2027-08-01", inicioLiguilla: "2027-11-20" };
+const datos2027 = { anio: 2027, inicio: "2027-04-01", fin: "2027-12-18", dia_pases: "2027-08-01", inicio_liguilla: "2027-11-20" };
 
 beforeEach(async () => {
   verTemporada(null);
@@ -29,7 +29,7 @@ test("una temporada nueva copia equipos y parámetros, y empieza sin ruedas", as
   const t = await temporadaNueva();
   const equipos = await equiposDeTemporada(t.id);
   assert.equal(equipos.length, 12);
-  assert.ok(equipos.every((et) => et.posicion === null && !et.confirmado));
+  assert.ok(equipos.every((et) => !et.confirmado));
   assert.deepEqual(await listarTorneos(t.id), []);
   assert.equal((await crearTemporada(datos2027, t, { conEquipos: false })).ok, false);
   // Crear la del año que viene no cambia cuál es la actual.
@@ -45,14 +45,14 @@ test("se ve la temporada actual por defecto, y las anteriores son solo para cons
 test("se carga a mano una rueda con su fecha y su partido, y al quitarla se anula todo", async () => {
   const t = await temporadaNueva();
   const [a, b] = await equiposDeTemporada(t.id);
-  const rueda = await guardarRueda({ temporadaId: t.id, nombre: "Apertura", tipo: "rueda", orden: 1 });
+  const rueda = await guardarRueda({ temporada_id: t.id, nombre: "Apertura", tipo: "rueda", orden: 1 });
   assert.ok(rueda.ok);
-  const fecha = await guardarFecha({ torneoId: rueda.torneo.id, numero: 1, dia: "2027-04-24" });
+  const fecha = await guardarFecha({ torneo_id: rueda.torneo.id, numero: 1, dia: "2027-04-24" });
   assert.ok(fecha.ok);
-  const partido = await guardarPartido({ fechaId: fecha.fecha.id, localId: a.id, visitanteId: b.id, programacion: null });
+  const partido = await guardarPartido({ fecha_id: fecha.fecha.id, local_id: a.id, visitante_id: b.id, programacion: null });
   assert.ok(partido.ok);
   assert.equal(partido.partido.estado, "sin-programar");
-  assert.equal((await guardarPartido({ fechaId: fecha.fecha.id, localId: b.id, visitanteId: a.id, programacion: null })).ok, false);
+  assert.equal((await guardarPartido({ fecha_id: fecha.fecha.id, local_id: b.id, visitante_id: a.id, programacion: null })).ok, false);
 
   assert.deepEqual(await quitarDelFixture("rueda", rueda.torneo.id, responsable), { ok: true });
   assert.deepEqual(await listarTorneos(t.id), []);
@@ -78,32 +78,21 @@ test("cambiar el lugar de una rueda corre a las demás", async () => {
   assert.deepEqual((await listarTorneos("tem-2026")).map((t) => [t.id, t.orden]), [[liguilla.id, 1], [apertura.id, 2], [clausura.id, 3]]);
 });
 
-test("la plantilla arma una rueda vacía, guarda el sorteo y no se usa dos veces", async () => {
-  const t = await temporadaNueva();
-  const equipos = await equiposDeTemporada(t.id);
-  const rueda = await guardarRueda({ temporadaId: t.id, nombre: "Apertura", tipo: "rueda", orden: 1 });
-  assert.ok(rueda.ok);
-  const datos = { posiciones: Object.fromEntries(equipos.map((et, i) => [et.id, i + 1])), invertir: false, primerDia: "2027-04-24" };
-  assert.deepEqual(await armarConPlantilla(rueda.torneo.id, datos), { ok: true, fechas: 11, partidos: 66 });
-  assert.ok((await equiposDeTemporada(t.id)).every((et) => et.posicion === datos.posiciones[et.id]));
-  assert.equal((await armarConPlantilla(rueda.torneo.id, datos)).ok, false);
-});
-
 test("un partido se programa al cargarlo, sin pisar otro en la misma cancha", async () => {
   const t = await temporadaNueva();
   const [a, b, c, d] = await equiposDeTemporada(t.id);
-  const rueda = await guardarRueda({ temporadaId: t.id, nombre: "Única", tipo: "rueda", orden: 1 });
+  const rueda = await guardarRueda({ temporada_id: t.id, nombre: "Única", tipo: "rueda", orden: 1 });
   assert.ok(rueda.ok);
-  const fecha = await guardarFecha({ torneoId: rueda.torneo.id, numero: 1, dia: null });
+  const fecha = await guardarFecha({ torneo_id: rueda.torneo.id, numero: 1, dia: null });
   assert.ok(fecha.ok);
-  const programacion = { canchaId: "can-01", dia: "2027-04-24", horaInicio: "14:00", horaFin: "15:45" };
-  const primero = await guardarPartido({ fechaId: fecha.fecha.id, localId: a.id, visitanteId: b.id, programacion });
+  const programacion = { cancha_id: "can-01", dia: "2027-04-24", hora_inicio: "14:00" };
+  const primero = await guardarPartido({ fecha_id: fecha.fecha.id, local_id: a.id, visitante_id: b.id, programacion });
   assert.ok(primero.ok);
   assert.equal(primero.partido.estado, "programado");
-  assert.equal((await guardarPartido({ fechaId: fecha.fecha.id, localId: c.id, visitanteId: d.id, programacion })).ok, false);
+  assert.equal((await guardarPartido({ fecha_id: fecha.fecha.id, local_id: c.id, visitante_id: d.id, programacion })).ok, false);
   // Si se quita el primero, la cancha queda libre.
   await quitarDelFixture("partido", primero.partido.id, responsable);
-  assert.equal((await guardarPartido({ fechaId: fecha.fecha.id, localId: c.id, visitanteId: d.id, programacion })).ok, true);
+  assert.equal((await guardarPartido({ fecha_id: fecha.fecha.id, local_id: c.id, visitante_id: d.id, programacion })).ok, true);
 });
 
 test("equipos: alta sin repetir, baja con motivo y vuelta conservando el historial", async () => {
@@ -118,5 +107,5 @@ test("equipos: alta sin repetir, baja con motivo y vuelta conservando el histori
   assert.equal((await equiposDeTemporada("tem-2026")).find((x) => x.id === et.id)?.baja?.motivo, "Se retiró");
   const vuelta = await reincorporarEquipo(et.id);
   assert.equal(vuelta?.baja, null);
-  assert.equal(vuelta?.bajasAnteriores?.[0].motivo, "Se retiró");
+  assert.equal(vuelta?.bajas_anteriores?.[0].motivo, "Se retiró");
 });

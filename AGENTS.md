@@ -39,7 +39,8 @@ El [árbol de archivos previsto](docs/07-diseno-tecnico-y-arquitectura.md#estruc
 - **Tipos con JSDoc:**
   - las entidades se declaran con `@typedef` en `core/domain/modelos.js`;
   - las funciones de dominio y de `shared/ui` documentan parámetros y retorno.
-- **Nombres del dominio en español**, sin tildes ni ñ en identificadores. Ejemplos: `Jugador`, `Inscripcion`, `Sancion`, `numeroLsf`, `anio`.
+- **Nombres del dominio en español**, sin tildes ni ñ en identificadores. Ejemplos: `Jugador`, `Inscripcion`, `Sancion`, `anio`.
+- **Atributos de las entidades en snake_case**, igual que en el [MER](docs/diagramas/mer-demo.md): `equipo_temporada_id`, `numero_lbf`, `monto_restante`. Vale para las propiedades de los `@typedef` de `core/domain/modelos.js`, incluidos los parámetros de la temporada, en todo el código y el seed. Variables, funciones y propiedades que no son de una entidad siguen en camelCase.
 - Archivos en `kebab-case`: `lista-buena-fe.js`, `tabla-posiciones.css`.
 
 **Pantallas**

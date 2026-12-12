@@ -24,68 +24,68 @@ let cache = null;
 
 /** @param {string} temporadaId */
 async function armarContexto(temporadaId) {
-  const [temporadas, torneos, fechas, partidos, inscripciones, jugadores, sanciones, cargos, movimientos, formularios, equiposTemporada, equipos] =
+  const [temporadas, torneos, fechas, partidos, inscripciones, jugadores, sanciones, cargos, movimientos, formularios, equiposTemporada, equipos, cotizaciones] =
     await Promise.all(
       /** @type {const} */ ([
         "temporadas", "torneos", "fechas", "partidos", "inscripciones", "jugadores",
-        "sanciones", "cargos", "movimientos", "formularios", "equiposTemporada", "equipos",
+        "sanciones", "cargos", "movimientos", "formularios", "equiposTemporada", "equipos", "cotizaciones",
       ]).map((c) => listar(c)),
     );
 
   const temporada = temporadas.find((t) => t.id === temporadaId);
-  const torneosIds = new Set(torneos.filter((t) => t.temporadaId === temporadaId).map((t) => t.id));
-  const fechasIds = new Set(fechas.filter((f) => torneosIds.has(f.torneoId)).map((f) => f.id));
-  const partidosTemporada = partidos.filter((p) => fechasIds.has(p.fechaId) && !p.anulacion);
-  const equiposTemporadaIds = new Set(equiposTemporada.filter((et) => et.temporadaId === temporadaId).map((et) => et.id));
+  const torneosIds = new Set(torneos.filter((t) => t.temporada_id === temporadaId).map((t) => t.id));
+  const fechasIds = new Set(fechas.filter((f) => torneosIds.has(f.torneo_id)).map((f) => f.id));
+  const partidosTemporada = partidos.filter((p) => fechasIds.has(p.fecha_id) && !p.anulacion);
+  const equiposTemporadaIds = new Set(equiposTemporada.filter((et) => et.temporada_id === temporadaId).map((et) => et.id));
 
   /** @type {Map<string, Partido[]>} */
   const partidosPorEquipo = new Map();
   for (const p of partidosTemporada) {
-    agregar(partidosPorEquipo, p.localId, p);
-    agregar(partidosPorEquipo, p.visitanteId, p);
+    agregar(partidosPorEquipo, p.local_id, p);
+    agregar(partidosPorEquipo, p.visitante_id, p);
   }
 
   const sancionesPorJugador = new Map();
-  for (const s of sanciones) if (s.jugadorId && s.temporadaId === temporadaId) agregar(sancionesPorJugador, s.jugadorId, s);
+  for (const s of sanciones) if (s.jugador_id && s.temporada_id === temporadaId) agregar(sancionesPorJugador, s.jugador_id, s);
   /** Suspensiones al cuerpo técnico y a delegados, por equipo: no inhabilitan jugadores, pero se avisan. */
   const sancionesCuerpoTecnico = new Map();
-  for (const s of sanciones) if (s.persona && s.temporadaId === temporadaId) agregar(sancionesCuerpoTecnico, s.equipoTemporadaId, s);
+  for (const s of sanciones) if (s.persona && s.temporada_id === temporadaId) agregar(sancionesCuerpoTecnico, s.equipo_temporada_id, s);
 
   const cargosPorInscripcion = new Map();
   const cargosPorEquipo = new Map();
   for (const c of cargos) {
-    if (c.inscripcionId) agregar(cargosPorInscripcion, c.inscripcionId, c);
-    else agregar(cargosPorEquipo, c.equipoTemporadaId, c);
+    if (c.inscripcion_id) agregar(cargosPorInscripcion, c.inscripcion_id, c);
+    else agregar(cargosPorEquipo, c.equipo_temporada_id, c);
   }
   const movimientosPorCargo = new Map();
-  for (const m of movimientos) if (m.cargoId) agregar(movimientosPorCargo, m.cargoId, m);
+  for (const m of movimientos) if (m.cargo_id) agregar(movimientosPorCargo, m.cargo_id, m);
 
   /**
    * Eventos con el día del partido, en orden cronológico, para los avisos y el control de amarillas.
    * `liguilla` marca los de la Liguilla, que cuenta aparte (estatuto, art. 70 c y e).
    */
   const diaDePartido = new Map(partidosTemporada.map((p) => [p.id, p.dia]));
-  const torneoDeFecha = new Map(fechas.filter((f) => fechasIds.has(f.id)).map((f) => [f.id, f.torneoId]));
+  const torneoDeFecha = new Map(fechas.filter((f) => fechasIds.has(f.id)).map((f) => [f.id, f.torneo_id]));
   const tipoDeTorneo = new Map(torneos.map((t) => [t.id, t.tipo]));
-  const esDeLiguilla = new Map(partidosTemporada.map((p) => [p.id, tipoDeTorneo.get(torneoDeFecha.get(p.fechaId)) === "liguilla"]));
+  const esDeLiguilla = new Map(partidosTemporada.map((p) => [p.id, tipoDeTorneo.get(torneoDeFecha.get(p.fecha_id)) === "liguilla"]));
   const eventosPorJugador = new Map();
-  /** @type {(import('../domain/modelos.js').EventoPartido & { partidoId: string, dia: string, liguilla: boolean })[]} */
+  /** @type {(import('../domain/modelos.js').EventoPartido & { partido_id: string, dia: string, liguilla: boolean })[]} */
   const eventosTemporada = [];
   const ordenados = formularios
-    .filter((f) => diaDePartido.get(f.partidoId))
-    .sort((a, b) => (diaDePartido.get(a.partidoId) ?? "").localeCompare(diaDePartido.get(b.partidoId) ?? "") || a.cargadoEl.localeCompare(b.cargadoEl));
+    .filter((f) => diaDePartido.get(f.partido_id))
+    .sort((a, b) => (diaDePartido.get(a.partido_id) ?? "").localeCompare(diaDePartido.get(b.partido_id) ?? "") || a.cargado_el.localeCompare(b.cargado_el));
   for (const f of ordenados) {
-    const dia = /** @type {string} */ (diaDePartido.get(f.partidoId));
+    const dia = /** @type {string} */ (diaDePartido.get(f.partido_id));
     for (const e of f.eventos) {
-      const conDia = { ...e, partidoId: f.partidoId, dia, liguilla: !!esDeLiguilla.get(f.partidoId) };
-      agregar(eventosPorJugador, e.jugadorId, conDia);
+      const conDia = { ...e, partido_id: f.partido_id, dia, liguilla: !!esDeLiguilla.get(f.partido_id) };
+      agregar(eventosPorJugador, e.jugador_id, conDia);
       eventosTemporada.push(conDia);
     }
   }
 
   return {
     version: versionDatos(),
-    temporadaId,
+    temporada_id: temporadaId,
     temporada,
     partidosPorEquipo,
     sancionesPorJugador,
@@ -93,9 +93,11 @@ async function armarContexto(temporadaId) {
     cargosPorInscripcion,
     cargosPorEquipo,
     movimientosPorCargo,
+    /** @type {import('../domain/modelos.js').Cotizacion[]} */
+    cotizaciones,
     eventosPorJugador,
     eventosTemporada,
-    inscripciones: inscripciones.filter((i) => equiposTemporadaIds.has(i.equipoTemporadaId)),
+    inscripciones: inscripciones.filter((i) => equiposTemporadaIds.has(i.equipo_temporada_id)),
     jugadores: new Map(jugadores.map((j) => [j.id, j])),
     equiposTemporada: new Map(equiposTemporada.map((et) => [et.id, et])),
     equipos: new Map(equipos.map((e) => [e.id, e])),
@@ -107,7 +109,7 @@ async function armarContexto(temporadaId) {
  * @param {string} temporadaId
  */
 export async function contextoTemporada(temporadaId) {
-  if (cache && cache.version === versionDatos() && cache.temporadaId === temporadaId) return cache;
+  if (cache && cache.version === versionDatos() && cache.temporada_id === temporadaId) return cache;
   cache = await armarContexto(temporadaId);
   return cache;
 }
@@ -121,14 +123,14 @@ export async function contextoTemporada(temporadaId) {
  */
 export function habilitacionEnContexto(ctx, inscripcion, fecha) {
   const cargosJugador = ctx.cargosPorInscripcion.get(inscripcion.id) ?? [];
-  const cargosEquipo = ctx.cargosPorEquipo.get(inscripcion.equipoTemporadaId) ?? [];
+  const cargosEquipo = ctx.cargosPorEquipo.get(inscripcion.equipo_temporada_id) ?? [];
   // TODO(C-01): los avisos de amarillas usan el acumulado; la Liguilla cuenta aparte.
-  const eventos = (ctx.eventosPorJugador.get(inscripcion.jugadorId) ?? []).filter((e) => e.dia < fecha && !e.liguilla);
+  const eventos = (ctx.eventosPorJugador.get(inscripcion.jugador_id) ?? []).filter((e) => e.dia < fecha && !e.liguilla);
   return calcularHabilitacion(
     {
       inscripcion,
-      sanciones: ctx.sancionesPorJugador.get(inscripcion.jugadorId) ?? [],
-      partidosEquipo: ctx.partidosPorEquipo.get(inscripcion.equipoTemporadaId) ?? [],
+      sanciones: ctx.sancionesPorJugador.get(inscripcion.jugador_id) ?? [],
+      partidosEquipo: ctx.partidosPorEquipo.get(inscripcion.equipo_temporada_id) ?? [],
       cargosJugador,
       cargosEquipo,
       movimientos: [...cargosJugador, ...cargosEquipo].flatMap((c) => ctx.movimientosPorCargo.get(c.id) ?? []),
@@ -176,6 +178,6 @@ export function proximoPartido(ctx, equipoTemporadaId, desde) {
  * @returns {Habilitacion}
  */
 export function habilitacionVisible(habilitacion, usuario, equipoId) {
-  if (puede(usuario, "ver:datos-personales", { equipoId })) return habilitacion;
+  if (puede(usuario, "ver:datos-personales", { equipo_id: equipoId })) return habilitacion;
   return { ...habilitacion, motivos: habilitacion.habilitado ? [] : [{ codigo: "restringido", texto: "Los motivos los ven su equipo y el cuerpo neutral." }], avisos: [] };
 }

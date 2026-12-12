@@ -1,18 +1,20 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cargosPendientes, deudaTotal, saldoCargo, umAPesos } from "./deuda.js";
+import { aplicarPago, cargosPendientes, deudaTotal, montoRestante, saldoCargo } from "./deuda.js";
 
 /** @returns {import('./modelos.js').Cargo} */
 function cargo(datos = {}) {
   return {
     id: "car-1",
-    temporadaId: "tem-2026",
+    temporada_id: "tem-2026",
     concepto: "Inscripción",
+    unidad: "UYU",
     monto: 450,
-    equipoTemporadaId: "et-1",
-    inscripcionId: "ins-1",
+    monto_restante: 450,
+    equipo_temporada_id: "et-1",
+    inscripcion_id: "ins-1",
     origen: "inscripcion",
-    origenId: "ins-1",
+    origen_id: "ins-1",
     fecha: "2026-04-01",
     anulacion: null,
     ...datos,
@@ -31,7 +33,7 @@ function pago(datos = {}) {
     observaciones: "",
     comprobante: "R-1",
     monto: 450,
-    cargoId: "car-1",
+    cargo_id: "car-1",
     anulacion: null,
     ...datos,
   };
@@ -55,7 +57,7 @@ test("un pago anulado no cuenta, ni un egreso ni el pago de otro cargo", () => {
   const movimientos = [
     pago({ anulacion: { motivo: "error", responsable: "usr-1", fecha: "2026-04-06" } }),
     pago({ id: "m2", tipo: "egreso" }),
-    pago({ id: "m3", cargoId: "otro" }),
+    pago({ id: "m3", cargo_id: "otro" }),
   ];
   assert.equal(saldoCargo(cargo(), movimientos, "2026-04-10"), 450);
 });
@@ -67,13 +69,41 @@ test("un cargo anulado o futuro no deja saldo", () => {
 
 test("deuda total y cargos pendientes", () => {
   const cargos = [cargo(), cargo({ id: "car-2", monto: 1800 })];
-  assert.equal(deudaTotal(cargos, [pago()], "2026-04-10"), 1800);
+  assert.equal(deudaTotal(cargos, [pago()], "2026-04-10", []), 1800);
   assert.deepEqual(
     cargosPendientes(cargos, [pago()], "2026-04-10").map((c) => c.cargo.id),
     ["car-2"],
   );
 });
 
-test("convierte UM a pesos con el valor de la temporada", () => {
-  assert.equal(umAPesos(2, /** @type {any} */ ({ valorUm: 1800 })), 3600);
+const cotizaciones = [
+  { id: "a", unidad: "UM", vigente_desde: "2026-03-01", valor: 1800, cargada_por: "u" },
+  { id: "b", unidad: "UM", vigente_desde: "2026-06-01", valor: 2000, cargada_por: "u" },
+];
+const multaUm = () => cargo({ id: "car-um", unidad: "UM", monto: 2, monto_restante: 2, origen: "multa", inscripcion_id: null });
+
+test("un pago en pesos descuenta UM con la cotización del día del pago", () => {
+  assert.deepEqual(aplicarPago(multaUm(), 1800, 2, cotizaciones, "2026-05-10"), { cotizacion: 1800, monto_cancelado: 1 });
+  // Después de junio la UM vale más: los mismos pesos cancelan menos.
+  assert.deepEqual(aplicarPago(multaUm(), 1000, 0.5, cotizaciones, "2026-06-10"), { cotizacion: 2000, monto_cancelado: 0.5 });
+});
+
+test("si el pago cubre el saldo en pesos, cancela el cargo entero", () => {
+  assert.deepEqual(aplicarPago(multaUm(), 4000, 2, cotizaciones, "2026-06-10"), { cotizacion: 2000, monto_cancelado: 2 });
+});
+
+test("sin cotización para la fecha no se puede aplicar el pago", () => {
+  assert.equal(aplicarPago(multaUm(), 1000, 2, cotizaciones, "2026-01-10"), null);
+});
+
+test("el saldo en UM baja con lo cancelado y vuelve si se anula el pago", () => {
+  const p1 = pago({ id: "p1", cargo_id: "car-um", monto: 1800, cotizacion: 1800, monto_cancelado: 1, fecha: "2026-05-10" });
+  assert.equal(saldoCargo(multaUm(), [p1], "2026-05-10"), 1);
+  assert.equal(montoRestante(multaUm(), [p1]), 1);
+  assert.equal(montoRestante(multaUm(), [{ ...p1, anulacion: { motivo: "error", responsable: "u", fecha: "2026-05-11" } }]), 2);
+});
+
+test("la deuda total pasa a pesos con la cotización de la fecha", () => {
+  assert.equal(deudaTotal([multaUm(), cargo()], [], "2026-05-10", cotizaciones), 2 * 1800 + 450);
+  assert.equal(deudaTotal([multaUm()], [], "2026-07-01", cotizaciones), 4000);
 });

@@ -38,7 +38,7 @@ export async function render(contenedor, _params) {
   function pintarPantalla() {
     const { usuarios, equipoPorId } = datos;
     const { cuerpoNeutral, delegados } = agruparPorRol(usuarios);
-    const nombreEquipo = (/** @type {Usuario} */ u) => equipoPorId.get(u.equipoId ?? "")?.nombre ?? "";
+    const nombreEquipo = (/** @type {Usuario} */ u) => equipoPorId.get(u.equipo_id ?? "")?.nombre ?? "";
     delegados.sort((a, b) => nombreEquipo(a).localeCompare(nombreEquipo(b), "es") || a.nombre.localeCompare(b.nombre, "es"));
     cuerpoNeutral.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
     const acciones = puedeGestionar ? [{ clave: "acciones", titulo: "Acciones", fin: true }] : [];
@@ -71,7 +71,7 @@ export async function render(contenedor, _params) {
             etiqueta: "Delegados de los equipos",
             columnas: [{ clave: "nombre", titulo: "Nombre", principal: true }, { clave: "equipo", titulo: "Equipo", sinEtiqueta: true }, ...acciones],
             filas: delegados.map((u) => {
-              const equipo = equipoPorId.get(u.equipoId ?? "");
+              const equipo = equipoPorId.get(u.equipo_id ?? "");
               return {
                 id: u.id,
                 celdas: {
@@ -117,8 +117,8 @@ export async function render(contenedor, _params) {
         ${campo({
           id: "usr-equipo",
           etiqueta: "Equipo",
-          control: html`<select class="ui-campo__control" id="usr-equipo" name="equipoId" required>
-            ${datos.equipos.map((e) => html`<option value="${e.id}" ${usuario?.equipoId === e.id ? "selected" : ""}>${e.nombre}</option>`)}
+          control: html`<select class="ui-campo__control" id="usr-equipo" name="equipo_id" required>
+            ${datos.equipos.map((e) => html`<option value="${e.id}" ${usuario?.equipo_id === e.id ? "selected" : ""}>${e.nombre}</option>`)}
           </select>`,
           ayuda: "Un equipo puede tener varios delegados.",
         })}
@@ -164,7 +164,7 @@ export async function render(contenedor, _params) {
         nombre: String(fd.get("nombre") ?? "").trim(),
         rol: /** @type {import('../../core/domain/modelos.js').Rol} */ (String(fd.get("rol"))),
         cargo: esDelegado ? null : String(fd.get("cargo") ?? "").trim() || null,
-        equipoId: esDelegado ? String(fd.get("equipoId")) : null,
+        equipo_id: esDelegado ? String(fd.get("equipo_id")) : null,
       };
       if (usuario) await actualizarUsuario(usuario.id, cambios);
       else await crearUsuario(cambios);

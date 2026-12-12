@@ -1,33 +1,30 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { amarillasActivas, avisosDeSancion, equiposObservados, estadoSancion, fechasCumplidas, fechasPendientes, resumenAmarillas, sancionesAutomaticas } from "./sanciones.js";
+import { amarillasActivas, avisosDeSancion, equiposObservados, estadoSancion, fechasCumplidas, fechasPendientes, resumenAmarillas, sancionesAutomaticas, validarSancionesRevisadas } from "./sanciones.js";
 
 const parametros = {
-  valorUm: 1800,
-  valorUr: 1700,
-  montoInscripcion: 450,
-  montoPase: 450,
-  montoPaseEspecial: 900,
-  pasesEspecialesPorEquipo: 3,
-  cuposPrimera: 3,
-  cuposPrimeraEquipoNuevo: 1,
-  cuposOriundo: 3,
-  cuposJuvenil: 3,
-  montoConfirmacion: null,
-  montoDerechoProtesta: null,
-  urEquipoNuevo: 4,
-  amarillasPorFecha: 5,
-  amarillasPorFechaLiguilla: 2,
-  rojaReiniciaAmarillas: true,
-  fechasPorRoja: 1,
-  rojasPorMulta: 5,
-  rojasPorMultaLiguilla: 3,
-  umMultaRojas: 2,
-  expulsadosParaObservacion: 5,
-  multas: [{ id: "no-presentacion", concepto: "No se presentó a jugar", cantidad: 3, unidad: "UM", articulo: "Art. 72" }],
-  penaExternaMinima: 10,
-  puntosVictoria: 3,
-  puntosEmpate: 1,
+  monto_inscripcion: 450,
+  monto_pase: 450,
+  monto_pase_especial: 900,
+  pases_especiales_por_equipo: 3,
+  cupos_primera: 3,
+  cupos_primera_equipo_nuevo: 1,
+  cupos_oriundo: 3,
+  cupos_juvenil: 3,
+  monto_confirmacion: null,
+  monto_derecho_protesta: null,
+  ur_equipo_nuevo: 4,
+  amarillas_por_fecha: 5,
+  amarillas_por_fecha_liguilla: 2,
+  roja_reinicia_amarillas: true,
+  fechas_por_roja: 1,
+  rojas_por_multa: 5,
+  rojas_por_multa_liguilla: 3,
+  um_multa_rojas: 2,
+  expulsados_para_observacion: 5,
+  pena_externa_minima: 10,
+  puntos_victoria: 3,
+  puntos_empate: 1,
 };
 
 /** @type {import('./modelos.js').Temporada} */
@@ -37,9 +34,8 @@ const temporada = {
   nombre: "Temporada 2026",
   inicio: "2026-04-01",
   fin: "2026-12-20",
-  cierreListaBuenaFe: "2026-04-04",
-  diaPases: "2026-07-04",
-  inicioLiguilla: "2026-12-19",
+  dia_pases: "2026-07-04",
+  inicio_liguilla: "2026-12-19",
   parametros,
 };
 
@@ -47,15 +43,14 @@ const temporada = {
 function partido(dia, estado = "jugado", id = `par-${dia}`) {
   return {
     id,
-    fechaId: "f",
-    localId: "et-1",
-    visitanteId: "et-2",
-    canchaId: null,
+    fecha_id: "f",
+    local_id: "et-1",
+    visitante_id: "et-2",
+    cancha_id: null,
     dia,
-    horaInicio: null,
-    horaFin: null,
-    golesLocal: 0,
-    golesVisitante: 0,
+    hora_inicio: null,
+    goles_local: 0,
+    goles_visitante: 0,
     estado,
   };
 }
@@ -64,18 +59,18 @@ function partido(dia, estado = "jugado", id = `par-${dia}`) {
 function suspension(datos = {}) {
   return {
     id: "san-1",
-    temporadaId: "tem-2026",
+    temporada_id: "tem-2026",
     tipo: "suspension",
     origen: "roja",
-    jugadorId: "jug-1",
-    inscripcionId: "ins-1",
-    equipoTemporadaId: "et-1",
+    jugador_id: "jug-1",
+    inscripcion_id: "ins-1",
+    equipo_temporada_id: "et-1",
     fechas: 2,
     monto: 0,
-    partidoId: "par-2026-05-02",
+    partido_id: "par-2026-05-02",
     fecha: "2026-05-02",
     observaciones: "",
-    cargoId: null,
+    cargo_id: null,
     anulacion: null,
     ...datos,
   };
@@ -83,7 +78,7 @@ function suspension(datos = {}) {
 
 /** @returns {import('./modelos.js').EventoPartido} */
 function evento(tipo, jugadorId = "jug-1", equipoTemporadaId = "et-1") {
-  return { tipo, jugadorId, inscripcionId: `ins-${jugadorId}`, equipoTemporadaId, minuto: null };
+  return { tipo, jugador_id: jugadorId, inscripcion_id: `ins-${jugadorId}`, equipo_temporada_id: equipoTemporadaId, minuto: null };
 }
 
 const partidos = [
@@ -125,7 +120,7 @@ test("estado de una suspensión: vigente y después cumplida", () => {
 });
 
 test("estado de una multa: vigente mientras tenga saldo", () => {
-  const multa = suspension({ tipo: "multa", origen: "multa-rojas", fechas: 0, monto: 3600, jugadorId: null });
+  const multa = suspension({ tipo: "multa", origen: "multa-rojas", fechas: 0, monto: 3600, jugador_id: null });
   assert.equal(estadoSancion(multa, { fecha: "2026-06-01", saldoMulta: 3600 }), "vigente");
   assert.equal(estadoSancion(multa, { fecha: "2026-06-01", saldoMulta: 0 }), "cumplida");
 });
@@ -140,7 +135,7 @@ test("una roja genera una suspensión automática con las fechas de la temporada
   assert.equal(nuevas.length, 1);
   assert.equal(nuevas[0].tipo, "suspension");
   assert.equal(nuevas[0].origen, "roja");
-  assert.equal(nuevas[0].fechas, parametros.fechasPorRoja);
+  assert.equal(nuevas[0].fechas, parametros.fechas_por_roja);
   assert.equal(nuevas[0].fecha, "2026-06-06");
 });
 
@@ -171,12 +166,13 @@ test("la 5.ª roja del equipo genera una multa de 2 UM, la 10.ª de 4 UM", () =>
   const quinta = sancionesAutomaticas({ temporada, partido: partido("2026-06-06"), eventos: [evento("roja")], eventosPrevios: cuatro });
   const multa = quinta.find((s) => s.tipo === "multa");
   assert.ok(multa);
-  assert.equal(multa.monto, 2 * parametros.valorUm);
-  assert.equal(multa.equipoTemporadaId, "et-1");
+  assert.equal(multa.monto, 2);
+  assert.equal(multa.unidad, "UM");
+  assert.equal(multa.equipo_temporada_id, "et-1");
 
   const nueve = Array.from({ length: 9 }, (_, i) => evento("roja", `jug-${i + 10}`));
   const decima = sancionesAutomaticas({ temporada, partido: partido("2026-07-06"), eventos: [evento("roja")], eventosPrevios: nueve });
-  assert.equal(decima.find((s) => s.tipo === "multa")?.monto, 4 * parametros.valorUm);
+  assert.equal(decima.find((s) => s.tipo === "multa")?.monto, 4);
 });
 
 test("las rojas de otro equipo no cuentan para la multa", () => {
@@ -188,7 +184,7 @@ test("las rojas de otro equipo no cuentan para la multa", () => {
 test("avisos: última fecha de sanción y una amarilla más", () => {
   const avisos = avisosDeSancion(
     {
-      jugadorId: "jug-1",
+      jugador_id: "jug-1",
       sanciones: [suspension()],
       partidosEquipo: partidos,
       eventosTemporada: Array.from({ length: 4 }, () => evento("amarilla")),
@@ -209,7 +205,7 @@ test("estatuto art. 70 b: una roja vuelve a cero la cuenta de amarillas", () => 
 });
 
 test("si la temporada no reinicia por roja, se cuentan todas las amarillas", () => {
-  const sinReinicio = { ...temporada, parametros: { ...parametros, rojaReiniciaAmarillas: false } };
+  const sinReinicio = { ...temporada, parametros: { ...parametros, roja_reinicia_amarillas: false } };
   const previas = [evento("amarilla"), evento("amarilla"), evento("roja"), evento("amarilla"), evento("amarilla")];
   const nuevas = sancionesAutomaticas({ temporada: sinReinicio, partido: partido("2026-06-06"), eventos: [evento("amarilla")], eventosPrevios: previas });
   assert.equal(nuevas.filter((s) => s.origen === "acumulacion").length, 1);
@@ -233,7 +229,8 @@ test("estatuto art. 70 e: en la Liguilla, multa cada 3 expulsados, contando de c
   const nuevas = sancionesAutomaticas({ temporada, partido: partido("2026-12-19"), eventos: [evento("roja")], eventosPrevios: dos, esLiguilla: true });
   const multa = nuevas.find((s) => s.tipo === "multa");
   assert.ok(multa);
-  assert.equal(multa.monto, 2 * parametros.valorUm);
+  assert.equal(multa.monto, 2);
+  assert.equal(multa.unidad, "UM");
 });
 
 test("la roja deja una pena automática a la espera del fallo del Tribunal", () => {
@@ -250,15 +247,21 @@ test("estatuto art. 70 f: equipo observado con 5 expulsados en un partido", () =
 test("resumen de amarillas: activas, total y en capilla", () => {
   const eventos = [evento("amarilla"), evento("roja"), ...Array.from({ length: 4 }, () => evento("amarilla")), evento("amarilla", "jug-2")];
   const resumen = resumenAmarillas(eventos, parametros);
-  const uno = resumen.find((r) => r.jugadorId === "jug-1");
+  const uno = resumen.find((r) => r.jugador_id === "jug-1");
   assert.deepEqual([uno?.activas, uno?.total, uno?.enCapilla], [4, 5, true]);
-  assert.equal(resumen.find((r) => r.jugadorId === "jug-2")?.enCapilla, false);
+  assert.equal(resumen.find((r) => r.jugador_id === "jug-2")?.enCapilla, false);
 });
 
 test("avisos: con una roja de por medio, no avisa la 5.ª amarilla", () => {
   const avisos = avisosDeSancion(
-    { jugadorId: "jug-1", sanciones: [], partidosEquipo: partidos, eventosTemporada: [evento("amarilla"), evento("amarilla"), evento("roja"), evento("amarilla"), evento("amarilla")], parametros },
+    { jugador_id: "jug-1", sanciones: [], partidosEquipo: partidos, eventosTemporada: [evento("amarilla"), evento("amarilla"), evento("roja"), evento("amarilla"), evento("amarilla")], parametros },
     "2026-05-23",
   );
   assert.deepEqual(avisos, []);
+});
+
+test("validarSancionesRevisadas: suspensiones de 1 fecha o más y multas mayores que 0", () => {
+  assert.deepEqual(validarSancionesRevisadas([{ tipo: "suspension", fechas: 2, monto: 0 }, { tipo: "multa", fechas: 0, monto: 1.5 }]), []);
+  assert.deepEqual(validarSancionesRevisadas([{ tipo: "suspension", fechas: 0, monto: 0 }, { tipo: "multa", fechas: 0, monto: 0 }]).map((e) => e.codigo), ["fechas", "monto"]);
+  assert.deepEqual(validarSancionesRevisadas([{ tipo: "suspension", fechas: 1.5, monto: 0 }]).map((e) => e.codigo), ["fechas"]);
 });

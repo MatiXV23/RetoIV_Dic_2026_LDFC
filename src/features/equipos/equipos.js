@@ -2,7 +2,7 @@
  * Equipos y canchas (solo cuerpo neutral).
  * - Equipos de la temporada que se está viendo: alta, edición y baja. Se suma un equipo nuevo o uno que ya jugó otra
  *   temporada. De baja, conserva sus partidos, su lista, sus sanciones y su deuda, y se puede volver a sumar.
- * - Sanciones al equipo: multas del estatuto (art. 72) o a mano, y suspensiones al cuerpo técnico o al
+ * - Sanciones al equipo: multas (descripción, unidad, monto y observaciones) y suspensiones al cuerpo técnico o al
  *   delegado (art. 71). Las de los jugadores se cargan en la ficha de cada jugador.
  * - Canchas donde juega la liga.
  * Nada se borra: solo se agregan, se editan o se anulan.
@@ -24,15 +24,13 @@ import { contextoTemporada } from "../../core/data/habilitaciones.js";
 import { anularSancion, crearSancion, sancionesDeTemporada } from "../../core/data/sanciones.js";
 import { temporadaEnVista } from "../../core/data/temporadas.js";
 import { listarUsuarios } from "../../core/data/usuarios.js";
-import { umAPesos, urAPesos } from "../../core/domain/deuda.js";
 import { MOTIVOS_FRECUENTES, ROLES_SANCIONABLES, fechasPendientes } from "../../core/domain/sanciones.js";
-import { formatearFecha, formatearMonto, formatearNumero, hoyIso, parsearMonto } from "../../core/formato.js";
+import { formatearFecha, formatearImporte, hoyIso, parsearMonto } from "../../core/formato.js";
 import { html, pintar } from "../../core/html.js";
 import { boton } from "../../shared/ui/boton.js";
 import { campo } from "../../shared/ui/campo.js";
 import { abrirDialogo, confirmar } from "../../shared/ui/dialogo.js";
 import { escudo } from "../../shared/ui/escudo.js";
-import { inputMonto } from "../../shared/ui/input-monto.js";
 import { estado as estadoUi } from "../../shared/ui/estado.js";
 import { listaTabla } from "../../shared/ui/lista-tabla.js";
 import { mostrarToast } from "../../shared/ui/toast.js";
@@ -68,14 +66,14 @@ export async function render(contenedor, _params) {
     ]);
     // Los de baja van al final.
     const equipos = [...participan].sort((a, b) => Number(!!a.baja) - Number(!!b.baja));
-    const otros = todos.filter((e) => !participan.some((et) => et.equipoId === e.id));
+    const otros = todos.filter((e) => !participan.some((et) => et.equipo_id === e.id));
     const activos = new Map();
     for (const i of ctx.inscripciones) {
       if (i.anulacion || (i.baja && i.baja.fecha <= hoy)) continue;
-      activos.set(i.equipoTemporadaId, (activos.get(i.equipoTemporadaId) ?? 0) + 1);
+      activos.set(i.equipo_temporada_id, (activos.get(i.equipo_temporada_id) ?? 0) + 1);
     }
     // Sanciones del equipo (no de jugadores): multas y suspensiones al cuerpo técnico o al delegado.
-    const delEquipo = sanciones.filter((x) => !x.jugadorId && !x.anulacion);
+    const delEquipo = sanciones.filter((x) => !x.jugador_id && !x.anulacion);
     return { equipos, otros, usuarios, canchas, activos, delEquipo, ctx };
   }
 
@@ -103,11 +101,10 @@ export async function render(contenedor, _params) {
               { clave: "equipo", titulo: "Equipo", principal: true },
               { clave: "delegados", titulo: "Delegados" },
               { clave: "inscriptos", titulo: "Inscriptos", numerica: true },
-              { clave: "posicion", titulo: "Posición", numerica: true, soloDesktop: true },
               ...(puedeCambiarEquipos ? [{ clave: "acciones", titulo: "Acciones", fin: true }] : []),
             ],
             filas: equipos.map((et) => {
-              const delegados = usuarios.filter((u) => u.equipoId === et.equipoId);
+              const delegados = usuarios.filter((u) => u.equipo_id === et.equipo_id);
               return {
                 id: et.id,
                 celdas: {
@@ -116,7 +113,6 @@ export async function render(contenedor, _params) {
                     ${et.baja ? estadoUi("anulada", "De baja") : et.estado === "pendiente-asamblea" ? estadoUi("pendiente", ESTADOS_EQUIPO["pendiente-asamblea"]) : ""}</span>`,
                   delegados: delegados.length ? delegados.map((u) => u.nombre).join(", ") : "Sin delegado",
                   inscriptos: activos.get(et.id) ?? 0,
-                  posicion: et.posicion ?? "—",
                   acciones: boton({ texto: `Opciones de ${et.equipo.nombre}`, variante: "fantasma", icono: "mas", soloIcono: true, accion: "opciones-equipo", valor: et.id }),
                 },
               };
@@ -266,7 +262,7 @@ export async function render(contenedor, _params) {
           ? campo({
               id: "eq-cual",
               etiqueta: "Equipo",
-              control: html`<select class="ui-campo__control" id="eq-cual" name="equipoId">
+              control: html`<select class="ui-campo__control" id="eq-cual" name="equipo_id">
                 <option value="">Equipo nuevo</option>
                 ${datos.otros.map((e) => html`<option value="${e.id}">${e.nombre}</option>`)}
               </select>`,
@@ -279,7 +275,7 @@ export async function render(contenedor, _params) {
         </fieldset>
         ${campoEstado("pendiente-asamblea")}`,
       guardar: async (d) => {
-        let equipo = datos.otros.find((e) => e.id === d.get("equipoId"));
+        let equipo = datos.otros.find((e) => e.id === d.get("equipo_id"));
         if (!equipo) {
           const resultado = await guardarEquipo({ nombre: String(d.get("nombre") ?? ""), iniciales: String(d.get("iniciales") ?? "") });
           if (!resultado.ok) return resultado.errores.map((e) => e.texto).join(" ");
@@ -292,7 +288,7 @@ export async function render(contenedor, _params) {
     });
     dialogo.addEventListener("change", (evento) => {
       const control = /** @type {HTMLSelectElement} */ (evento.target);
-      if (control.name !== "equipoId") return;
+      if (control.name !== "equipo_id") return;
       const nuevo = /** @type {HTMLFieldSetElement} */ (dialogo.querySelector("[data-nuevo]"));
       nuevo.hidden = nuevo.disabled = !!control.value;
       /** @type {HTMLSelectElement} */ (dialogo.querySelector('[name="estado"]')).value = control.value ? "activo" : "pendiente-asamblea";
@@ -308,7 +304,7 @@ export async function render(contenedor, _params) {
       textoGuardar: "Guardar equipo",
       campos: html`${camposEquipo(et.equipo)} ${campoEstado(et.estado)}`,
       guardar: async (d) => {
-        const resultado = await guardarEquipo({ id: et.equipoId, nombre: String(d.get("nombre") ?? ""), iniciales: String(d.get("iniciales") ?? "") });
+        const resultado = await guardarEquipo({ id: et.equipo_id, nombre: String(d.get("nombre") ?? ""), iniciales: String(d.get("iniciales") ?? "") });
         if (!resultado.ok) return resultado.errores.map((e) => e.texto).join(" ");
         await actualizarEquipoTemporada(et.id, { estado: estadoElegido(d) });
         mostrarToast(`Guardaste los datos de ${resultado.equipo.nombre}.`);
@@ -365,18 +361,17 @@ export async function render(contenedor, _params) {
   function sancionarEquipo(equipoTemporadaId) {
     const et = datos.equipos.find((e) => e.id === equipoTemporadaId);
     if (!et) return;
-    const p = temporada.parametros;
-    const multas = p.multas ?? [];
-    const montoMulta = (/** @type {import('../../core/domain/modelos.js').MultaTipificada} */ m) => (m.unidad === "UR" ? urAPesos(m.cantidad, p) : umAPesos(m.cantidad, p));
     const partidosEquipo = datos.ctx.partidosPorEquipo.get(et.id) ?? [];
     // Una suspensión que corre desde hoy todavía no descontó ninguna fecha: también está vigente.
     const vigentes = datos.delEquipo.filter(
-      (x) => x.equipoTemporadaId === et.id && (x.tipo === "multa" || x.fecha >= hoy || fechasPendientes(x, partidosEquipo, hoy) > 0),
+      (x) => x.equipo_temporada_id === et.id && (x.tipo === "multa" || x.fecha >= hoy || fechasPendientes(x, partidosEquipo, hoy) > 0),
     );
     const describir = (/** @type {import('../../core/domain/modelos.js').Sancion} */ x) =>
-      x.tipo === "multa"
-        ? `Multa de ${formatearMonto(x.monto)}${x.motivo ? `: ${x.motivo}` : ""}`
-        : `${x.persona?.nombre ?? ""} (${ROLES_SANCIONABLES[x.persona?.rol ?? "tecnico"]}): ${x.fechas} ${x.fechas === 1 ? "fecha" : "fechas"}`;
+      (x.tipo === "multa"
+        ? `Multa de ${formatearImporte(x.monto, x.unidad)}${x.motivo ? `: ${x.motivo}` : ""}`
+        : `${x.persona?.nombre ?? ""} (${ROLES_SANCIONABLES[x.persona?.rol ?? "tecnico"]}): ${x.fechas} ${x.fechas === 1 ? "fecha" : "fechas"}`) +
+      (x.articulo ? ` (art. ${x.articulo})` : "") +
+      (x.observaciones ? ` · ${x.observaciones}` : "");
 
     const formulario = html`<form class="ui-dialogo__form" data-form="sancion" novalidate>
       <fieldset class="f-equipos__opciones">
@@ -387,17 +382,25 @@ export async function render(contenedor, _params) {
       <fieldset class="f-equipos__grupo" data-tipo="multa">
         <legend class="u-oculto-visual">Multa</legend>
         ${campo({
-          id: "mul-concepto",
-          etiqueta: "Motivo",
-          control: html`<select class="ui-campo__control" id="mul-concepto" name="concepto">
-            ${multas.map((m) => html`<option value="${m.id}">${m.concepto} · ${formatearNumero(m.cantidad)} ${m.unidad} (${formatearMonto(montoMulta(m))})</option>`)}
-            <option value="otra">Otra: escribo el monto</option>
+          id: "mul-descripcion",
+          etiqueta: "Descripción",
+          control: html`<input class="ui-campo__control" id="mul-descripcion" name="descripcion" maxlength="160" autocomplete="off" placeholder="Por ejemplo: el local no presentó pelotas">`,
+        })}
+        ${campo({
+          id: "mul-unidad",
+          etiqueta: "Unidad",
+          ayuda: "En UM o UR se cobra al valor del día del pago.",
+          control: html`<select class="ui-campo__control" id="mul-unidad" name="unidad" aria-describedby="mul-unidad-ayuda">
+            <option value="UM">UM</option>
+            <option value="UR">UR</option>
+            <option value="UYU">Pesos</option>
           </select>`,
         })}
-        <div data-otra hidden>
-          ${campo({ id: "mul-motivo", etiqueta: "Motivo de la multa", control: html`<input class="ui-campo__control" id="mul-motivo" name="motivoOtra" autocomplete="off">` })}
-          ${campo({ id: "mul-monto", etiqueta: "Monto", control: inputMonto({ id: "mul-monto", requerido: false }) })}
-        </div>
+        ${campo({
+          id: "mul-monto",
+          etiqueta: "Monto",
+          control: html`<input class="ui-campo__control" id="mul-monto" name="monto" inputmode="decimal" autocomplete="off" placeholder="Por ejemplo: 2">`,
+        })}
       </fieldset>
       <fieldset class="f-equipos__grupo" data-tipo="persona" hidden disabled>
         <legend class="u-oculto-visual">Suspensión</legend>
@@ -411,6 +414,12 @@ export async function render(contenedor, _params) {
             <datalist id="equipos-motivos">${MOTIVOS_FRECUENTES.map((m) => html`<option value="${m}"></option>`)}</datalist>`,
         })}
       </fieldset>
+      ${campo({
+        id: "san-observaciones",
+        etiqueta: "Observaciones (opcional)",
+        ayuda: "Por ejemplo, el artículo del estatuto o del reglamento que se aplica.",
+        control: html`<textarea class="ui-campo__control" id="san-observaciones" name="observaciones" rows="2" maxlength="300" aria-describedby="san-observaciones-ayuda"></textarea>`,
+      })}
       <p class="f-equipos__error" data-error role="alert"></p>
       <div class="f-equipos__form-acciones">
         ${boton({ texto: "Cancelar", variante: "secundario", accion: "cerrar-dialogo" })}
@@ -440,8 +449,6 @@ export async function render(contenedor, _params) {
         /** @type {HTMLFieldSetElement} */ (g).hidden = !activo;
         /** @type {HTMLFieldSetElement} */ (g).disabled = !activo;
       });
-      const concepto = /** @type {HTMLSelectElement | null} */ (form.elements.namedItem("concepto"));
-      /** @type {HTMLElement} */ (form.querySelector("[data-otra]")).hidden = concepto?.value !== "otra";
     });
 
     dialogo.addEventListener("click", async (evento) => {
@@ -460,19 +467,20 @@ export async function render(contenedor, _params) {
     form.addEventListener("submit", async (evento) => {
       evento.preventDefault();
       const d = new FormData(form);
+      const observaciones = String(d.get("observaciones") ?? "").trim();
       const base = {
-        temporadaId: temporada.id, jugadorId: null, inscripcionId: null, equipoTemporadaId: et.id, partidoId: null,
-        fecha: hoy, observaciones: "", articulo: null, falloEl: null, anulacion: null,
+        temporada_id: temporada.id, jugador_id: null, inscripcion_id: null, equipo_temporada_id: et.id, partido_id: null,
+        fecha: hoy, observaciones, articulo: null, fallo_el: null, anulacion: null,
       };
       if (tipo() === "multa") {
-        const tipificada = multas.find((m) => m.id === d.get("concepto"));
-        const motivo = tipificada?.concepto ?? String(d.get("motivoOtra") ?? "").trim();
-        const monto = tipificada ? montoMulta(tipificada) : (parsearMonto(String(d.get("monto") ?? "")) ?? 0);
-        if (!motivo) return void (error.textContent = "Escribí el motivo de la multa.");
-        if (!monto || monto <= 0) return void (error.textContent = "Escribí el monto, por ejemplo 3.600.");
-        await crearSancion({ ...base, tipo: "multa", origen: tipificada ? "multa-estatuto" : "manual", persona: null, fechas: 0, monto, motivo, articulo: tipificada?.articulo.replace(/^art\.\s*/i, "") ?? null });
+        const motivo = String(d.get("descripcion") ?? "").trim();
+        const monto = parsearMonto(String(d.get("monto") ?? "")) ?? 0;
+        const unidad = /** @type {import('../../core/domain/modelos.js').Unidad} */ (String(d.get("unidad") ?? "UYU"));
+        if (!motivo) return void (error.textContent = "Escribí la descripción de la multa.");
+        if (!monto || monto <= 0) return void (error.textContent = "Escribí el monto, por ejemplo 2.");
+        await crearSancion({ ...base, tipo: "multa", origen: "manual", persona: null, fechas: 0, monto, unidad, motivo });
         cerrar();
-        mostrarToast(`Multa guardada: ${et.equipo.nombre} debe ${formatearMonto(monto)}. Se cobra en Pagos.`);
+        mostrarToast(`Multa guardada: ${et.equipo.nombre} debe ${formatearImporte(monto, unidad)}. Se cobra en Pagos.`);
       } else {
         const nombre = String(d.get("persona") ?? "").trim();
         const fechas = Number(d.get("fechas"));
