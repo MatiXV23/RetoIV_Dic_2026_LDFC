@@ -36,8 +36,8 @@ export async function equiposDeTemporada(temporadaId) {
   const [participaciones, equipos] = await Promise.all([listar("equiposTemporada"), listar("equipos")]);
   const porId = new Map(equipos.map((e) => [e.id, e]));
   return participaciones
-    .filter((et) => et.temporadaId === temporadaId)
-    .map((et) => ({ ...et, equipo: porId.get(et.equipoId) }))
+    .filter((et) => et.temporada_id === temporadaId)
+    .map((et) => ({ ...et, equipo: porId.get(et.equipo_id) }))
     .sort((a, b) => a.equipo.nombre.localeCompare(b.equipo.nombre, "es"));
 }
 
@@ -61,8 +61,8 @@ export async function guardarEquipo({ id, nombre, iniciales }) {
  * @returns {Promise<EquipoTemporada>}
  */
 export async function sumarEquipoATemporada(equipoId, temporadaId, estado) {
-  const existente = (await listar("equiposTemporada")).find((et) => et.equipoId === equipoId && et.temporadaId === temporadaId);
-  return existente ?? crear("equiposTemporada", { equipoId, temporadaId, posicion: null, confirmado: false, estado, baja: null });
+  const existente = (await listar("equiposTemporada")).find((et) => et.equipo_id === equipoId && et.temporada_id === temporadaId);
+  return existente ?? crear("equiposTemporada", { equipo_id: equipoId, temporada_id: temporadaId, confirmado: false, estado, baja: null });
 }
 
 /**
@@ -84,11 +84,11 @@ export function darDeBajaEquipo(id, baja) {
 export async function reincorporarEquipo(id) {
   const et = await obtener("equiposTemporada", id);
   if (!et?.baja) return et;
-  return actualizar("equiposTemporada", id, { baja: null, bajasAnteriores: [...(et.bajasAnteriores ?? []), et.baja] });
+  return actualizar("equiposTemporada", id, { baja: null, bajas_anteriores: [...(et.bajas_anteriores ?? []), et.baja] });
 }
 
 /**
- * Cambia la participación de un equipo en una temporada (posición sorteada, estado, confirmación).
+ * Cambia la participación de un equipo en una temporada (estado, confirmación).
  * @param {string} id
  * @param {Partial<Omit<EquipoTemporada, 'id'>>} cambios
  * @returns {Promise<EquipoTemporada>}

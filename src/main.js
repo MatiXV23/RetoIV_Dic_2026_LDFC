@@ -56,14 +56,14 @@ async function montarApp() {
 
   const [temporada, equipo] = await Promise.all([
     temporadaActual(hoyIso()),
-    usuario.equipoId ? obtenerEquipo(usuario.equipoId) : Promise.resolve(null),
+    usuario.equipo_id ? obtenerEquipo(usuario.equipo_id) : Promise.resolve(null),
   ]);
   if (marco !== "app") return;
 
   contenido = pintarLayout(raiz, {
     usuario,
     equipo,
-    temporadaId: temporada.id,
+    temporada_id: temporada.id,
     rutas,
     alAccion: async (accion) => {
       if (accion === "cerrar-sesion") {

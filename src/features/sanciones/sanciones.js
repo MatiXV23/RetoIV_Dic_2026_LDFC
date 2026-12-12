@@ -9,9 +9,10 @@ import { usuarioActual } from "../../core/auth/sesion.js";
 import { contextoTemporada } from "../../core/data/habilitaciones.js";
 import { sancionesDeTemporada } from "../../core/data/sanciones.js";
 import { listarTemporadas, temporadaActual } from "../../core/data/temporadas.js";
-import { saldoCargo } from "../../core/domain/deuda.js";
+import { aPesos } from "../../core/domain/cotizaciones.js";
+import { saldoCargo, saldoEnPesos } from "../../core/domain/deuda.js";
 import { ROLES_SANCIONABLES, estadoSancion, fechasPendientes } from "../../core/domain/sanciones.js";
-import { formatearFecha, formatearMonto, hoyIso } from "../../core/formato.js";
+import { formatearFecha, formatearImporte, formatearMonto, hoyIso } from "../../core/formato.js";
 import { html, pintar } from "../../core/html.js";
 import { campo } from "../../shared/ui/campo.js";
 import { escudo } from "../../shared/ui/escudo.js";
@@ -37,7 +38,6 @@ const ORIGEN = {
   roja: "Roja",
   acumulacion: "Acumulación de amarillas",
   "multa-rojas": "Multa por expulsados",
-  "multa-estatuto": "Multa del estatuto",
   manual: "Manual",
 };
 
@@ -54,7 +54,8 @@ const ORDEN_ESTADO = { vigente: 0, cumplida: 1, anulada: 2 };
  * @property {Equipo | undefined} equipo
  * @property {EstadoSancion} estado
  * @property {number} pendientes  fechas que le quedan (suspensiones vigentes)
- * @property {number} saldo  lo que falta pagar (multas)
+ * @property {number} saldo  lo que falta pagar (multas), en pesos al valor de hoy
+ * @property {number} montoPesos  la multa en pesos al valor del día de la sanción
  */
 
 /**
@@ -163,7 +164,7 @@ export async function render(contenedor, _params) {
   function filtrados() {
     const texto = normalizarBusqueda(filtros.texto);
     return registros.filter((r) => {
-      if (filtros.temporada && r.sancion.temporadaId !== filtros.temporada) return false;
+      if (filtros.temporada && r.sancion.temporada_id !== filtros.temporada) return false;
       if (filtros.equipo && r.equipoClave !== filtros.equipo) return false;
       if (filtros.tipo && r.sancion.tipo !== filtros.tipo) return false;
       if (filtros.estado && r.estado !== filtros.estado) return false;
@@ -227,7 +228,7 @@ export async function render(contenedor, _params) {
       ],
       filas: ordenada.slice(0, filtros.mostrar).map((r) => ({
         id: r.sancion.id,
-        href: r.sancion.jugadorId ? `#/jugadores/${r.sancion.jugadorId}` : undefined,
+        href: r.sancion.jugador_id ? `#/jugadores/${r.sancion.jugador_id}` : undefined,
         atenuada: r.estado === "anulada",
         celdas: {
           sancionado: r.sancionado,
@@ -236,7 +237,7 @@ export async function render(contenedor, _params) {
           fecha: formatearFecha(r.sancion.fecha),
           temporada: r.temporada,
           estado: estadoRegistro(r),
-          partido: r.sancion.partidoId ? html`<a class="f-sanciones__legajo" href="#/partidos/${r.sancion.partidoId}">Ver legajo</a>` : "",
+          partido: r.sancion.partido_id ? html`<a class="f-sanciones__legajo" href="#/partidos/${r.sancion.partido_id}">Ver legajo</a>` : "",
         },
       })),
       vacio: sinResultados(),
@@ -255,7 +256,7 @@ export async function render(contenedor, _params) {
           g.fechas += r.sancion.fechas;
         } else {
           g.multas += 1;
-          g.monto += r.sancion.monto;
+          g.monto += r.montoPesos;
         }
       }
       if (r.estado === "vigente") g.vigentes += 1;
@@ -294,12 +295,12 @@ export async function render(contenedor, _params) {
 
   /** Vista "Por jugador": jugadores con sanciones (el cuerpo técnico y las multas quedan en la vista "Sanciones"). */
   function tablaPorJugador(/** @type {Registro[]} */ lista) {
-    /** @type {Map<string, { jugadorId: string, nombre: string, equipos: Set<string>, sanciones: number, fechas: number, pendientes: number, ultima: string }>} */
+    /** @type {Map<string, { jugador_id: string, nombre: string, equipos: Set<string>, sanciones: number, fechas: number, pendientes: number, ultima: string }>} */
     const grupos = new Map();
     for (const r of lista) {
-      const id = r.sancion.jugadorId;
+      const id = r.sancion.jugador_id;
       if (!id) continue;
-      const g = grupos.get(id) ?? { jugadorId: id, nombre: r.sancionado, equipos: new Set(), sanciones: 0, fechas: 0, pendientes: 0, ultima: "" };
+      const g = grupos.get(id) ?? { jugador_id: id, nombre: r.sancionado, equipos: new Set(), sanciones: 0, fechas: 0, pendientes: 0, ultima: "" };
       g.equipos.add(r.equipoNombre);
       if (r.estado !== "anulada") {
         g.sanciones += 1;
@@ -328,8 +329,8 @@ export async function render(contenedor, _params) {
         { clave: "fecha", titulo: "Última", ordenable: true, soloDesktop: true },
       ],
       filas: mostradas.map((g) => ({
-        id: g.jugadorId,
-        href: `#/jugadores/${g.jugadorId}`,
+        id: g.jugador_id,
+        href: `#/jugadores/${g.jugador_id}`,
         celdas: {
           jugador: g.nombre,
           equipo: [...g.equipos].join(", "),
@@ -402,12 +403,12 @@ async function registrosDeTemporada(temporada, hoy) {
   const cargos = new Map([...ctx.cargosPorEquipo.values()].flat().map((c) => [c.id, c]));
 
   return sanciones.map((s) => {
-    const equipo = ctx.equipos.get(ctx.equiposTemporada.get(s.equipoTemporadaId)?.equipoId ?? "");
-    const partidosEquipo = ctx.partidosPorEquipo.get(s.equipoTemporadaId) ?? [];
-    const cargo = s.cargoId ? cargos.get(s.cargoId) : undefined;
-    const saldo = cargo ? saldoCargo(cargo, ctx.movimientosPorCargo.get(cargo.id) ?? [], hoy) : 0;
+    const equipo = ctx.equipos.get(ctx.equiposTemporada.get(s.equipo_temporada_id)?.equipo_id ?? "");
+    const partidosEquipo = ctx.partidosPorEquipo.get(s.equipo_temporada_id) ?? [];
+    const cargo = s.cargo_id ? cargos.get(s.cargo_id) : undefined;
+    const saldo = cargo ? saldoEnPesos(cargo, saldoCargo(cargo, ctx.movimientosPorCargo.get(cargo.id) ?? [], hoy), ctx.cotizaciones, hoy) : 0;
     const estadoHoy = estadoSancion(s, { partidosEquipo, fecha: hoy, saldoMulta: saldo });
-    const jugador = s.jugadorId ? ctx.jugadores.get(s.jugadorId) : undefined;
+    const jugador = s.jugador_id ? ctx.jugadores.get(s.jugador_id) : undefined;
     const equipoNombre = equipo?.nombre ?? "Sin equipo";
     return {
       sancion: s,
@@ -418,11 +419,12 @@ async function registrosDeTemporada(temporada, hoy) {
           ? `${s.persona.nombre} (${ROLES_SANCIONABLES[s.persona.rol] ?? s.persona.rol})`
           : equipoNombre,
       equipoNombre,
-      equipoClave: equipo?.id ?? s.equipoTemporadaId,
+      equipoClave: equipo?.id ?? s.equipo_temporada_id,
       equipo,
       estado: estadoHoy,
       pendientes: estadoHoy === "vigente" && s.tipo === "suspension" ? (s.fecha >= hoy ? s.fechas : fechasPendientes(s, partidosEquipo, hoy)) : 0,
       saldo,
+      montoPesos: s.tipo === "multa" ? (aPesos(s.monto, s.unidad ?? "UYU", ctx.cotizaciones, s.fecha) ?? 0) : 0,
     };
   });
 }
@@ -435,9 +437,9 @@ async function registrosDeTemporada(temporada, hoy) {
 function detalleSancion(s) {
   const partes = [ORIGEN[s.origen] ?? (s.tipo === "multa" ? "Multa" : "Suspensión")];
   if (s.tipo === "suspension") partes.push(s.fechas === 1 ? "1 fecha" : `${s.fechas} fechas`);
-  else partes.push(formatearMonto(s.monto));
+  else partes.push(formatearImporte(s.monto, s.unidad));
   if (s.motivo) partes.push(s.articulo ? `${s.motivo} (art. ${s.articulo})` : s.motivo);
-  if (s.origen === "roja" && !s.falloEl && !s.anulacion) partes.push("falta el fallo del Tribunal");
+  if (s.origen === "roja" && !s.fallo_el && !s.anulacion) partes.push("falta el fallo del Tribunal");
   if (s.anulacion) partes.push(`anulada: ${s.anulacion.motivo}`);
   return partes.join(" · ");
 }

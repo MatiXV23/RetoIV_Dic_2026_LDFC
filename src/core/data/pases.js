@@ -1,6 +1,6 @@
 /** Repositorio de pases. */
 
-import { cargosDePase, validarPase } from "../domain/pases.js";
+import { cargosDePase, validarMontosCobro, validarPase } from "../domain/pases.js";
 import { siguienteNumero } from "../domain/inscripcion.js";
 import { actualizar, anular, crear, listar, obtener } from "./almacen.js";
 import { crearCargo } from "./contabilidad.js";
@@ -21,16 +21,17 @@ export async function listarPases() {
  * @returns {Promise<Pase[]>} del más nuevo al más viejo
  */
 export async function pasesDeJugador(jugadorId) {
-  return (await listarPases()).filter((p) => p.jugadorId === jugadorId);
+  return (await listarPases()).filter((p) => p.jugador_id === jugadorId);
 }
 
 /**
  * @typedef {Object} DatosPase
- * @property {string} jugadorId
+ * @property {string} jugador_id
  * @property {string} equipoDestinoId  EquipoTemporada de destino
  * @property {import('../domain/modelos.js').Cupo | null} cupo  en el equipo de destino; null: Libre
  * @property {string} fecha  día del pase
  * @property {string} usuarioId  quién lo hace
+ * @property {import('../domain/pases.js').MontosCobro} [montos]  los que fija el cuerpo neutral; si faltan, los de la temporada
  */
 
 /**
@@ -49,86 +50,87 @@ export async function hacerPase(datos) {
     listar("inscripciones"),
   ]);
   const destino = participaciones.find((p) => p.id === datos.equipoDestinoId);
-  const temporada = temporadas.find((t) => t.id === destino?.temporadaId);
-  const jugador = await obtener("jugadores", datos.jugadorId);
+  const temporada = temporadas.find((t) => t.id === destino?.temporada_id);
+  const jugador = await obtener("jugadores", datos.jugador_id);
   if (!jugador) return { ok: false, errores: [{ codigo: "sin-jugador", texto: "No encontramos ese jugador." }] };
   if (datos.cupo !== null && !["primera", "oriundo", "juvenil"].includes(datos.cupo)) return { ok: false, errores: [{ codigo: "cupo", texto: "Elegí un cupo válido." }] };
   if (!destino || !temporada) return { ok: false, errores: [{ codigo: "sin-equipo", texto: "No encontramos el equipo en la temporada." }] };
   if (destino.baja) return { ok: false, errores: [{ codigo: "equipo-de-baja", texto: "El equipo está de baja en la temporada: no puede recibir pases." }] };
 
-  const idsDeLaTemporada = new Set(participaciones.filter((p) => p.temporadaId === temporada.id).map((p) => p.id));
-  const inscripcionesTemporada = inscripciones.filter((i) => idsDeLaTemporada.has(i.equipoTemporadaId));
-  const idsDestino = new Set(inscripciones.filter((i) => i.equipoTemporadaId === destino.id).map((i) => i.id));
-  const pasesEspeciales = (await listar("pases")).filter((p) => !p.anulacion && p.tipo === "dia-de-pases" && idsDestino.has(p.inscripcionDestinoId)).length;
+  const idsDeLaTemporada = new Set(participaciones.filter((p) => p.temporada_id === temporada.id).map((p) => p.id));
+  const inscripcionesTemporada = inscripciones.filter((i) => idsDeLaTemporada.has(i.equipo_temporada_id));
+  const idsDestino = new Set(inscripciones.filter((i) => i.equipo_temporada_id === destino.id).map((i) => i.id));
+  const pasesEspeciales = (await listar("pases")).filter((p) => !p.anulacion && p.tipo === "dia-de-pases" && idsDestino.has(p.inscripcion_destino_id)).length;
   const errores = validarPase({
     temporada,
     fecha: datos.fecha,
-    jugadorId: datos.jugadorId,
+    jugador_id: datos.jugador_id,
     equipoDestinoId: destino.id,
     inscripcionesTemporada,
     cupo: datos.cupo,
     cupos: await cuposDeEquipo(destino.id),
-    fechaNacimiento: jugador.fechaNacimiento,
+    fecha_nacimiento: jugador.fecha_nacimiento,
     pasesEspeciales,
   });
+  errores.push(...validarMontosCobro(datos.montos ?? {}));
   if (errores.length) return { ok: false, errores };
 
   // La inscripción de origen: la activa de esta temporada o, entre temporadas, la última que tuvo.
   const origen =
     inscripcionesTemporada.find(
-      (i) => i.jugadorId === datos.jugadorId && !i.anulacion && i.fecha <= datos.fecha && !(i.baja && i.baja.fecha <= datos.fecha),
+      (i) => i.jugador_id === datos.jugador_id && !i.anulacion && i.fecha <= datos.fecha && !(i.baja && i.baja.fecha <= datos.fecha),
     ) ??
     inscripciones
-      .filter((i) => i.jugadorId === datos.jugadorId && !i.anulacion && i.fecha <= datos.fecha)
+      .filter((i) => i.jugador_id === datos.jugador_id && !i.anulacion && i.fecha <= datos.fecha)
       .sort((a, b) => b.fecha.localeCompare(a.fecha))[0] ??
     null;
-  const esDeEstaTemporada = !!origen && idsDeLaTemporada.has(origen.equipoTemporadaId);
+  const esDeEstaTemporada = !!origen && idsDeLaTemporada.has(origen.equipo_temporada_id);
   const paseId = crypto.randomUUID();
   const tipo = datos.fecha < temporada.inicio ? "entre-temporadas" : "dia-de-pases";
 
   const inscripcion = await crear("inscripciones", {
-    jugadorId: datos.jugadorId,
-    equipoTemporadaId: destino.id,
-    numero: siguienteNumero(inscripciones.filter((i) => i.equipoTemporadaId === destino.id)),
+    jugador_id: datos.jugador_id,
+    equipo_temporada_id: destino.id,
+    numero_lbf: siguienteNumero(inscripciones.filter((i) => i.equipo_temporada_id === destino.id)),
     cupo: datos.cupo,
     fecha: datos.fecha,
-    cedulaValidadaEl: origen?.cedulaValidadaEl && origen.cedulaValidadaEl <= datos.fecha ? origen.cedulaValidadaEl : null,
-    fotoValidadaEl: origen?.fotoValidadaEl && origen.fotoValidadaEl <= datos.fecha ? origen.fotoValidadaEl : null,
-    firmaValidadaEl: null,
-    penaOfi: false,
-    descartadoDesde: null,
+    cedula_validada_el: origen?.cedula_validada_el && origen.cedula_validada_el <= datos.fecha ? origen.cedula_validada_el : null,
+    foto_validada_el: origen?.foto_validada_el && origen.foto_validada_el <= datos.fecha ? origen.foto_validada_el : null,
+    firma_validada_el: null,
+    pena_ofi: false,
+    descartado_desde: null,
     baja: null,
-    cargadaPor: datos.usuarioId,
+    cargada_por: datos.usuarioId,
     anulacion: null,
   });
 
   let cargoId = null;
-  for (const { concepto, monto, origen: origenCargo } of cargosDePase(tipo, temporada.parametros)) {
+  for (const { concepto, monto, origen: origenCargo } of cargosDePase(tipo, temporada.parametros, datos.montos)) {
     const cargo = await crearCargo({
-      temporadaId: temporada.id,
+      temporada_id: temporada.id,
       concepto,
       monto,
-      equipoTemporadaId: destino.id,
-      inscripcionId: inscripcion.id,
+      equipo_temporada_id: destino.id,
+      inscripcion_id: inscripcion.id,
       origen: origenCargo,
-      origenId: origenCargo === "pase" ? paseId : inscripcion.id,
+      origen_id: origenCargo === "pase" ? paseId : inscripcion.id,
       fecha: datos.fecha,
     });
     if (origenCargo === "pase") cargoId = cargo.id;
   }
 
   if (origen && esDeEstaTemporada) {
-    await actualizar("inscripciones", origen.id, { baja: { fecha: datos.fecha, motivo: "pase", paseId } });
+    await actualizar("inscripciones", origen.id, { baja: { fecha: datos.fecha, motivo: "pase", pase_id: paseId } });
   }
 
   const pase = await crear("pases", {
     id: paseId,
-    jugadorId: datos.jugadorId,
-    inscripcionOrigenId: origen?.id ?? null,
-    inscripcionDestinoId: inscripcion.id,
+    jugador_id: datos.jugador_id,
+    inscripcion_origen_id: origen?.id ?? null,
+    inscripcion_destino_id: inscripcion.id,
     fecha: datos.fecha,
     tipo,
-    cargoId,
+    cargo_id: cargoId,
     anulacion: null,
   });
 
@@ -146,14 +148,14 @@ export async function anularPase(paseId, anulacion) {
   const pase = /** @type {Pase | null} */ (await obtener("pases", paseId));
   if (!pase) throw new Error(`No existe pases/${paseId}`);
   if (pase.anulacion) return pase;
-  const posteriores = (await listarPases()).some((p) => !p.anulacion && p.inscripcionOrigenId === pase.inscripcionDestinoId);
+  const posteriores = (await listarPases()).some((p) => !p.anulacion && p.inscripcion_origen_id === pase.inscripcion_destino_id);
   if (posteriores) throw new Error("Este pase tiene otro pase posterior. Revisá primero el último pase para conservar la cadena del historial.");
-  await anular("inscripciones", pase.inscripcionDestinoId, anulacion);
-  const cargos = (await listar("cargos")).filter((c) => c.inscripcionId === pase.inscripcionDestinoId && !c.anulacion && ["inscripcion", "pase"].includes(c.origen));
+  await anular("inscripciones", pase.inscripcion_destino_id, anulacion);
+  const cargos = (await listar("cargos")).filter((c) => c.inscripcion_id === pase.inscripcion_destino_id && !c.anulacion && ["inscripcion", "pase"].includes(c.origen));
   for (const cargo of cargos) await anular("cargos", cargo.id, anulacion);
-  if (pase.inscripcionOrigenId) {
-    const origen = await obtener("inscripciones", pase.inscripcionOrigenId);
-    if (origen?.baja?.paseId === paseId) await actualizar("inscripciones", origen.id, { baja: null });
+  if (pase.inscripcion_origen_id) {
+    const origen = await obtener("inscripciones", pase.inscripcion_origen_id);
+    if (origen?.baja?.pase_id === paseId) await actualizar("inscripciones", origen.id, { baja: null });
   }
   return anular("pases", paseId, anulacion);
 }

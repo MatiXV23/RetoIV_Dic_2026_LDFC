@@ -46,7 +46,7 @@ src/
 │   │   ├── sanciones.js
 │   │   ├── deuda.js
 │   │   ├── tabla-posiciones.js
-│   │   ├── fixture.js        # cruces por posición (plantilla supuesta, C-02)
+│   │   ├── fixture.js        # utilidades de fechas del fixture
 │   │   └── cedula.js         # normalización y dígito verificador
 │   ├── documentos/           # archivos PDF para imprimir, sin DOM ni dependencias (+ *.test.js)
 │   │   ├── pdf.js            # texto, celdas y logo: lo comparten los documentos

@@ -103,7 +103,7 @@
   accent-color: var(--color-primary);
 }
 
-/* Secciones plegadas: montos, reglas y multas */
+/* Secciones plegadas: montos y reglas */
 .f-temporada__plegable-accion {
   display: flex;
   justify-content: flex-end;
@@ -146,30 +146,8 @@
   border-top: var(--border-width) solid var(--color-border);
 }
 
-.f-temporada__horas {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
-}
-
 .f-temporada__grupo[hidden] {
   display: none;
-}
-
-.f-temporada__posiciones {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.f-temporada__posicion {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-3);
 }
 
 /* Quitar va separado de las acciones frecuentes */

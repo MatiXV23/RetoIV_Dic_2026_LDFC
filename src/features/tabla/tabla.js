@@ -41,7 +41,7 @@ export async function render(contenedor, _params) {
   const fechas = await listarFechas(torneos.map((t) => t.id));
   const partidos = await partidosDeFechas(fechas.map((f) => f.id));
 
-  const torneoDeFecha = new Map(fechas.map((f) => [f.id, f.torneoId]));
+  const torneoDeFecha = new Map(fechas.map((f) => [f.id, f.torneo_id]));
   const equipoPorEt = new Map(equipos.map((et) => [et.id, et.equipo]));
 
   // "Temporada" suma las ruedas que cuentan para el acumulado; las de tipo Liguilla van aparte. Además, cada rueda sola.
@@ -56,9 +56,9 @@ export async function render(contenedor, _params) {
 
   const pintarTodo = () => {
     const ids = filtros.find((f) => f.valor === filtro)?.ids ?? [];
-    const delFiltro = partidos.filter((p) => ids.includes(torneoDeFecha.get(p.fechaId) ?? ""));
+    const delFiltro = partidos.filter((p) => ids.includes(torneoDeFecha.get(p.fecha_id) ?? ""));
     // En una rueda solo aparecen los que la juegan; en la temporada, todos menos los que se dieron de baja sin jugar.
-    const participan = new Set(delFiltro.flatMap((p) => [p.localId, p.visitanteId]));
+    const participan = new Set(delFiltro.flatMap((p) => [p.local_id, p.visitante_id]));
     const tabla = calcularTabla(
       equipos.filter((et) => participan.has(et.id) || (filtro === "todo" && !et.baja)).map((et) => et.id),
       delFiltro,
@@ -67,7 +67,7 @@ export async function render(contenedor, _params) {
 
     // Goles de los formularios de los partidos jugados del filtro.
     const jugadosIds = new Set(delFiltro.filter((p) => p.estado === "jugado").map((p) => p.id));
-    const eventos = ctx.eventosTemporada.filter((e) => jugadosIds.has(e.partidoId));
+    const eventos = ctx.eventosTemporada.filter((e) => jugadosIds.has(e.partido_id));
     const goleadores = calcularGoleadores(eventos);
     const jugados = jugadosIds.size;
 
@@ -102,10 +102,10 @@ export async function render(contenedor, _params) {
             ],
             vacio: vacio({ icono: "tabla", titulo: "Todavía no hay partidos en esta rueda" }),
             filas: tabla.map((fila) => {
-              const equipo = equipoPorEt.get(fila.equipoTemporadaId);
+              const equipo = equipoPorEt.get(fila.equipo_temporada_id);
               const esMio = !!equipo && equipo.id === miEquipoId;
               return {
-                id: fila.equipoTemporadaId,
+                id: fila.equipo_temporada_id,
                 celdas: {
                   pos: fila.posicion,
                   equipo: html`<span class="f-tabla__equipo${esMio ? " f-tabla__equipo--mio" : ""}">
@@ -139,12 +139,12 @@ export async function render(contenedor, _params) {
               { clave: "goles", titulo: "Goles", numerica: true, fin: true },
             ],
             filas: goleadores.slice(0, goleadoresVisibles).map((g, i) => {
-              const jugador = ctx.jugadores.get(g.jugadorId);
-              const equipo = equipoPorEt.get(g.equipoTemporadaId);
+              const jugador = ctx.jugadores.get(g.jugador_id);
+              const equipo = equipoPorEt.get(g.equipo_temporada_id);
               const esMio = !!equipo && equipo.id === miEquipoId;
               return {
-                id: g.jugadorId,
-                href: enlace("jugadores", g.jugadorId),
+                id: g.jugador_id,
+                href: enlace("jugadores", g.jugador_id),
                 celdas: {
                   pos: i + 1,
                   jugador: html`<span class="f-tabla__pos-movil">${i + 1}.</span> ${jugador ? `${jugador.nombre} ${jugador.apellido}` : "—"}`,

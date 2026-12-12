@@ -177,6 +177,7 @@ table,tbody,tr,th,td{display:block}thead{display:none}tbody tr{padding:12px 0;bo
         <h3>Si debe plata, registrá el cobro</h3>
         <p class="ruta">Pagos → Registrar cobro</p>
         <p>Elegí el equipo y, en «Qué paga», la deuda. El concepto y el monto se completan solos.</p>
+        <p>También podés empezar desde <strong>Pagos → Cargos</strong>: tocá la deuda y después «Registrar cobro», y queda elegida.</p>
         <p>Al guardar, Thiago pasa a <strong>Habilitado</strong>. No hay que tocar nada más.</p>
       </div>
       <div>
@@ -274,11 +275,14 @@ table,tbody,tr,th,td{display:block}thead{display:none}tbody tr{padding:12px 0;bo
     </li>
     <li>
       <div class="txt">
-        <h3>Las sanciones salen solas</h3>
-        <p>La amarilla de Sebastián Castro era la que le faltaba. Al guardar el formulario quedó suspendido una fecha, y el buscador ya lo muestra <strong>No habilitado</strong>.</p>
-        <p>Lo mismo pasa con las rojas y con las multas al equipo por acumularlas.</p>
+        <h3>Revisá las sanciones antes de guardar</h3>
+        <p>La amarilla de Sebastián Castro era la que le faltaba. Al guardar el formulario, la app te muestra la suspensión que corresponde: fijá las fechas o destildala si no va.</p>
+        <p>Lo mismo pasa con las rojas y con las multas al equipo por expulsados, donde fijás el monto. Al guardar, el buscador ya lo muestra <strong>No habilitado</strong>.</p>
       </div>
-      <button class="shot" type="button"><img src="capturas/p2-suspendido.webp" width="1080" height="375" loading="lazy" alt="Buscador: Sebastián Castro Gómez no habilitado, le queda una fecha de sanción"></button>
+      <div>
+        <button class="shot" type="button"><img src="capturas/p2-revisar-sanciones.webp" width="768" height="726" loading="lazy" alt="Revisá las sanciones: suspensión por acumulación de amarillas a Sebastián Castro Gómez, con 1 fecha para confirmar o cambiar"></button>
+        <button class="shot" type="button"><img src="capturas/p2-suspendido.webp" width="1080" height="375" loading="lazy" alt="Buscador: Sebastián Castro Gómez no habilitado, le queda una fecha de sanción"></button>
+      </div>
     </li>
     <li>
       <div class="txt">
@@ -307,13 +311,14 @@ table,tbody,tr,th,td{display:block}thead{display:none}tbody tr{padding:12px 0;bo
   <h2>Todo lo demás que podés hacer</h2>
   <p class="lead">Cada tarea, con el camino para llegar desde el menú.</p>
   <div class="tareas">
-    <div><button class="shot" type="button"><img src="capturas/inscribir.webp" loading="lazy" alt="Formulario para inscribir un jugador"></button><h3>Inscribir un jugador</h3><p class="ruta">Listas de buena fe (o Mi equipo) → Inscribir jugador</p><p>Empezá por la cédula: si ya jugó en la liga, sus datos aparecen solos. El cargo de inscripción se genera al guardar, y el del pase si viene de otro equipo.</p></div>
-    <div><button class="shot" type="button"><img src="capturas/programar.webp" loading="lazy" alt="Programar un partido: cancha, día y horario"></button><h3>Programar o suspender un partido</h3><p class="ruta">Inicio → tres puntos del partido</p><p>Elegí cancha, día y hora. Un partido suspendido no cuenta como fecha cumplida para las sanciones.</p></div>
+    <div><button class="shot" type="button"><img src="capturas/inscribir.webp" loading="lazy" alt="Formulario para inscribir un jugador, con el monto de la inscripción al final"></button><h3>Inscribir un jugador</h3><p class="ruta">Listas de buena fe (o Mi equipo) → Inscribir jugador</p><p>Empezá por la cédula: si ya jugó en la liga, sus datos aparecen solos. Si sos del cuerpo neutral, al final fijá el monto de la inscripción, y el del pase si viene de otro equipo; al guardar se genera el cargo. Lo mismo al registrar un pase.</p></div>
+    <div><button class="shot" type="button"><img src="capturas/programar.webp" loading="lazy" alt="Programar un partido: cancha, día y hora"></button><h3>Programar o suspender un partido</h3><p class="ruta">Inicio → tres puntos del partido</p><p>Elegí cancha, día y hora. Un partido suspendido no cuenta como fecha cumplida para las sanciones.</p></div>
     <div><button class="shot" type="button"><img src="capturas/tabla.webp" loading="lazy" alt="Tabla de posiciones de la temporada"></button><h3>Ver la tabla y los goleadores</h3><p class="ruta">Tabla y goleadores</p><p>De toda la temporada o de cada rueda. Se actualizan con cada formulario arbitral.</p></div>
-    <div><button class="shot" type="button"><img src="capturas/pagos.webp" loading="lazy" alt="Pagos con los totales de cobros, pagos y saldo de caja"></button><h3>Llevar la caja</h3><p class="ruta">Pagos → Registrar cobro o Registrar pago</p><p>Arriba ves lo cobrado, lo pagado y el saldo. Si te equivocaste, abrí el movimiento y anulalo: queda guardado con el motivo.</p></div>
+    <div><button class="shot" type="button"><img src="capturas/pagos.webp" loading="lazy" alt="Pagos en la vista Cobros y pagos, con los totales de cobros, pagos y saldo de caja"></button><h3>Llevar la caja</h3><p class="ruta">Pagos → Cobros y pagos → Registrar cobro o Registrar pago</p><p>Arriba ves lo cobrado, lo pagado y el saldo. Si te equivocaste, abrí el movimiento y anulalo: queda guardado con el motivo.</p></div>
+    <div><button class="shot" type="button"><img src="capturas/cargos.webp" loading="lazy" alt="Pagos en la vista Cargos: lo que deben los equipos, con el total por cobrar y el botón Nuevo cargo"></button><h3>Ver lo que se debe y cargar un cargo</h3><p class="ruta">Pagos → Cargos → Nuevo cargo</p><p>Las inscripciones, los pases y las multas generan su cargo al guardarlos, con el monto que fijaste. Para otra deuda de un equipo, elegí el equipo, el concepto, la unidad (pesos, UM o UR) y el monto. Mientras no tenga cobros, se puede anular.</p></div>
     <div><button class="shot" type="button"><img src="capturas/sanciones.webp" loading="lazy" alt="Historial de sanciones con su estado"></button><h3>Consultar las sanciones</h3><p class="ruta">Sanciones</p><p>El historial completo, por sanción, por equipo o por jugador. «Ver legajo» te lleva al partido donde empezó.</p></div>
     <div><button class="shot" type="button"><img src="capturas/sancionar.webp" loading="lazy" alt="Formulario para sancionar a un jugador"></button><h3>Sancionar o cargar un fallo</h3><p class="ruta">Ficha del jugador → Sancionar</p><p>Para el fallo del Tribunal, elegí «Sanciones» en el historial de la ficha y tocá los tres puntos. Ahí también se anula.</p></div>
-    <div><button class="shot" type="button"><img src="capturas/temporada.webp" loading="lazy" alt="Temporada 2026 con sus ruedas y fechas"></button><h3>Armar la temporada</h3><p class="ruta">Temporada</p><p>Creá ruedas, fechas y partidos a mano o con la plantilla de todos contra todos. También se cambian los montos y las reglas del año, y se elige qué temporada ver.</p></div>
+    <div><button class="shot" type="button"><img src="capturas/temporada.webp" loading="lazy" alt="Temporada 2026 con sus ruedas y fechas"></button><h3>Armar la temporada</h3><p class="ruta">Temporada → Agregar rueda → Agregar fecha</p><p>Los cruces se sortean como siempre, fuera de la app. Después cargá a mano las ruedas, las fechas y los partidos. También se cambian las fechas clave y el valor de la UM y la UR, y se elige qué temporada ver.</p></div>
     <div><button class="shot" type="button"><img src="capturas/equipos.webp" loading="lazy" alt="Opciones de un equipo: editar, sancionar o dar de baja"></button><h3>Manejar equipos y canchas</h3><p class="ruta">Equipos y canchas → tres puntos del equipo</p><p>Alta, cambios y baja. Desde acá se multa a un equipo o se suspende a alguien del cuerpo técnico.</p></div>
     <div><button class="shot" type="button"><img src="capturas/usuarios.webp" loading="lazy" alt="Usuarios del cuerpo neutral y delegados"></button><h3>Dar acceso a la gente</h3><p class="ruta">Usuarios → Crear usuario</p><p>Elegí si es del cuerpo neutral o delegado, y de qué equipo.</p></div>
   </div>

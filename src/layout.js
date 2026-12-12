@@ -49,12 +49,12 @@ function tituloCortoDeRuta(ruta, usuario) {
  * @param {Object} props
  * @param {Usuario} props.usuario
  * @param {Equipo | null} props.equipo  el del delegado
- * @param {string} props.temporadaId
+ * @param {string} props.temporada_id
  * @param {Ruta[]} props.rutas
  * @param {(accion: 'cerrar-sesion' | 'reiniciar-demo') => void} props.alAccion
  * @returns {HTMLElement}
  */
-export function pintarLayout(raiz, { usuario, equipo, temporadaId, rutas, alAccion }) {
+export function pintarLayout(raiz, { usuario, equipo, temporada_id: temporadaId, rutas, alAccion }) {
   const enMenu = rutas.filter((r) => r.menu && puede(usuario, r.permiso) && (!r.permisoMenu || puede(usuario, r.permisoMenu)));
   const enBarra = enMenu.length <= ITEMS_EN_BARRA + 1 ? enMenu : enMenu.slice(0, ITEMS_EN_BARRA);
   const enMas = enMenu.length <= ITEMS_EN_BARRA + 1 ? [] : enMenu.slice(ITEMS_EN_BARRA);
@@ -200,7 +200,7 @@ function conectarBuscador(raiz, usuario, temporadaId) {
     const esta = ++consulta;
     if (!texto) return abrir(false);
 
-    const { resultados, total } = await buscarJugadores(texto, { usuario, temporadaId, hoy: hoyIso() });
+    const { resultados, total } = await buscarJugadores(texto, { usuario, temporada_id: temporadaId, hoy: hoyIso() });
     if (esta !== consulta) return; // llegó una búsqueda más nueva
 
     pintar(
@@ -216,7 +216,7 @@ function conectarBuscador(raiz, usuario, temporadaId) {
             id: r.inscripcion.id,
             href: enlace("jugadores", r.jugador.id),
             titulo: `${r.jugador.nombre} ${r.jugador.apellido}`,
-            detalle: `N° ${r.inscripcion.numero} · ${r.equipo.nombre}${r.verDatosPersonales ? ` · CI ${formatearCedula(r.jugador.cedula)}` : ""}`,
+            detalle: `N° ${r.inscripcion.numero_lbf} · ${r.equipo.nombre}${r.verDatosPersonales ? ` · CI ${formatearCedula(r.jugador.cedula)}` : ""}`,
             inicio: escudo(r.equipo, { tamano: "md" }),
             fin: estado(habilitado ? "habilitado" : "no-habilitado"),
             nota: habilitado

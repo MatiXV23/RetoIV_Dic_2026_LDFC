@@ -28,7 +28,7 @@ export function cumple18(fechaNacimiento, anio) {
  * Lugares usados y tope de cada cupo en un equipo.
  * @param {Object} datos
  * @param {Pick<import('./modelos.js').Temporada, 'anio' | 'parametros'>} datos.temporada
- * @param {Pick<Inscripcion, 'jugadorId' | 'cupo' | 'baja' | 'anulacion'>[]} datos.inscripcionesEquipo
+ * @param {Pick<Inscripcion, 'jugador_id' | 'cupo' | 'baja' | 'anulacion'>[]} datos.inscripcionesEquipo
  * @param {(jugadorId: string) => string | null | undefined} datos.nacimientoDe
  * @param {boolean} datos.equipoNuevo  se afilió esta temporada (art. 17)
  * @returns {CuposEquipo}
@@ -39,22 +39,22 @@ export function calcularCupos({ temporada, inscripcionesEquipo, nacimientoDe, eq
   return {
     primera: {
       usados: vigentes.filter((i) => i.cupo === "primera" && !i.baja).length,
-      tope: p.cuposPrimera + (equipoNuevo ? p.cuposPrimeraEquipoNuevo : 0),
+      tope: p.cupos_primera + (equipoNuevo ? p.cupos_primera_equipo_nuevo : 0),
     },
-    oriundo: { usados: vigentes.filter((i) => i.cupo === "oriundo").length, tope: p.cuposOriundo },
+    oriundo: { usados: vigentes.filter((i) => i.cupo === "oriundo").length, tope: p.cupos_oriundo },
     juvenil: {
-      usados: vigentes.filter((i) => i.cupo === "juvenil" && !cumple18(nacimientoDe(i.jugadorId), anio)).length,
-      tope: p.cuposJuvenil,
+      usados: vigentes.filter((i) => i.cupo === "juvenil" && !cumple18(nacimientoDe(i.jugador_id), anio)).length,
+      tope: p.cupos_juvenil,
     },
   };
 }
 
 /**
  * Valida que quede lugar en el cupo. Devuelve los errores (vacío si hay lugar o si es Libre).
- * @param {{ cupo: Cupo | null, cupos: CuposEquipo, fechaNacimiento?: string | null, anio: number }} datos
+ * @param {{ cupo: Cupo | null, cupos: CuposEquipo, fecha_nacimiento?: string | null, anio: number }} datos
  * @returns {Motivo[]}
  */
-export function validarCupo({ cupo, cupos, fechaNacimiento, anio }) {
+export function validarCupo({ cupo, cupos, fecha_nacimiento: fechaNacimiento, anio }) {
   if (!cupo || (cupo === "juvenil" && cumple18(fechaNacimiento, anio))) return [];
   const { usados, tope } = cupos[cupo];
   if (usados < tope) return [];

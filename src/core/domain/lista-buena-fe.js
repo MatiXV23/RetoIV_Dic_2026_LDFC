@@ -10,7 +10,7 @@ export const DOCUMENTOS_LISTA = ["cedula", "foto", "firma"];
  * @returns {string | null}
  */
 export function fechaDocumentoPresentado(inscripcion, documento) {
-  return inscripcion.documentosPresentados?.[documento]?.fecha ?? inscripcion[`${documento}ValidadaEl`] ?? null;
+  return inscripcion.documentos_presentados?.[documento]?.fecha ?? inscripcion[`${documento}_validada_el`] ?? null;
 }
 
 /**
@@ -18,7 +18,7 @@ export function fechaDocumentoPresentado(inscripcion, documento) {
  * No aprueba documentos faltantes ni cambia deudas, sanciones o la regla de habilitación.
  * @param {import('./modelos.js').Inscripcion[]} inscripciones  de un solo equipo y temporada
  * @param {string} fecha  día de revisión
- * @returns {{ inscripcionId: string, documento: 'cedula' | 'foto' | 'firma' }[]}
+ * @returns {{ inscripcion_id: string, documento: 'cedula' | 'foto' | 'firma' }[]}
  */
 export function documentosParaValidar(inscripciones, fecha) {
   return inscripciones
@@ -26,7 +26,7 @@ export function documentosParaValidar(inscripciones, fecha) {
     .flatMap((i) => DOCUMENTOS_LISTA
       .filter((documento) => {
         const presentadaEl = fechaDocumentoPresentado(i, documento);
-        return presentadaEl && presentadaEl <= fecha && !i[`${documento}ValidadaEl`];
+        return presentadaEl && presentadaEl <= fecha && !i[`${documento}_validada_el`];
       })
-      .map((documento) => ({ inscripcionId: i.id, documento })));
+      .map((documento) => ({ inscripcion_id: i.id, documento })));
 }

@@ -111,7 +111,7 @@ function crucesDeUmbral(antes, despues, cada) {
 export function amarillasActivas(eventos, jugadorId, rojaReinicia) {
   let cuenta = 0;
   for (const e of eventos) {
-    if (e.jugadorId !== jugadorId) continue;
+    if (e.jugador_id !== jugadorId) continue;
     if (e.tipo === "amarilla") cuenta++;
     if (e.tipo === "roja" && rojaReinicia) cuenta = 0;
   }
@@ -125,21 +125,21 @@ export function amarillasActivas(eventos, jugadorId, rojaReinicia) {
  */
 export function umbralesDeSancion(p, esLiguilla) {
   return {
-    amarillas: esLiguilla ? p.amarillasPorFechaLiguilla : p.amarillasPorFecha,
-    rojasMulta: esLiguilla ? p.rojasPorMultaLiguilla : p.rojasPorMulta,
+    amarillas: esLiguilla ? p.amarillas_por_fecha_liguilla : p.amarillas_por_fecha,
+    rojasMulta: esLiguilla ? p.rojas_por_multa_liguilla : p.rojas_por_multa,
   };
 }
 
 /**
  * Sanciones que genera automáticamente un formulario arbitral, según el estatuto (art. 70 y 71).
- * Devuelve borradores sin `id` ni `cargoId`: los completa la capa de datos al guardarlos.
+ * Devuelve borradores sin `id` ni `cargo_id`: los completa la capa de datos al guardarlos.
  *
- * - Cada roja: suspensión automática de `fechasPorRoja` fechas, que empieza a cumplirse enseguida.
+ * - Cada roja: suspensión automática de `fechas_por_roja` fechas, que empieza a cumplirse enseguida.
  *   El Tribunal de Penas fija después la pena definitiva (se registra como fallo).
- * - Amarillas: cada `amarillasPorFecha` (en la Liguilla, `amarillasPorFechaLiguilla`), 1 fecha.
- *   Si `rojaReiniciaAmarillas`, una roja vuelve la cuenta a cero.
- * - Cada `rojasPorMulta` expulsados del equipo (en la Liguilla, `rojasPorMultaLiguilla`, contando de cero):
- *   multa de `umMultaRojas` UM, que se duplica en cada reincidencia (2, 4, 8 UM…).
+ * - Amarillas: cada `amarillas_por_fecha` (en la Liguilla, `amarillas_por_fecha_liguilla`), 1 fecha.
+ *   Si `roja_reinicia_amarillas`, una roja vuelve la cuenta a cero.
+ * - Cada `rojas_por_multa` expulsados del equipo (en la Liguilla, `rojas_por_multa_liguilla`, contando de cero):
+ *   multa de `um_multa_rojas` UM, que se duplica en cada reincidencia (2, 4, 8 UM…).
  *
  * @param {Object} datos
  * @param {Temporada} datos.temporada
@@ -147,17 +147,17 @@ export function umbralesDeSancion(p, esLiguilla) {
  * @param {EventoPartido[]} datos.eventos  eventos del formulario nuevo, en orden
  * @param {EventoPartido[]} datos.eventosPrevios  eventos ANTERIORES de la misma competencia, en orden cronológico
  * @param {boolean} [datos.esLiguilla]  el partido es de la Liguilla
- * @returns {Omit<Sancion, 'id' | 'cargoId'>[]}
+ * @returns {Omit<Sancion, 'id' | 'cargo_id'>[]}
  */
 export function sancionesAutomaticas({ temporada, partido, eventos, eventosPrevios, esLiguilla = false }) {
   const p = temporada.parametros;
   const umbral = umbralesDeSancion(p, esLiguilla);
   const competencia = esLiguilla ? "la Liguilla" : "el campeonato";
-  /** @type {Omit<Sancion, 'id' | 'cargoId'>[]} */
+  /** @type {Omit<Sancion, 'id' | 'cargo_id'>[]} */
   const resultado = [];
   const base = {
-    temporadaId: temporada.id,
-    partidoId: partido.id,
+    temporada_id: temporada.id,
+    partido_id: partido.id,
     fecha: /** @type {string} */ (partido.dia),
     observaciones: "",
     anulacion: null,
@@ -169,10 +169,10 @@ export function sancionesAutomaticas({ temporada, partido, eventos, eventosPrevi
       ...base,
       tipo: "suspension",
       origen: "roja",
-      jugadorId: e.jugadorId,
-      inscripcionId: e.inscripcionId,
-      equipoTemporadaId: e.equipoTemporadaId,
-      fechas: p.fechasPorRoja,
+      jugador_id: e.jugador_id,
+      inscripcion_id: e.inscripcion_id,
+      equipo_temporada_id: e.equipo_temporada_id,
+      fechas: p.fechas_por_roja,
       monto: 0,
       observaciones: "Pena automática hasta el fallo del Tribunal de Penas.",
     });
@@ -180,12 +180,12 @@ export function sancionesAutomaticas({ temporada, partido, eventos, eventosPrevi
 
   // Amarillas: por jugador, se recorre la temporada en orden y se cuentan los umbrales que cruza este partido.
   const conAmarilla = new Map();
-  for (const e of eventos.filter((ev) => ev.tipo === "amarilla")) conAmarilla.set(e.jugadorId, e);
+  for (const e of eventos.filter((ev) => ev.tipo === "amarilla")) conAmarilla.set(e.jugador_id, e);
   for (const [jugadorId, e] of conAmarilla) {
-    let cuenta = amarillasActivas(eventosPrevios, jugadorId, p.rojaReiniciaAmarillas);
+    let cuenta = amarillasActivas(eventosPrevios, jugadorId, p.roja_reinicia_amarillas);
     for (const ev of eventos) {
-      if (ev.jugadorId !== jugadorId) continue;
-      if (ev.tipo === "roja" && p.rojaReiniciaAmarillas) cuenta = 0;
+      if (ev.jugador_id !== jugadorId) continue;
+      if (ev.tipo === "roja" && p.roja_reinicia_amarillas) cuenta = 0;
       if (ev.tipo !== "amarilla") continue;
       cuenta++;
       if (umbral.amarillas > 0 && cuenta % umbral.amarillas === 0) {
@@ -193,9 +193,9 @@ export function sancionesAutomaticas({ temporada, partido, eventos, eventosPrevi
           ...base,
           tipo: "suspension",
           origen: "acumulacion",
-          jugadorId,
-          inscripcionId: e.inscripcionId,
-          equipoTemporadaId: e.equipoTemporadaId,
+          jugador_id: jugadorId,
+          inscripcion_id: e.inscripcion_id,
+          equipo_temporada_id: e.equipo_temporada_id,
           fechas: 1,
           monto: 0,
           observaciones: `Acumuló ${cuenta} amarillas en ${competencia}.`,
@@ -205,27 +205,46 @@ export function sancionesAutomaticas({ temporada, partido, eventos, eventosPrevi
   }
 
   // Multa al equipo por expulsados acumulados en la competencia.
-  const equipos = new Set(eventos.filter((ev) => ev.tipo === "roja").map((ev) => ev.equipoTemporadaId));
+  const equipos = new Set(eventos.filter((ev) => ev.tipo === "roja").map((ev) => ev.equipo_temporada_id));
   for (const equipoTemporadaId of equipos) {
-    const antes = contar(eventosPrevios, "roja", (ev) => ev.equipoTemporadaId === equipoTemporadaId);
-    const despues = antes + contar(eventos, "roja", (ev) => ev.equipoTemporadaId === equipoTemporadaId);
+    const antes = contar(eventosPrevios, "roja", (ev) => ev.equipo_temporada_id === equipoTemporadaId);
+    const despues = antes + contar(eventos, "roja", (ev) => ev.equipo_temporada_id === equipoTemporadaId);
     for (const k of crucesDeUmbral(antes, despues, umbral.rojasMulta)) {
-      const um = p.umMultaRojas * 2 ** (k - 1);
+      const um = p.um_multa_rojas * 2 ** (k - 1);
       resultado.push({
         ...base,
         tipo: "multa",
         origen: "multa-rojas",
-        jugadorId: null,
-        inscripcionId: null,
-        equipoTemporadaId,
+        jugador_id: null,
+        inscripcion_id: null,
+        equipo_temporada_id: equipoTemporadaId,
         fechas: 0,
-        monto: um * p.valorUm,
+        monto: um,
+        unidad: "UM",
         observaciones: `${k * umbral.rojasMulta} expulsados del equipo en ${competencia}: multa de ${um} UM.`,
       });
     }
   }
 
   return resultado;
+}
+
+/**
+ * Valida las sanciones de un formulario arbitral después de que el cuerpo neutral las revisó: una suspensión
+ * se cumple en 1 fecha o más (entero) y una multa tiene un monto mayor que 0.
+ * @param {Pick<Sancion, 'tipo' | 'fechas' | 'monto'>[]} sanciones
+ * @returns {import('./modelos.js').Motivo[]}
+ */
+export function validarSancionesRevisadas(sanciones) {
+  /** @type {import('./modelos.js').Motivo[]} */
+  const errores = [];
+  if (sanciones.some((s) => s.tipo === "suspension" && !(Number.isInteger(s.fechas) && s.fechas >= 1))) {
+    errores.push({ codigo: "fechas", texto: "Cada suspensión se cumple en 1 fecha o más. Revisá las fechas." });
+  }
+  if (sanciones.some((s) => s.tipo === "multa" && !(Number.isFinite(s.monto) && s.monto > 0))) {
+    errores.push({ codigo: "monto", texto: "Cada multa necesita un monto mayor que 0. Revisá los montos." });
+  }
+  return errores;
 }
 
 /**
@@ -238,8 +257,8 @@ export function sancionesAutomaticas({ temporada, partido, eventos, eventosPrevi
  */
 export function equiposObservados(eventos, parametros) {
   const rojas = new Map();
-  for (const e of eventos) if (e.tipo === "roja") rojas.set(e.equipoTemporadaId, (rojas.get(e.equipoTemporadaId) ?? 0) + 1);
-  return [...rojas].filter(([, n]) => parametros.expulsadosParaObservacion > 0 && n >= parametros.expulsadosParaObservacion).map(([id]) => id);
+  for (const e of eventos) if (e.tipo === "roja") rojas.set(e.equipo_temporada_id, (rojas.get(e.equipo_temporada_id) ?? 0) + 1);
+  return [...rojas].filter(([, n]) => parametros.expulsados_para_observacion > 0 && n >= parametros.expulsados_para_observacion).map(([id]) => id);
 }
 
 /**
@@ -247,7 +266,7 @@ export function equiposObservados(eventos, parametros) {
  * @param {EventoPartido[]} eventos  de una misma competencia, en orden cronológico
  * @param {import('./modelos.js').ParametrosTemporada} parametros
  * @param {boolean} [esLiguilla]
- * @returns {{ jugadorId: string, inscripcionId: string, equipoTemporadaId: string, activas: number, total: number, enCapilla: boolean }[]}
+ * @returns {{ jugador_id: string, inscripcion_id: string, equipo_temporada_id: string, activas: number, total: number, enCapilla: boolean }[]}
  */
 export function resumenAmarillas(eventos, parametros, esLiguilla = false) {
   const { amarillas: umbral } = umbralesDeSancion(parametros, esLiguilla);
@@ -256,15 +275,15 @@ export function resumenAmarillas(eventos, parametros, esLiguilla = false) {
   const total = new Map();
   for (const e of eventos) {
     if (e.tipo !== "amarilla") continue;
-    ultimo.set(e.jugadorId, e);
-    total.set(e.jugadorId, (total.get(e.jugadorId) ?? 0) + 1);
+    ultimo.set(e.jugador_id, e);
+    total.set(e.jugador_id, (total.get(e.jugador_id) ?? 0) + 1);
   }
   return [...ultimo].map(([jugadorId, e]) => {
-    const activas = amarillasActivas(eventos, jugadorId, parametros.rojaReiniciaAmarillas);
+    const activas = amarillasActivas(eventos, jugadorId, parametros.roja_reinicia_amarillas);
     return {
-      jugadorId,
-      inscripcionId: e.inscripcionId,
-      equipoTemporadaId: e.equipoTemporadaId,
+      jugador_id: jugadorId,
+      inscripcion_id: e.inscripcion_id,
+      equipo_temporada_id: e.equipo_temporada_id,
       activas,
       total: total.get(jugadorId) ?? 0,
       enCapilla: umbral > 0 && activas % umbral === umbral - 1,
@@ -277,7 +296,7 @@ export function resumenAmarillas(eventos, parametros, esLiguilla = false) {
  * - "Cumple su última fecha de sanción en este partido".
  * - "Una amarilla más y suspende" (con las amarillas que cuentan: las posteriores a su última roja).
  * @param {Object} datos
- * @param {string} datos.jugadorId
+ * @param {string} datos.jugador_id
  * @param {Sancion[]} datos.sanciones  del jugador
  * @param {Partido[]} datos.partidosEquipo
  * @param {EventoPartido[]} datos.eventosTemporada  eventos del acumulado en orden cronológico (se filtran por jugador)
@@ -285,7 +304,7 @@ export function resumenAmarillas(eventos, parametros, esLiguilla = false) {
  * @param {string} fecha
  * @returns {Motivo[]}
  */
-export function avisosDeSancion({ jugadorId, sanciones, partidosEquipo, eventosTemporada, parametros }, fecha) {
+export function avisosDeSancion({ jugador_id: jugadorId, sanciones, partidosEquipo, eventosTemporada, parametros }, fecha) {
   /** @type {Motivo[]} */
   const avisos = [];
   const pendientes = sanciones.reduce((max, s) => Math.max(max, fechasPendientes(s, partidosEquipo, fecha)), 0);
@@ -294,8 +313,8 @@ export function avisosDeSancion({ jugadorId, sanciones, partidosEquipo, eventosT
   }
 
   // TODO(C-01): en la Liguilla el umbral es otro; los avisos usan el del acumulado.
-  const amarillas = amarillasActivas(eventosTemporada, jugadorId, parametros.rojaReiniciaAmarillas);
-  const umbral = parametros.amarillasPorFecha;
+  const amarillas = amarillasActivas(eventosTemporada, jugadorId, parametros.roja_reinicia_amarillas);
+  const umbral = parametros.amarillas_por_fecha;
   if (umbral > 0 && amarillas % umbral === umbral - 1) {
     avisos.push({ codigo: "amarilla-mas", texto: `Tiene ${amarillas} amarillas: una más y suspende.` });
   }

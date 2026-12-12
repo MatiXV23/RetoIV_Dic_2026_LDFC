@@ -1,26 +1,25 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { validarProgramacion, validarSorteo } from "./programacion.js";
+import { validarProgramacion } from "./programacion.js";
 
 /** @returns {any} */
 function partido(datos = {}) {
   return {
     id: "par-2",
-    fechaId: "f",
-    localId: "a",
-    visitanteId: "b",
-    canchaId: "can-01",
+    fecha_id: "f",
+    local_id: "a",
+    visitante_id: "b",
+    cancha_id: "can-01",
     dia: "2026-12-05",
-    horaInicio: "14:00",
-    horaFin: "15:45",
-    golesLocal: null,
-    golesVisitante: null,
+    hora_inicio: "14:00",
+    goles_local: null,
+    goles_visitante: null,
     estado: "programado",
     ...datos,
   };
 }
 
-const base = { partidoId: "par-1", canchaId: "can-01", dia: "2026-12-05", horaInicio: "16:00", horaFin: "17:45" };
+const base = { partido_id: "par-1", cancha_id: "can-01", dia: "2026-12-05", hora_inicio: "16:00" };
 const codigos = (e) => e.map((x) => x.codigo);
 
 test("una programación en horario y con la cancha libre es válida", () => {
@@ -28,39 +27,27 @@ test("una programación en horario y con la cancha libre es válida", () => {
 });
 
 test("fuera de la franja de 14 a 18 no se puede", () => {
-  assert.deepEqual(codigos(validarProgramacion({ ...base, horaInicio: "13:00" }, [])), ["fuera-de-horario"]);
-  assert.deepEqual(codigos(validarProgramacion({ ...base, horaFin: "18:30" }, [])), ["fuera-de-horario"]);
+  assert.deepEqual(codigos(validarProgramacion({ ...base, hora_inicio: "13:00" }, [])), ["fuera-de-horario"]);
+  assert.deepEqual(codigos(validarProgramacion({ ...base, hora_inicio: "18:00" }, [])), ["fuera-de-horario"]);
 });
 
-test("el fin tiene que ser después del inicio", () => {
-  assert.deepEqual(codigos(validarProgramacion({ ...base, horaInicio: "17:00", horaFin: "16:00" }, [])), ["fin-antes-de-inicio"]);
-});
-
-test("detecta la cancha ocupada en un horario que se superpone", () => {
-  const errores = validarProgramacion({ ...base, horaInicio: "15:00", horaFin: "16:30" }, [partido()], () => "Arsenal 1");
+test("detecta la cancha ocupada a la misma hora; a otra hora no choca", () => {
+  const errores = validarProgramacion({ ...base, hora_inicio: "14:00" }, [partido()], () => "Arsenal 1");
   assert.deepEqual(codigos(errores), ["cancha-ocupada"]);
-  assert.equal(errores[0].texto, "Arsenal 1 ya tiene un partido de 14:00 a 15:45 ese día.");
+  assert.equal(errores[0].texto, "Arsenal 1 ya tiene un partido a las 14:00 ese día.");
+  assert.deepEqual(validarProgramacion({ ...base, hora_inicio: "15:00" }, [partido()]), []);
 });
 
 test("no choca con otra cancha, otro día, un suspendido ni consigo mismo", () => {
   const otros = [
-    partido({ canchaId: "can-02", horaInicio: "16:00" }),
-    partido({ dia: "2026-12-12", horaInicio: "16:00" }),
-    partido({ estado: "suspendido", horaInicio: "16:00" }),
-    partido({ id: "par-1", horaInicio: "16:00" }),
+    partido({ cancha_id: "can-02", hora_inicio: "16:00" }),
+    partido({ dia: "2026-12-12", hora_inicio: "16:00" }),
+    partido({ estado: "suspendido", hora_inicio: "16:00" }),
+    partido({ id: "par-1", hora_inicio: "16:00" }),
   ];
   assert.deepEqual(validarProgramacion(base, otros), []);
 });
 
 test("faltan datos", () => {
-  assert.deepEqual(codigos(validarProgramacion({ ...base, canchaId: "", horaFin: "" }, [])), ["sin-cancha", "sin-hora"]);
-});
-
-test("un sorteo válido tiene posiciones del 1 al n sin repetir", () => {
-  assert.deepEqual(validarSorteo({ a: 1, b: 2, c: 3 }), []);
-});
-
-test("el sorteo rechaza posiciones repetidas o fuera de rango", () => {
-  assert.deepEqual(codigos(validarSorteo({ a: 1, b: 1, c: 3 })), ["repetidas"]);
-  assert.deepEqual(codigos(validarSorteo({ a: 1, b: 2, c: 4 })), ["fuera-de-rango"]);
+  assert.deepEqual(codigos(validarProgramacion({ ...base, cancha_id: "", hora_inicio: "" }, [])), ["sin-cancha", "sin-hora"]);
 });

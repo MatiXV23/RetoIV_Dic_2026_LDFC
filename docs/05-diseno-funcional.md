@@ -15,7 +15,7 @@ Menú implementado en la demo (acordado con la Liga el 04/12/2026):
 | Mi equipo | Delegado | La lista de su equipo: inscribir y presentar documentación. |
 | Rivales | Delegado | Las listas de los demás equipos (nombre, número, habilitación y sanción), empezando por el próximo rival. |
 | Tabla | Todos | Posiciones y goleadores de la temporada o de cada rueda. |
-| Pagos | Cuerpo neutral | Cobros (flecha verde) y pagos (flecha roja). Un cobro puede cancelar lo que debe un equipo. |
+| Pagos | Cuerpo neutral | Cobros (flecha verde) y pagos (flecha roja). Un cobro puede cancelar lo que debe un equipo. Vista de cargos: lo que se debe, con alta de un cargo a mano. |
 | Sanciones | Cuerpo neutral | Historial de solo consulta de todas las temporadas: cada sanción, el total por equipo y el total por jugador, con filtros. |
 | Temporada, Equipos y canchas, Usuarios | Cuerpo neutral | Temporada que se está viendo, con sus ruedas, fechas, partidos y parámetros. Alta, edición y baja de equipos (con sus multas y sanciones al cuerpo técnico). Cuentas. |
 | Documentos | Todos | Estatuto y reglamento en PDF, para ver y descargar. |

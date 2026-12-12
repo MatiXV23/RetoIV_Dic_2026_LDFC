@@ -48,7 +48,7 @@ const SOLO_CUERPO_NEUTRAL = new Set([
 
 /**
  * Acciones sobre un equipo: el cuerpo neutral siempre; el delegado, solo sobre el suyo.
- * El recurso tiene que traer `equipoId` (el Equipo permanente, no el EquipoTemporada).
+ * El recurso tiene que traer `equipo_id` (el Equipo permanente, no el EquipoTemporada).
  */
 const SOBRE_SU_EQUIPO = new Set([
   "inscribir:jugador",
@@ -69,13 +69,13 @@ const SOLO_DELEGADO_DEL_EQUIPO = new Set([
 /**
  * @param {Usuario | null} usuario
  * @param {string} accion  por ejemplo `ver:fixture` o `cargar:planilla`
- * @param {{ equipoId?: string | null }} [recurso]
+ * @param {{ equipo_id?: string | null }} [recurso]
  * @returns {boolean}
  */
 export function puede(usuario, accion, recurso = {}) {
   if (!usuario) return false;
   const esCuerpoNeutral = usuario.rol === ROL_CUERPO_NEUTRAL;
-  const esSuEquipo = usuario.rol === ROL_DELEGADO && !!recurso.equipoId && recurso.equipoId === usuario.equipoId;
+  const esSuEquipo = usuario.rol === ROL_DELEGADO && !!recurso.equipo_id && recurso.equipo_id === usuario.equipo_id;
 
   if (PARA_TODOS.has(accion)) return true;
   if (SOLO_CUERPO_NEUTRAL.has(accion)) return esCuerpoNeutral;
@@ -102,7 +102,7 @@ export function nombreRol(usuario) {
  * @returns {string | null}
  */
 export function equipoDelUsuario(usuario) {
-  return usuario?.rol === ROL_DELEGADO ? usuario.equipoId : null;
+  return usuario?.rol === ROL_DELEGADO ? usuario.equipo_id : null;
 }
 
 /**

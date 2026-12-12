@@ -60,6 +60,16 @@ export function formatearMonto(monto) {
 }
 
 /**
+ * Un monto en su unidad: `1800, 'UYU'` → `$ 1.800`; `2, 'UM'` → `2 UM`.
+ * @param {number} cantidad
+ * @param {import('./domain/modelos.js').Unidad} [unidad]  UYU si falta
+ * @returns {string}
+ */
+export function formatearImporte(cantidad, unidad = "UYU") {
+  return unidad === "UYU" ? formatoMonto.format(cantidad) : `${formatearNumero(cantidad)} ${unidad}`;
+}
+
+/**
  * `12345678` → `1.234.567-8`.
  * @param {string} cedula
  * @returns {string}

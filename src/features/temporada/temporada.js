@@ -7,9 +7,11 @@
 
 import { puede } from "../../core/auth/permisos.js";
 import { usuarioActual } from "../../core/auth/sesion.js";
+import { agregarCotizacion, listarCotizaciones } from "../../core/data/contabilidad.js";
 import { actualizarTemporada, crearTemporada, listarTemporadas, temporadaActual, temporadaEnVista, verTemporada } from "../../core/data/temporadas.js";
-import { validarFechasClave, validarParametros } from "../../core/domain/parametros-temporada.js";
-import { formatearFecha, formatearMonto, formatearNumero, hoyIso, parsearMonto } from "../../core/formato.js";
+import { validarCotizacion, valorUnidad } from "../../core/domain/cotizaciones.js";
+import { validarFechasClave } from "../../core/domain/parametros-temporada.js";
+import { formatearFecha, formatearMonto, hoyIso, parsearMonto } from "../../core/formato.js";
 import { html, pintar } from "../../core/html.js";
 import { alerta } from "../../shared/ui/alerta.js";
 import { boton } from "../../shared/ui/boton.js";
@@ -24,7 +26,6 @@ import { PARAMETROS, crearFixtureTemporada } from "./fixture-temporada.js";
 const SECCIONES_PLEGADAS = `[data-plegable="${PARAMETROS}"]`;
 
 /** @typedef {import('../../core/domain/modelos.js').Temporada} Temporada */
-/** @typedef {import('../../core/domain/modelos.js').ParametrosTemporada} ParametrosTemporada */
 
 /**
  * Días entre dos fechas `aaaa-mm-dd` (positivo si `hasta` es posterior).
@@ -51,12 +52,6 @@ function cuanto(fecha, hoy) {
   return dias === 1 ? "Falta 1 día" : `Faltan ${dias} días`;
 }
 
-/** @param {number | null} monto */
-function montoODefinir(monto) {
-  // TODO(C-14): los montos sin definir quedan en null hasta que el cliente los confirme.
-  return monto === null ? "A definir" : formatearMonto(monto);
-}
-
 /**
  * Un dato del tipo "etiqueta: valor", con una nota chica opcional.
  * @param {string} etiqueta
@@ -71,7 +66,7 @@ function dato(etiqueta, valor, nota) {
 }
 
 /**
- * Sección plegada (cerrada al entrar) para lo que se consulta poco: montos, reglas y multas.
+ * Sección plegada (cerrada al entrar) para lo que se consulta poco: montos y reglas.
  * @param {string} titulo
  * @param {string | null} accion
  * @param {string} textoBoton
@@ -111,15 +106,22 @@ export async function render(contenedor, _params) {
   let temporada;
   /** Las temporadas anteriores no se cambian. */
   let editable = false;
+  /** Valor de hoy de la UM y la UR (salen de las cotizaciones, no de la temporada). */
+  let valores = { UM: 0, UR: 0 };
+  /** @type {Record<'UM' | 'UR', string>} desde qué día vale cada uno */
+  let vigentes = { UM: "", UR: "" };
   const fixture = crearFixtureTemporada({ usuarioId: usuario.id, abrirFormulario, refrescar: pintarTodo });
 
   async function pintarTodo() {
     const hoy = hoyIso();
-    const [vista, actual, temporadas] = await Promise.all([temporadaEnVista(hoy), temporadaActual(hoy), listarTemporadas()]);
+    const [vista, actual, temporadas, cotizaciones] = await Promise.all([temporadaEnVista(hoy), temporadaActual(hoy), listarTemporadas(), listarCotizaciones()]);
+    valores = { UM: valorUnidad(cotizaciones, "UM", hoy) ?? 0, UR: valorUnidad(cotizaciones, "UR", hoy) ?? 0 };
+    // listarCotizaciones viene de la más nueva a la más vieja.
+    const desde = (/** @type {'UM' | 'UR'} */ u) => cotizaciones.find((c) => c.unidad === u && c.vigente_desde <= hoy)?.vigente_desde ?? "";
+    vigentes = { UM: desde("UM"), UR: desde("UR") };
     temporada = vista.temporada;
     editable = puedeGestionar && !vista.soloConsulta;
     await fixture.cargar(temporada.id);
-    const p = temporada.parametros;
     const plegables = [...contenedor.querySelectorAll(SECCIONES_PLEGADAS)].map((d) => /** @type {HTMLDetailsElement} */ (d).open);
 
     pintar(
@@ -128,7 +130,7 @@ export async function render(contenedor, _params) {
         <header class="l-pagina__encabezado">
           <div class="l-pagina__titulos">
             <h1>${temporada.nombre}</h1>
-            <p class="l-pagina__subtitulo">Del ${formatearFecha(temporada.inicio)} al ${formatearFecha(temporada.fin)}. ${vista.soloConsulta ? "Es una temporada anterior: solo se puede consultar." : "El formato, las reglas y los montos se definen cada año."}</p>
+            <p class="l-pagina__subtitulo">Del ${formatearFecha(temporada.inicio)} al ${formatearFecha(temporada.fin)}. ${vista.soloConsulta ? "Es una temporada anterior: solo se puede consultar." : "El formato y las fechas se definen cada año."}</p>
           </div>
           <div class="f-temporada__elegir">
             ${campo({
@@ -147,56 +149,18 @@ export async function render(contenedor, _params) {
         <section class="l-pagina__seccion">
           ${encabezadoSeccion("Fechas clave", editable ? "editar-fechas" : null, "Editar fechas")}
           <dl class="f-temporada__datos">
-            ${dato("Cierre de la lista de buena fe", formatearFecha(temporada.cierreListaBuenaFe), cuanto(temporada.cierreListaBuenaFe, hoy))}
-            ${dato("Día de pases", formatearFecha(temporada.diaPases), cuanto(temporada.diaPases, hoy))}
-            ${dato("Inicio de la Liguilla", formatearFecha(temporada.inicioLiguilla), `Cierre de inscripciones · ${cuanto(temporada.inicioLiguilla, hoy)}`)}
+            ${dato("Día de pases", formatearFecha(temporada.dia_pases), cuanto(temporada.dia_pases, hoy))}
+            ${dato("Inicio de la Liguilla", formatearFecha(temporada.inicio_liguilla), `Cierre de inscripciones · ${cuanto(temporada.inicio_liguilla, hoy)}`)}
           </dl>
         </section>
 
-        ${seccionPlegada(puedeGestionar ? "Montos" : "Lo que se cobra", editable ? "editar-montos" : null, "Editar montos", html`
-          <dl class="f-temporada__datos">
-            ${dato("Inscripción por jugador", formatearMonto(p.montoInscripcion))}
-            ${dato("Pase entre temporadas", formatearMonto(p.montoPase), "Además de la inscripción")}
-            ${dato("Pase del día de pases", formatearMonto(p.montoPaseEspecial), `Hasta ${p.pasesEspecialesPorEquipo} por equipo, solo jugadores libres`)}
-            ${puedeGestionar
-              ? html`${dato("Confirmación de participación", montoODefinir(p.montoConfirmacion))}
-                  ${dato("Derecho de protesta", montoODefinir(p.montoDerechoProtesta))}
-                  ${dato("Equipo nuevo", `${p.urEquipoNuevo} UR`, formatearMonto(p.urEquipoNuevo * p.valorUr))}
-                  ${dato("Valor de la UM", formatearMonto(p.valorUm))}
-                  ${dato("Valor de la UR", formatearMonto(p.valorUr))}`
-              : ""}
-          </dl>`)}
-
         ${puedeGestionar
-          ? html`${seccionPlegada("Tarjetas, multas y tabla", editable ? "editar-reglas" : null, "Editar reglas", html`
+          ? seccionPlegada("UM y UR", "editar-unidades", "Cambiar UM y UR", html`
               <dl class="f-temporada__datos">
-                ${dato(
-                  "Acumulación de amarillas",
-                  `${p.amarillasPorFecha} amarillas = 1 fecha`,
-                  `En la Liguilla, ${p.amarillasPorFechaLiguilla}.${p.rojaReiniciaAmarillas ? " Una roja vuelve la cuenta a cero." : ""}`,
-                )}
-                ${dato("Roja", `${p.fechasPorRoja} ${p.fechasPorRoja === 1 ? "fecha" : "fechas"} de suspensión automática`, "Hasta el fallo del Tribunal de Penas")}
-                ${dato(
-                  "Multa por expulsados",
-                  `Cada ${p.rojasPorMulta} expulsados: ${p.umMultaRojas} UM`,
-                  `${formatearMonto(p.umMultaRojas * p.valorUm)} la primera; se duplica si reincide. En la Liguilla, cada ${p.rojasPorMultaLiguilla}, contando de cero.`,
-                )}
-                ${dato("Equipo observado", `${p.expulsadosParaObservacion} expulsados en un partido`, "Queda observado por el Tribunal de Penas")}
-                ${dato("Pena en otra liga", `${p.penaExternaMinima} partidos o más`, "No se puede inscribir")}
-                ${dato("Cupos por equipo", `${p.cuposPrimera} de Primera · ${p.cuposOriundo} oriundos · ${p.cuposJuvenil} juveniles`, `Un equipo nuevo suma ${p.cuposPrimeraEquipoNuevo} de Primera. Los juveniles que cumplen 18 en la temporada no ocupan lugar.`)}
-                ${dato("Puntos", `${p.puntosVictoria} por victoria · ${p.puntosEmpate} por empate`)}
-              </dl>`)}
-
-            ${seccionPlegada("Multas del estatuto", editable ? "editar-multas" : null, "Editar multas", html`
-              <dl class="f-temporada__datos">
-                ${(p.multas ?? []).map((m) =>
-                  dato(
-                    m.concepto,
-                    `${formatearNumero(m.cantidad)} ${m.unidad}`,
-                    `${formatearMonto(m.cantidad * (m.unidad === "UR" ? p.valorUr : p.valorUm))} · ${m.articulo}`,
-                  ),
-                )}
-              </dl>`)}`
+                ${dato("Valor de la UM", formatearMonto(valores.UM), vigentes.UM ? `Desde el ${formatearFecha(vigentes.UM)}` : "Sin valor cargado")}
+                ${dato("Valor de la UR", formatearMonto(valores.UR), vigentes.UR ? `Desde el ${formatearFecha(vigentes.UR)}` : "Sin valor cargado")}
+              </dl>
+              <p class="f-temporada__nota">Las deudas en UM o UR se cobran al valor del día del pago. Un valor nuevo no cambia los pagos ya hechos.</p>`)
           : ""}
       </section>`,
     );
@@ -245,7 +209,7 @@ export async function render(contenedor, _params) {
     // El día y la hora de un partido se piden solo si tiene cancha.
     dialogo.addEventListener("change", (evento) => {
       const control = /** @type {HTMLSelectElement} */ (evento.target);
-      if (control.name === "canchaId") /** @type {HTMLElement} */ (dialogo.querySelector("[data-con-cancha]")).hidden = !control.value;
+      if (control.name === "cancha_id") /** @type {HTMLElement} */ (dialogo.querySelector("[data-con-cancha]")).hidden = !control.value;
     });
     const form = /** @type {HTMLFormElement} */ (dialogo.querySelector("form"));
     const zonaErrores = /** @type {HTMLElement} */ (dialogo.querySelector(".f-temporada__errores"));
@@ -340,17 +304,6 @@ export async function render(contenedor, _params) {
     return parsearMonto(texto) ?? Number.NaN;
   };
 
-  /**
-   * Guarda parámetros nuevos (mezclados con los actuales) si son válidos.
-   * @param {Partial<ParametrosTemporada>} cambios
-   */
-  async function guardarParametros(cambios) {
-    const parametros = { ...temporada.parametros, ...cambios };
-    const errores = validarParametros(parametros);
-    if (!errores.length) await actualizarTemporada(temporada.id, { parametros });
-    return errores;
-  }
-
   /** Año nuevo: mismos parámetros y equipos, sin ruedas. Las fechas clave se proponen un año después. */
   async function nuevaTemporada() {
     const [base] = await listarTemporadas();
@@ -370,14 +323,13 @@ export async function render(contenedor, _params) {
           <legend class="f-temporada__leyenda">Fechas clave</legend>
           ${campoFecha("inicio", "Inicio", unAnioDespues(base.inicio))}
           ${campoFecha("fin", "Fin", unAnioDespues(base.fin))}
-          ${campoFecha("cierreListaBuenaFe", "Cierre de la lista de buena fe", unAnioDespues(base.cierreListaBuenaFe))}
-          ${campoFecha("diaPases", "Día de pases", unAnioDespues(base.diaPases))}
-          ${campoFecha("inicioLiguilla", "Inicio de la Liguilla", unAnioDespues(base.inicioLiguilla), "También es el último día para inscribir jugadores.")}
+          ${campoFecha("dia_pases", "Día de pases", unAnioDespues(base.dia_pases))}
+          ${campoFecha("inicio_liguilla", "Inicio de la Liguilla", unAnioDespues(base.inicio_liguilla), "También es el último día para inscribir jugadores.")}
         </fieldset>`,
       guardar: async (datos) => {
         const texto = (/** @type {string} */ clave) => String(datos.get(clave) ?? "");
         const resultado = await crearTemporada(
-          { anio: entero(datos, "anio"), inicio: texto("inicio"), fin: texto("fin"), cierreListaBuenaFe: texto("cierreListaBuenaFe"), diaPases: texto("diaPases"), inicioLiguilla: texto("inicioLiguilla") },
+          { anio: entero(datos, "anio"), inicio: texto("inicio"), fin: texto("fin"), dia_pases: texto("dia_pases"), inicio_liguilla: texto("inicio_liguilla") },
           base,
           { conEquipos: datos.get("conEquipos") === "on" },
         );
@@ -405,7 +357,6 @@ export async function render(contenedor, _params) {
     if (accion === "crear-temporada" && puedeGestionar) nuevaTemporada();
     fixture.alAccion(accion, objetivo?.getAttribute("data-valor") ?? "", editable);
     if (!editable) return;
-    const p = temporada.parametros;
 
     if (accion === "editar-fechas") {
       editar(
@@ -417,18 +368,16 @@ export async function render(contenedor, _params) {
           </fieldset>
           <fieldset class="f-temporada__grupo">
             <legend class="f-temporada__leyenda">Plazos</legend>
-            ${campoFecha("cierreListaBuenaFe", "Cierre de la lista de buena fe", temporada.cierreListaBuenaFe, "Hasta ese día los delegados entregan la lista.")}
-            ${campoFecha("diaPases", "Día de pases", temporada.diaPases, "Cuando se abren los pases durante la temporada.")}
-            ${campoFecha("inicioLiguilla", "Inicio de la Liguilla", temporada.inicioLiguilla, "También es el último día para inscribir jugadores.")}
+            ${campoFecha("dia_pases", "Día de pases", temporada.dia_pases, "Cuando se abren los pases durante la temporada.")}
+            ${campoFecha("inicio_liguilla", "Inicio de la Liguilla", temporada.inicio_liguilla, "También es el último día para inscribir jugadores.")}
           </fieldset>`,
         "Guardar fechas",
         async (datos) => {
           const fechas = {
             inicio: String(datos.get("inicio")),
             fin: String(datos.get("fin")),
-            cierreListaBuenaFe: String(datos.get("cierreListaBuenaFe")),
-            diaPases: String(datos.get("diaPases")),
-            inicioLiguilla: String(datos.get("inicioLiguilla")),
+            dia_pases: String(datos.get("dia_pases")),
+            inicio_liguilla: String(datos.get("inicio_liguilla")),
           };
           const errores = validarFechasClave(fechas);
           if (!errores.length) await actualizarTemporada(temporada.id, fechas);
@@ -437,111 +386,28 @@ export async function render(contenedor, _params) {
       );
     }
 
-    if (accion === "editar-montos") {
+    if (accion === "editar-unidades") {
       editar(
-        "Montos",
+        "UM y UR",
         html`<fieldset class="f-temporada__grupo">
-            <legend class="f-temporada__leyenda">Unidades</legend>
-            ${campoMonto("valorUm", "Valor de la UM", p.valorUm)}
-            ${campoMonto("valorUr", "Valor de la UR", p.valorUr)}
-            ${campoNumero("urEquipoNuevo", "UR que paga un equipo nuevo", p.urEquipoNuevo)}
-          </fieldset>
-          <fieldset class="f-temporada__grupo">
-            <legend class="f-temporada__leyenda">Cobros</legend>
-            ${campoMonto("montoInscripcion", "Inscripción por jugador", p.montoInscripcion)}
-            ${campoMonto("montoPase", "Pase entre temporadas", p.montoPase, { ayuda: "Se suma a la inscripción." })}
-            ${campoMonto("montoPaseEspecial", "Pase del día de pases", p.montoPaseEspecial, { ayuda: "No se suma a la inscripción." })}
-            ${campoMonto("montoConfirmacion", "Confirmación de participación", p.montoConfirmacion, { requerido: false, ayuda: "Dejalo vacío si todavía no está definido." })}
-            ${campoMonto("montoDerechoProtesta", "Derecho de protesta", p.montoDerechoProtesta, { requerido: false, ayuda: "Dejalo vacío si todavía no está definido." })}
+            <legend class="f-temporada__leyenda">Valor en pesos</legend>
+            ${campoMonto("valorUm", "Valor de la UM", valores.UM)}
+            ${campoMonto("valorUr", "Valor de la UR", valores.UR)}
+            ${campoFecha("vigente_desde", "Vale desde", hoyIso(), "Los pagos anteriores a ese día conservan el valor que tenían.")}
           </fieldset>`,
-        "Guardar montos",
-        async (datos) =>
-          guardarParametros({
-            valorUm: monto(datos, "valorUm") ?? Number.NaN,
-            valorUr: monto(datos, "valorUr") ?? Number.NaN,
-            urEquipoNuevo: entero(datos, "urEquipoNuevo"),
-            montoInscripcion: monto(datos, "montoInscripcion") ?? Number.NaN,
-            montoPase: monto(datos, "montoPase") ?? Number.NaN,
-            montoPaseEspecial: monto(datos, "montoPaseEspecial") ?? Number.NaN,
-            montoConfirmacion: monto(datos, "montoConfirmacion"),
-            montoDerechoProtesta: monto(datos, "montoDerechoProtesta"),
-          }),
-      );
-    }
-
-    if (accion === "editar-reglas") {
-      editar(
-        "Tarjetas, multas y tabla",
-        html`<fieldset class="f-temporada__grupo">
-            <legend class="f-temporada__leyenda">Tarjetas y multas</legend>
-            ${campoNumero("amarillasPorFecha", "Amarillas para suspender 1 fecha", p.amarillasPorFecha, { min: 1 })}
-            ${campoNumero("amarillasPorFechaLiguilla", "Amarillas para suspender en la Liguilla", p.amarillasPorFechaLiguilla, { min: 1 })}
-            <label class="f-temporada__check">
-              <input type="checkbox" name="rojaReiniciaAmarillas" ${p.rojaReiniciaAmarillas ? "checked" : ""}>
-              <span>Una roja vuelve a cero la cuenta de amarillas</span>
-            </label>
-            ${campoNumero("fechasPorRoja", "Fechas de suspensión automática por roja", p.fechasPorRoja, { min: 1, ayuda: "Hasta que falle el Tribunal de Penas." })}
-          </fieldset>
-          <fieldset class="f-temporada__grupo">
-            <legend class="f-temporada__leyenda">Expulsados del equipo</legend>
-            ${campoNumero("rojasPorMulta", "Expulsados para la multa", p.rojasPorMulta, { min: 1 })}
-            ${campoNumero("rojasPorMultaLiguilla", "Expulsados para la multa en la Liguilla", p.rojasPorMultaLiguilla, { min: 1, ayuda: "En la Liguilla se cuenta de cero." })}
-            ${campoNumero("umMultaRojas", "UM de la primera multa", p.umMultaRojas, { ayuda: "Se duplica en cada reincidencia." })}
-            ${campoNumero("expulsadosParaObservacion", "Expulsados en un partido para quedar observado", p.expulsadosParaObservacion, { min: 1 })}
-          </fieldset>
-          <fieldset class="f-temporada__grupo">
-            <legend class="f-temporada__leyenda">Inscripción y pases, por equipo</legend>
-            ${campoNumero("cuposPrimera", "Jugadores de Primera", p.cuposPrimera)}
-            ${campoNumero("cuposPrimeraEquipoNuevo", "Primera adicional para un equipo nuevo", p.cuposPrimeraEquipoNuevo)}
-            ${campoNumero("cuposOriundo", "Oriundos", p.cuposOriundo)}
-            ${campoNumero("cuposJuvenil", "Juveniles", p.cuposJuvenil, { ayuda: "Sin contar a los que cumplen 18 en la temporada." })}
-            ${campoNumero("pasesEspecialesPorEquipo", "Pases el día de pases", p.pasesEspecialesPorEquipo)}
-          </fieldset>
-          <fieldset class="f-temporada__grupo">
-            <legend class="f-temporada__leyenda">Pena en otra liga</legend>
-            ${campoNumero("penaExternaMinima", "Partidos de pena que impiden inscribir", p.penaExternaMinima, { min: 1, ayuda: "Con esa cantidad o más no se puede inscribir." })}
-          </fieldset>
-          <fieldset class="f-temporada__grupo">
-            <legend class="f-temporada__leyenda">Tabla de posiciones</legend>
-            ${campoNumero("puntosVictoria", "Puntos por victoria", p.puntosVictoria)}
-            ${campoNumero("puntosEmpate", "Puntos por empate", p.puntosEmpate)}
-          </fieldset>`,
-        "Guardar reglas",
-        async (datos) =>
-          guardarParametros({
-            amarillasPorFecha: entero(datos, "amarillasPorFecha"),
-            amarillasPorFechaLiguilla: entero(datos, "amarillasPorFechaLiguilla"),
-            rojaReiniciaAmarillas: datos.get("rojaReiniciaAmarillas") === "on",
-            fechasPorRoja: entero(datos, "fechasPorRoja"),
-            rojasPorMulta: entero(datos, "rojasPorMulta"),
-            rojasPorMultaLiguilla: entero(datos, "rojasPorMultaLiguilla"),
-            umMultaRojas: entero(datos, "umMultaRojas"),
-            expulsadosParaObservacion: entero(datos, "expulsadosParaObservacion"),
-            cuposPrimera: entero(datos, "cuposPrimera"),
-            cuposPrimeraEquipoNuevo: entero(datos, "cuposPrimeraEquipoNuevo"),
-            cuposOriundo: entero(datos, "cuposOriundo"),
-            cuposJuvenil: entero(datos, "cuposJuvenil"),
-            pasesEspecialesPorEquipo: entero(datos, "pasesEspecialesPorEquipo"),
-            penaExternaMinima: entero(datos, "penaExternaMinima"),
-            puntosVictoria: entero(datos, "puntosVictoria"),
-            puntosEmpate: entero(datos, "puntosEmpate"),
-          }),
-      );
-    }
-
-    if (accion === "editar-multas") {
-      const multas = p.multas ?? [];
-      editar(
-        "Multas del estatuto",
-        html`<fieldset class="f-temporada__grupo">
-          <legend class="f-temporada__leyenda">Cantidad de cada multa</legend>
-          ${multas.map((m) => campoNumero(`multa-${m.id}`, `${m.concepto} (${m.unidad})`, m.cantidad, { paso: 0.5, ayuda: m.articulo }))}
-        </fieldset>`,
-        "Guardar multas",
-        async (datos) =>
-          guardarParametros({
-            multas: multas.map((m) => ({ ...m, cantidad: Number(String(datos.get(`multa-${m.id}`) ?? "").replace(",", ".")) })),
-          }),
+        "Guardar valores",
+        async (datos) => {
+          // Un valor nuevo se agrega como cotización; las anteriores no se tocan.
+          const vigenteDesde = String(datos.get("vigente_desde") ?? "");
+          const nuevas = /** @type {const} */ ([["UM", monto(datos, "valorUm")], ["UR", monto(datos, "valorUr")]])
+            // Solo se agrega la unidad cuyo valor cambió.
+            .filter(([unidad, valor]) => valor !== valores[unidad])
+            .map(([unidad, valor]) => ({ unidad, valor: valor ?? Number.NaN, vigente_desde: vigenteDesde, cargada_por: usuario.id }));
+          const errores = nuevas.flatMap((c) => validarCotizacion(c));
+          if (errores.length) return errores;
+          for (const c of nuevas) await agregarCotizacion(c);
+          return [];
+        },
       );
     }
   });

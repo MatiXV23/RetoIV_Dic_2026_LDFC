@@ -12,11 +12,13 @@
  * - Algunos jugadores deben la inscripción y no están habilitados.
  */
 
+import { aPesos } from "../../domain/cotizaciones.js";
 import { calcularHabilitacion } from "../../domain/habilitacion.js";
 import { sancionesAutomaticas } from "../../domain/sanciones.js";
 import { crearAzar, pad, sumarDias } from "./azar.js";
 import { equiposTemporada } from "./equipos-temporada.js";
 import { inscripciones, pases } from "./inscripciones.js";
+import { cotizaciones } from "./cotizaciones.js";
 import { APELLIDOS, NOMBRES } from "./nombres.js";
 import { partidos } from "./partidos.js";
 import { temporadas } from "./temporadas.js";
@@ -45,7 +47,7 @@ const ARBITROS = [
 const persona = () => `${az.elegir(NOMBRES)} ${az.elegir(APELLIDOS)}`;
 const cuerpoTecnico = new Map(equiposTemporada.map((et) => [et.id, { tecnico: persona(), ayudante: persona() }]));
 const delegadoDe = new Map(
-  equiposTemporada.map((et) => [et.id, usuarios.find((u) => u.equipoId === et.equipoId)]),
+  equiposTemporada.map((et) => [et.id, usuarios.find((u) => u.equipo_id === et.equipo_id)]),
 );
 
 // ---------- Cargos y pagos de inscripciones y pases ----------
@@ -57,8 +59,9 @@ export const movimientos = [];
 let recibos = 0;
 let egresos = 0;
 
-/** @param {Cargo} cargo @param {string} fecha */
+/** Paga el cargo entero; si está en UM o UR, al valor del día del pago. @param {Cargo} cargo @param {string} fecha */
 function registrarPago(cargo, fecha) {
+  const enPesos = cargo.unidad !== "UYU";
   movimientos.push({
     id: `mov-${pad(movimientos.length + 1, 4)}`,
     tipo: "ingreso",
@@ -68,49 +71,56 @@ function registrarPago(cargo, fecha) {
     rubro: "Ingresos",
     observaciones: "",
     comprobante: `R-${pad(++recibos, 4)}`,
-    monto: cargo.monto,
-    cargoId: cargo.id,
+    monto: /** @type {number} */ (aPesos(cargo.monto, cargo.unidad, cotizaciones, fecha)),
+    cargo_id: cargo.id,
+    cotizacion: enPesos ? /** @type {number} */ (aPesos(1, cargo.unidad, cotizaciones, fecha)) : null,
+    monto_cancelado: cargo.monto,
     anulacion: null,
   });
+  cargo.monto_restante = 0;
 }
 
-const desdePase = new Set(pases.map((p) => p.inscripcionDestinoId));
+const desdePase = new Set(pases.map((p) => p.inscripcion_destino_id));
 for (const ins of inscripciones) {
   // El monto del día de pases no se suma a la inscripción (reglamento, art. 20 bis).
   if (desdePase.has(ins.id)) continue;
   /** @type {Cargo} */
   const cargo = {
     id: `car-ins-${ins.id.slice(4)}`,
-    temporadaId: temporada.id,
+    temporada_id: temporada.id,
     concepto: "Inscripción",
-    monto: P.montoInscripcion,
-    equipoTemporadaId: ins.equipoTemporadaId,
-    inscripcionId: ins.id,
+    unidad: "UYU",
+    monto: P.monto_inscripcion,
+    monto_restante: P.monto_inscripcion,
+    equipo_temporada_id: ins.equipo_temporada_id,
+    inscripcion_id: ins.id,
     origen: "inscripcion",
-    origenId: ins.id,
+    origen_id: ins.id,
     fecha: ins.fecha,
     anulacion: null,
   };
   cargos.push(cargo);
   // Unos pocos quedan sin pagar: aparecen como "no habilitado: debe inscripción".
-  const impaga = ins.numero > 30 && az.probabilidad(0.04);
+  const impaga = ins.numero_lbf > 30 && az.probabilidad(0.04);
   if (!impaga) registrarPago(cargo, sumarDias(ins.fecha, az.entero(0, 6)));
 }
 
 for (const pase of pases) {
   const destino = /** @type {import('../../domain/modelos.js').Inscripcion} */ (
-    inscripciones.find((i) => i.id === pase.inscripcionDestinoId)
+    inscripciones.find((i) => i.id === pase.inscripcion_destino_id)
   );
   /** @type {Cargo} */
   const cargo = {
-    id: /** @type {string} */ (pase.cargoId),
-    temporadaId: temporada.id,
+    id: /** @type {string} */ (pase.cargo_id),
+    temporada_id: temporada.id,
     concepto: "Pase",
-    monto: P.montoPaseEspecial,
-    equipoTemporadaId: destino.equipoTemporadaId,
-    inscripcionId: destino.id,
+    unidad: "UYU",
+    monto: P.monto_pase_especial,
+    monto_restante: P.monto_pase_especial,
+    equipo_temporada_id: destino.equipo_temporada_id,
+    inscripcion_id: destino.id,
     origen: "pase",
-    origenId: pase.id,
+    origen_id: pase.id,
     fecha: pase.fecha,
     anulacion: null,
   };
@@ -128,12 +138,12 @@ function agregar(mapa, clave, valor) {
 }
 
 const inscripcionesPorEquipo = new Map();
-for (const ins of inscripciones) agregar(inscripcionesPorEquipo, ins.equipoTemporadaId, ins);
+for (const ins of inscripciones) agregar(inscripcionesPorEquipo, ins.equipo_temporada_id, ins);
 
 const partidosPorEquipo = new Map();
 for (const p of partidos) {
-  agregar(partidosPorEquipo, p.localId, p);
-  agregar(partidosPorEquipo, p.visitanteId, p);
+  agregar(partidosPorEquipo, p.local_id, p);
+  agregar(partidosPorEquipo, p.visitante_id, p);
 }
 
 /** @type {Map<string, Cargo[]>} */
@@ -144,11 +154,11 @@ const cargosPorEquipo = new Map();
 const movimientosPorCargo = new Map();
 /** @param {Cargo} c */
 function indexarCargo(c) {
-  if (c.inscripcionId) agregar(cargosPorInscripcion, c.inscripcionId, c);
-  else agregar(cargosPorEquipo, c.equipoTemporadaId, c);
+  if (c.inscripcion_id) agregar(cargosPorInscripcion, c.inscripcion_id, c);
+  else agregar(cargosPorEquipo, c.equipo_temporada_id, c);
 }
 cargos.forEach(indexarCargo);
-movimientos.forEach((m) => m.cargoId && agregar(movimientosPorCargo, m.cargoId, m));
+movimientos.forEach((m) => m.cargo_id && agregar(movimientosPorCargo, m.cargo_id, m));
 
 /** @type {Map<string, Sancion[]>} */
 const sancionesPorJugador = new Map();
@@ -156,12 +166,12 @@ const sancionesPorJugador = new Map();
 /** @param {import('../../domain/modelos.js').Inscripcion} ins @param {string} fecha */
 function estaHabilitado(ins, fecha) {
   const cargosJugador = cargosPorInscripcion.get(ins.id) ?? [];
-  const cargosEquipo = cargosPorEquipo.get(ins.equipoTemporadaId) ?? [];
+  const cargosEquipo = cargosPorEquipo.get(ins.equipo_temporada_id) ?? [];
   return calcularHabilitacion(
     {
       inscripcion: ins,
-      sanciones: sancionesPorJugador.get(ins.jugadorId) ?? [],
-      partidosEquipo: partidosPorEquipo.get(ins.equipoTemporadaId) ?? [],
+      sanciones: sancionesPorJugador.get(ins.jugador_id) ?? [],
+      partidosEquipo: partidosPorEquipo.get(ins.equipo_temporada_id) ?? [],
       cargosJugador,
       cargosEquipo,
       movimientos: [...cargosJugador, ...cargosEquipo].flatMap((c) => movimientosPorCargo.get(c.id) ?? []),
@@ -175,7 +185,7 @@ function estaHabilitado(ins, fecha) {
 const jugados = partidos
   .filter((p) => p.estado === "jugado")
   .sort((a, b) => (a.dia ?? "").localeCompare(b.dia ?? "") || a.id.localeCompare(b.id));
-const jugadosDe = (/** @type {string} */ et) => jugados.filter((p) => p.localId === et || p.visitanteId === et);
+const jugadosDe = (/** @type {string} */ et) => jugados.filter((p) => p.local_id === et || p.visitante_id === et);
 
 /** Rojas fijas por `partidoId|equipoTemporadaId`. */
 const rojasFijas = new Map();
@@ -226,10 +236,10 @@ for (const partido of jugados) {
   const eventos = [];
   const goles = { L: golesAlAzar(), V: golesAlAzar() };
 
-  for (const [lado, et] of /** @type {const} */ ([["L", partido.localId], ["V", partido.visitanteId]])) {
+  for (const [lado, et] of /** @type {const} */ ([["L", partido.local_id], ["V", partido.visitante_id]])) {
     const habilitados = (inscripcionesPorEquipo.get(et) ?? []).filter((ins) => estaHabilitado(ins, dia));
     const firmantes = habilitados
-      .map((ins) => ({ ins, orden: az.azar() * (ins.numero <= 22 ? 3 : 1) }))
+      .map((ins) => ({ ins, orden: az.azar() * (ins.numero_lbf <= 22 ? 3 : 1) }))
       .sort((a, b) => b.orden - a.orden)
       .slice(0, az.entero(14, 18))
       .map((x) => x.ins);
@@ -237,19 +247,19 @@ for (const partido of jugados) {
     const staff = cuerpoTecnico.get(et);
     planillas.push({
       id: `pla-${partido.id}-${lado}`,
-      partidoId: partido.id,
-      equipoTemporadaId: et,
+      partido_id: partido.id,
+      equipo_temporada_id: et,
       firmaron: firmantes.map((i) => i.id),
       tecnico: staff?.tecnico ?? "",
       ayudante: staff?.ayudante ?? "",
       delegado: delegadoDe.get(et)?.nombre ?? "",
-      cargadaPor: delegadoDe.get(et)?.id ?? SECRETARIO,
-      cargadaEl: `${dia}T20:30:00.000Z`,
+      cargada_por: delegadoDe.get(et)?.id ?? SECRETARIO,
+      cargada_el: `${dia}T20:30:00.000Z`,
     });
 
     /** @param {'gol' | 'amarilla' | 'roja'} tipo @param {import('../../domain/modelos.js').Inscripcion} ins */
     const evento = (tipo, ins) =>
-      eventos.push({ tipo, inscripcionId: ins.id, jugadorId: ins.jugadorId, equipoTemporadaId: et, minuto: az.entero(1, 90) });
+      eventos.push({ tipo, inscripcion_id: ins.id, jugador_id: ins.jugador_id, equipo_temporada_id: et, minuto: az.entero(1, 90) });
 
     for (let g = 0; g < goles[lado]; g++) evento("gol", elegirConPeso(firmantes, (i) => pesoGol.get(i.id) ?? 1));
     const sinAmarilla = [...firmantes];
@@ -264,26 +274,26 @@ for (const partido of jugados) {
   }
 
   eventos.sort((a, b) => (a.minuto ?? 0) - (b.minuto ?? 0));
-  partido.golesLocal = goles.L;
-  partido.golesVisitante = goles.V;
+  partido.goles_local = goles.L;
+  partido.goles_visitante = goles.V;
 
   const tieneRojas = eventos.some((e) => e.tipo === "roja");
   formularios.push({
     id: `for-${partido.id}`,
-    partidoId: partido.id,
+    partido_id: partido.id,
     terna: /** @type {[string, string, string]} */ (az.mezclar(ARBITROS).slice(0, 3)),
     observaciones: tieneRojas ? "Expulsión por juego brusco grave (dato ficticio)." : "",
     eventos,
-    cargadoPor: SECRETARIO,
-    cargadoEl: `${sumarDias(dia, 2)}T19:00:00.000Z`,
+    cargado_por: SECRETARIO,
+    cargado_el: `${sumarDias(dia, 2)}T19:00:00.000Z`,
   });
 
   // Sanciones automáticas, con la misma regla que usa la app.
   for (const borrador of sancionesAutomaticas({ temporada, partido, eventos, eventosPrevios: eventosTemporada })) {
     /** @type {Sancion} */
-    const sancion = { ...borrador, id: `san-${pad(sanciones.length + 1, 4)}`, cargoId: null };
+    const sancion = { ...borrador, id: `san-${pad(sanciones.length + 1, 4)}`, cargo_id: null };
 
-    const esLaAmpliada = sancion.origen === "roja" && `${partido.id}|${sancion.equipoTemporadaId}` === ROJA_AMPLIADA;
+    const esLaAmpliada = sancion.origen === "roja" && `${partido.id}|${sancion.equipo_temporada_id}` === ROJA_AMPLIADA;
     if (esLaAmpliada) {
       sancion.fechas = 3;
       sancion.observaciones = "Ampliada por el cuerpo neutral: agresión a un rival (dato ficticio).";
@@ -293,17 +303,19 @@ for (const partido of jugados) {
       /** @type {Cargo} */
       const cargo = {
         id: `car-mul-${pad(++multas, 3)}`,
-        temporadaId: temporada.id,
+        temporada_id: temporada.id,
         concepto: "Multa por rojas",
+        unidad: sancion.unidad ?? "UYU",
         monto: sancion.monto,
-        equipoTemporadaId: sancion.equipoTemporadaId,
-        inscripcionId: null,
+        monto_restante: sancion.monto,
+        equipo_temporada_id: sancion.equipo_temporada_id,
+        inscripcion_id: null,
         origen: "multa",
-        origenId: sancion.id,
+        origen_id: sancion.id,
         fecha: dia,
         anulacion: null,
       };
-      sancion.cargoId = cargo.id;
+      sancion.cargo_id = cargo.id;
       cargos.push(cargo);
       indexarCargo(cargo);
       registrarPago(cargo, sumarDias(dia, 5));
@@ -311,7 +323,7 @@ for (const partido of jugados) {
     }
 
     sanciones.push(sancion);
-    if (sancion.jugadorId) agregar(sancionesPorJugador, sancion.jugadorId, sancion);
+    if (sancion.jugador_id) agregar(sancionesPorJugador, sancion.jugador_id, sancion);
   }
   eventosTemporada.push(...eventos);
 }
@@ -334,7 +346,9 @@ for (const dia of [...new Set(jugados.map((p) => p.dia))]) {
       observaciones: "Monto ficticio.",
       comprobante: `E-${pad(++egresos, 4)}`,
       monto: cantidad * /** @type {number} */ (porPartido),
-      cargoId: null,
+      cargo_id: null,
+      cotizacion: null,
+      monto_cancelado: null,
       anulacion: null,
     });
   }

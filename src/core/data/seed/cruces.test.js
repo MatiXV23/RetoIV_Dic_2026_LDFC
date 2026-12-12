@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { generarCruces, invertirLocalia } from "./fixture.js";
+import { fechasTodosContraTodos, generarCruces, invertirLocalia } from "./cruces.js";
 
 test("con 12 equipos hay 11 fechas de 6 partidos", () => {
   const cruces = generarCruces(12);
@@ -34,4 +34,11 @@ test("la segunda rueda invierte la localía", () => {
   const primera = generarCruces(4);
   const segunda = invertirLocalia(primera);
   assert.deepEqual(segunda[0][0], [primera[0][0][1], primera[0][0][0]]);
+});
+
+test("las fechas de todos contra todos usan el orden de los equipos y van cada 7 días", () => {
+  const fechas = fechasTodosContraTodos(["a", "b", "c", "d"], "2027-04-24");
+  assert.deepEqual(fechas.map((f) => f.dia), ["2027-04-24", "2027-05-01", "2027-05-08"]);
+  const cruces = fechas.flatMap((f) => f.partidos.map((p) => [p.local_id, p.visitante_id].sort().join("-")));
+  assert.deepEqual(cruces.sort(), ["a-b", "a-c", "a-d", "b-c", "b-d", "c-d"]);
 });

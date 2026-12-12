@@ -4,10 +4,10 @@
  * Solo tiene los resultados: no hay listas de buena fe, planillas ni formularios de ese año.
  */
 
-import { fechasDePlantilla } from "../../domain/armado-fixture.js";
 import { calcularTabla } from "../../domain/tabla-posiciones.js";
 import { crearAzar, pad } from "./azar.js";
 import { canchas } from "./canchas.js";
+import { fechasTodosContraTodos } from "./cruces.js";
 import { equipos } from "./equipos.js";
 import { temporadas } from "./temporadas.js";
 
@@ -23,28 +23,26 @@ export const temporada2025 = {
   nombre: "Temporada 2025",
   inicio: "2025-04-01",
   fin: "2025-12-14",
-  cierreListaBuenaFe: "2025-04-05",
-  diaPases: "2025-08-02",
-  inicioLiguilla: "2025-11-15",
+  dia_pases: "2025-08-02",
+  inicio_liguilla: "2025-11-15",
 };
 
 const participantes = equipos.slice(0, 10);
-const posiciones = mezclar(participantes.map((_, i) => i + 1));
+const lugares = mezclar(participantes.map((_, i) => i + 1)); // orden ficticio de los cruces de la rueda
 
 /** @type {import('../../domain/modelos.js').EquipoTemporada[]} */
 export const equiposTemporada2025 = participantes.map((e, i) => ({
   id: `et-2025-${pad(i + 1, 2)}`,
-  equipoId: e.id,
-  temporadaId: temporada2025.id,
-  posicion: posiciones[i],
+  equipo_id: e.id,
+  temporada_id: temporada2025.id,
   confirmado: true,
   estado: "activo",
 }));
 
 /** @type {import('../../domain/modelos.js').Torneo[]} */
 export const torneos2025 = [
-  { id: "tor-2025-ru", temporadaId: temporada2025.id, tipo: "rueda", nombre: "Rueda única", orden: 1 },
-  { id: "tor-2025-lg", temporadaId: temporada2025.id, tipo: "liguilla", nombre: "Liguilla", orden: 2 },
+  { id: "tor-2025-ru", temporada_id: temporada2025.id, tipo: "rueda", nombre: "Rueda única", orden: 1 },
+  { id: "tor-2025-lg", temporada_id: temporada2025.id, tipo: "liguilla", nombre: "Liguilla", orden: 2 },
 ];
 
 /** @type {import('../../domain/modelos.js').Fecha[]} */
@@ -53,34 +51,32 @@ export const fechas2025 = [];
 export const partidos2025 = [];
 
 /**
- * Carga una rueda ya jugada con la plantilla de cruces.
+ * Carga una rueda ya jugada, todos contra todos.
  * @param {string} clave  `ru` o `lg`
- * @param {string[]} equiposEnOrden  ids de EquipoTemporada, de la posición 1 en adelante
+ * @param {string[]} equiposEnOrden  ids de EquipoTemporada, en el orden de los cruces
  * @param {string} primerDia
  */
 function jugarRueda(clave, equiposEnOrden, primerDia) {
-  const plantilla = fechasDePlantilla({ posiciones: Object.fromEntries(equiposEnOrden.map((id, i) => [id, i + 1])), invertir: false, primerDia });
-  if (!plantilla.ok) throw new Error("La plantilla del seed 2025 no es válida.");
-  for (const { numero, dia, partidos } of plantilla.fechas) {
+  for (const { numero, dia, partidos } of fechasTodosContraTodos(equiposEnOrden, primerDia)) {
     const fechaId = `fec-2025-${clave}-${pad(numero, 2)}`;
-    fechas2025.push({ id: fechaId, torneoId: `tor-2025-${clave}`, numero, dia });
+    fechas2025.push({ id: fechaId, torneo_id: `tor-2025-${clave}`, numero, dia });
     const canchasDeLaFecha = mezclar(canchas);
     partidos.forEach((cruce, i) =>
       partidos2025.push({
         id: `par-2025-${clave}-${pad(numero, 2)}-${pad(i + 1, 2)}`,
-        fechaId,
+        fecha_id: fechaId,
         ...cruce,
-        canchaId: canchasDeLaFecha[i % canchas.length].id,
+        cancha_id: canchasDeLaFecha[i % canchas.length].id,
         dia,
-        ...elegir([{ horaInicio: "14:00", horaFin: "15:45" }, { horaInicio: "16:00", horaFin: "17:45" }]),
-        golesLocal: entero(0, 4),
-        golesVisitante: entero(0, 3),
+        hora_inicio: elegir(["14:00", "16:00"]),
+        goles_local: entero(0, 4),
+        goles_visitante: entero(0, 3),
         estado: "jugado",
       }),
     );
   }
 }
 
-jugarRueda("ru", [...equiposTemporada2025].sort((a, b) => (a.posicion ?? 0) - (b.posicion ?? 0)).map((et) => et.id), "2025-05-31");
+jugarRueda("ru", equiposTemporada2025.map((et, i) => ({ id: et.id, lugar: lugares[i] })).sort((a, b) => a.lugar - b.lugar).map((x) => x.id), "2025-05-31");
 const tabla = calcularTabla(equiposTemporada2025.map((et) => et.id), partidos2025, temporada2025.parametros);
-jugarRueda("lg", tabla.slice(0, 4).map((fila) => fila.equipoTemporadaId), temporada2025.inicioLiguilla);
+jugarRueda("lg", tabla.slice(0, 4).map((fila) => fila.equipo_temporada_id), temporada2025.inicio_liguilla);

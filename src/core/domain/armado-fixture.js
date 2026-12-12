@@ -1,11 +1,10 @@
 /**
  * Reglas para armar el fixture a mano: ruedas, fechas y partidos.
  * La cantidad de ruedas y de fechas se decide cada año, así que nada de eso está fijo (C-01).
- * La plantilla de todos contra todos es una ayuda opcional para cargar una rueda entera.
+ * Los cruces los sortea el cuerpo neutral fuera del sistema; acá solo se cargan.
  */
 
-import { generarCruces, invertirLocalia, sumarDias } from "./fixture.js";
-import { validarSorteo } from "./programacion.js";
+import { sumarDias } from "./fixture.js";
 
 /** @typedef {import('./modelos.js').Torneo} Torneo */
 /** @typedef {import('./modelos.js').Fecha} Fecha */
@@ -42,16 +41,16 @@ export function validarFecha({ numero }, otras) {
 
 /**
  * Dos equipos distintos, y cada uno juega una sola vez por fecha.
- * @param {{ localId: string, visitanteId: string }} datos
- * @param {Pick<Partido, 'localId' | 'visitanteId'>[]} otros  los demás partidos de la fecha
+ * @param {{ local_id: string, visitante_id: string }} datos
+ * @param {Pick<Partido, 'local_id' | 'visitante_id'>[]} otros  los demás partidos de la fecha
  * @param {(equipoTemporadaId: string) => string} nombre  para el texto del error
  * @returns {Motivo[]}
  */
-export function validarPartido({ localId, visitanteId }, otros, nombre) {
+export function validarPartido({ local_id: localId, visitante_id: visitanteId }, otros, nombre) {
   if (!localId || !visitanteId) return [{ codigo: "sin-equipos", texto: "Elegí el local y el visitante." }];
   if (localId === visitanteId) return [{ codigo: "mismo-equipo", texto: "El local y el visitante tienen que ser equipos distintos." }];
   return [localId, visitanteId]
-    .filter((id) => otros.some((p) => p.localId === id || p.visitanteId === id))
+    .filter((id) => otros.some((p) => p.local_id === id || p.visitante_id === id))
     .map((id) => ({ codigo: "ya-juega", texto: `${nombre(id)} ya tiene un partido en esta fecha.` }));
 }
 
@@ -69,35 +68,6 @@ export function impedimentoParaQuitar(partidos, conLegajo) {
   return {
     codigo: "con-datos",
     texto: `Tiene ${cantidad === 1 ? "1 partido jugado o con planilla cargada" : `${cantidad} partidos jugados o con planilla cargada`}.`,
-  };
-}
-
-/**
- * Arma una rueda de todos contra todos con la plantilla de cruces. TODO(C-02): plantilla estándar.
- * @param {Object} datos
- * @param {Record<string, number>} datos.posiciones  equipoTemporadaId → posición, solo de los equipos que juegan
- * @param {boolean} datos.invertir  invierte la localía (por ejemplo, para una segunda rueda)
- * @param {string | null} datos.primerDia  día de la fecha 1; las demás van cada 7 días. null: sin día
- * @returns {{ ok: true, fechas: { numero: number, dia: string | null, partidos: { localId: string, visitanteId: string }[] }[] } | { ok: false, errores: Motivo[] }}
- */
-export function fechasDePlantilla({ posiciones, invertir, primerDia }) {
-  const cantidad = Object.keys(posiciones).length;
-  if (cantidad < 2) return { ok: false, errores: [{ codigo: "pocos-equipos", texto: "Elegí la posición de 2 equipos o más." }] };
-  const errores = validarSorteo(posiciones);
-  if (errores.length) return { ok: false, errores };
-
-  const equipo = new Map(Object.entries(posiciones).map(([id, posicion]) => [posicion, id]));
-  const cruces = generarCruces(cantidad);
-  return {
-    ok: true,
-    fechas: (invertir ? invertirLocalia(cruces) : cruces).map((partidos, i) => ({
-      numero: i + 1,
-      dia: primerDia ? sumarDias(primerDia, i * DIAS_ENTRE_FECHAS) : null,
-      partidos: partidos.map(([local, visitante]) => ({
-        localId: /** @type {string} */ (equipo.get(local)),
-        visitanteId: /** @type {string} */ (equipo.get(visitante)),
-      })),
-    })),
   };
 }
 

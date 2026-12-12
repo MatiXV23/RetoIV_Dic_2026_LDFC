@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import { armarFixturePublico } from "./fixture-publico.js";
 
 const equipo = (n) => ({ id: `et-${n}`, deuda: 900, equipo: { id: `eq-${n}`, nombre: `Equipo ${n}`, iniciales: `E${n}`, escudo: null, delegado: "Privado" } });
-const partido = (id, fechaId, datos = {}) => ({ id, fechaId, localId: "et-1", visitanteId: "et-2", canchaId: "can-1", dia: "2026-05-02", horaInicio: "14:00", horaFin: "15:45", golesLocal: null, golesVisitante: null, estado: "programado", ...datos });
+const partido = (id, fechaId, datos = {}) => ({ id, fecha_id: fechaId, local_id: "et-1", visitante_id: "et-2", cancha_id: "can-1", dia: "2026-05-02", hora_inicio: "14:00", goles_local: null, goles_visitante: null, estado: "programado", ...datos });
 const base = /** @type {any} */ ({
   torneos: [{ id: "t-2", nombre: "Clausura", orden: 2 }, { id: "t-1", nombre: "Apertura", orden: 1 }, { id: "t-3", nombre: "Liguilla", orden: 3 }],
-  fechas: [{ id: "f-2", torneoId: "t-1", numero: 2, dia: null }, { id: "f-1", torneoId: "t-1", numero: 1, dia: "2026-05-02" }, { id: "f-3", torneoId: "t-2", numero: 1, dia: null }],
-  partidos: [partido("p-1", "f-1", { estado: "jugado", golesLocal: 2, golesVisitante: 1, observacionInterna: "No fijado por deuda" }), partido("p-2", "f-2"), partido("p-3", "f-3", { estado: "sin-programar" })],
+  fechas: [{ id: "f-2", torneo_id: "t-1", numero: 2, dia: null }, { id: "f-1", torneo_id: "t-1", numero: 1, dia: "2026-05-02" }, { id: "f-3", torneo_id: "t-2", numero: 1, dia: null }],
+  partidos: [partido("p-1", "f-1", { estado: "jugado", goles_local: 2, goles_visitante: 1, observacionInterna: "No fijado por deuda" }), partido("p-2", "f-2"), partido("p-3", "f-3", { estado: "sin-programar" })],
   equipos: [equipo(1), equipo(2)],
   canchas: [{ id: "can-1", nombre: "Cancha 1" }],
 });
@@ -39,7 +39,7 @@ test("encuentra la próxima fecha y la última con resultados", () => {
 });
 
 test("un partido suspendido no muestra día ni resultado", () => {
-  const { ruedas } = armarFixturePublico({ ...base, partidos: [partido("p-1", "f-1", { estado: "suspendido", golesLocal: 1, golesVisitante: 0 })] });
+  const { ruedas } = armarFixturePublico({ ...base, partidos: [partido("p-1", "f-1", { estado: "suspendido", goles_local: 1, goles_visitante: 0 })] });
   const [p] = ruedas[0].fechas[0].partidos;
   assert.deepEqual([p.estado, p.dia, p.hora, p.cancha, p.resultado], ["suspendido", null, null, null, null]);
 });

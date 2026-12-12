@@ -22,29 +22,28 @@ const CRUCES = [
   [[1, 2], [6, 3], [4, 5]],
 ];
 
-const fechasClausura = new Set(fechas.filter((f) => f.torneoId === "tor-2026-r2").map((f) => f.id));
+const fechasClausura = new Set(fechas.filter((f) => f.torneo_id === "tor-2026-r2").map((f) => f.id));
 const tablaClausura = calcularTabla(
   equiposTemporada.map((et) => et.id),
-  partidos.filter((p) => fechasClausura.has(p.fechaId)),
+  partidos.filter((p) => fechasClausura.has(p.fecha_id)),
   temporadas[0].parametros,
 );
-const equipoEnPuesto = (/** @type {number} */ puesto) => tablaClausura[puesto - 1].equipoTemporadaId;
+const equipoEnPuesto = (/** @type {number} */ puesto) => tablaClausura[puesto - 1].equipo_temporada_id;
 
 /** @type {import('../../domain/modelos.js').Partido[]} */
 export const partidosLiguilla = fechas
-  .filter((f) => f.torneoId === "tor-2026-lg")
+  .filter((f) => f.torneo_id === "tor-2026-lg")
   .flatMap((fecha) =>
     CRUCES[fecha.numero - 1].map(([local, visitante], i) => ({
       id: `par-lg-${pad(fecha.numero, 2)}-${pad(i + 1, 2)}`,
-      fechaId: fecha.id,
-      localId: equipoEnPuesto(local),
-      visitanteId: equipoEnPuesto(visitante),
-      canchaId: null,
+      fecha_id: fecha.id,
+      local_id: equipoEnPuesto(local),
+      visitante_id: equipoEnPuesto(visitante),
+      cancha_id: null,
       dia: null,
-      horaInicio: null,
-      horaFin: null,
-      golesLocal: null,
-      golesVisitante: null,
+      hora_inicio: null,
+      goles_local: null,
+      goles_visitante: null,
       estado: "sin-programar",
     })),
   );

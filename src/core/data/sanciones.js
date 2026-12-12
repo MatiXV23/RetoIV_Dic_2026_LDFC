@@ -11,7 +11,7 @@ import { crearCargo } from "./contabilidad.js";
  */
 export async function sancionesDeTemporada(temporadaId) {
   const sanciones = await listar("sanciones");
-  return sanciones.filter((s) => s.temporadaId === temporadaId).sort((a, b) => b.fecha.localeCompare(a.fecha));
+  return sanciones.filter((s) => s.temporada_id === temporadaId).sort((a, b) => b.fecha.localeCompare(a.fecha));
 }
 
 /**
@@ -20,40 +20,41 @@ export async function sancionesDeTemporada(temporadaId) {
  */
 export async function sancionesDeJugador(jugadorId) {
   const sanciones = await listar("sanciones");
-  return sanciones.filter((s) => s.jugadorId === jugadorId).sort((a, b) => b.fecha.localeCompare(a.fecha));
+  return sanciones.filter((s) => s.jugador_id === jugadorId).sort((a, b) => b.fecha.localeCompare(a.fecha));
 }
 
 /**
  * Guarda una sanción. Si es una multa, genera también su cargo al equipo.
- * @param {Omit<Sancion, 'id' | 'cargoId'>} borrador
+ * @param {Omit<Sancion, 'id' | 'cargo_id'>} borrador
  * @returns {Promise<Sancion>}
  */
 export async function crearSancion(borrador) {
-  const sancion = await crear("sanciones", { ...borrador, cargoId: null, anulacion: null });
+  const sancion = await crear("sanciones", { ...borrador, cargo_id: null, anulacion: null });
   if (sancion.tipo !== "multa" || sancion.monto <= 0) return sancion;
 
   const cargo = await crearCargo({
-    temporadaId: sancion.temporadaId,
+    temporada_id: sancion.temporada_id,
     concepto: sancion.origen === "multa-rojas" ? "Multa por expulsados" : sancion.motivo ? `Multa: ${sancion.motivo}` : "Multa",
+    unidad: sancion.unidad ?? "UYU",
     monto: sancion.monto,
-    equipoTemporadaId: sancion.equipoTemporadaId,
-    inscripcionId: null,
+    equipo_temporada_id: sancion.equipo_temporada_id,
+    inscripcion_id: null,
     origen: "multa",
-    origenId: sancion.id,
+    origen_id: sancion.id,
     fecha: sancion.fecha,
   });
-  return actualizar("sanciones", sancion.id, { cargoId: cargo.id });
+  return actualizar("sanciones", sancion.id, { cargo_id: cargo.id });
 }
 
 /**
  * Registra el fallo del Tribunal de Penas sobre una suspensión: la pena definitiva en fechas, el artículo
  * y el motivo. La pena automática de la roja se reemplaza por la del fallo (estatuto, art. 46, 47 y 71).
  * @param {string} id
- * @param {{ fechas: number, articulo: string | null, motivo: string | null, falloEl: string, observaciones: string }} fallo
+ * @param {{ fechas: number, articulo: string | null, motivo: string | null, fallo_el: string, observaciones: string }} fallo
  * @returns {Promise<Sancion>}
  */
-export function registrarFallo(id, { fechas, articulo, motivo, falloEl, observaciones }) {
-  return actualizar("sanciones", id, { fechas, articulo, motivo, falloEl, observaciones });
+export function registrarFallo(id, { fechas, articulo, motivo, fallo_el: falloEl, observaciones }) {
+  return actualizar("sanciones", id, { fechas, articulo, motivo, fallo_el: falloEl, observaciones });
 }
 
 /**
@@ -63,6 +64,6 @@ export function registrarFallo(id, { fechas, articulo, motivo, falloEl, observac
  */
 export async function anularSancion(id, anulacion) {
   const sancion = await anular("sanciones", id, anulacion);
-  if (sancion.cargoId) await anular("cargos", sancion.cargoId, anulacion);
+  if (sancion.cargo_id) await anular("cargos", sancion.cargo_id, anulacion);
   return sancion;
 }

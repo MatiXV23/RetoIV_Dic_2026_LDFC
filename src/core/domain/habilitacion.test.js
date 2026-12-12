@@ -6,18 +6,18 @@ import { calcularHabilitacion, habilitacionEquipo } from "./habilitacion.js";
 function inscripcion(datos = {}) {
   return {
     id: "ins-1",
-    jugadorId: "jug-1",
-    equipoTemporadaId: "et-1",
-    numero: 10,
+    jugador_id: "jug-1",
+    equipo_temporada_id: "et-1",
+    numero_lbf: 10,
     cupo: "primera",
     fecha: "2026-04-01",
-    cedulaValidadaEl: "2026-04-02",
-    fotoValidadaEl: "2026-04-02",
-    firmaValidadaEl: "2026-04-02",
-    penaOfi: false,
-    descartadoDesde: null,
+    cedula_validada_el: "2026-04-02",
+    foto_validada_el: "2026-04-02",
+    firma_validada_el: "2026-04-02",
+    pena_ofi: false,
+    descartado_desde: null,
     baja: null,
-    cargadaPor: "usr-1",
+    cargada_por: "usr-1",
     anulacion: null,
     ...datos,
   };
@@ -27,13 +27,13 @@ function inscripcion(datos = {}) {
 function cargo(datos = {}) {
   return {
     id: "car-1",
-    temporadaId: "tem-2026",
+    temporada_id: "tem-2026",
     concepto: "Inscripción",
     monto: 450,
-    equipoTemporadaId: "et-1",
-    inscripcionId: "ins-1",
+    equipo_temporada_id: "et-1",
+    inscripcion_id: "ins-1",
     origen: "inscripcion",
-    origenId: "ins-1",
+    origen_id: "ins-1",
     fecha: "2026-04-01",
     anulacion: null,
     ...datos,
@@ -52,7 +52,7 @@ function pago(cargoId, fecha, monto) {
     observaciones: "",
     comprobante: "",
     monto,
-    cargoId,
+    cargo_id: cargoId,
     anulacion: null,
   };
 }
@@ -61,15 +61,14 @@ function pago(cargoId, fecha, monto) {
 function partido(dia, estado = "jugado") {
   return {
     id: `par-${dia}`,
-    fechaId: "f",
-    localId: "et-1",
-    visitanteId: "et-2",
-    canchaId: null,
+    fecha_id: "f",
+    local_id: "et-1",
+    visitante_id: "et-2",
+    cancha_id: null,
     dia,
-    horaInicio: null,
-    horaFin: null,
-    golesLocal: 1,
-    golesVisitante: 0,
+    hora_inicio: null,
+    goles_local: 1,
+    goles_visitante: 0,
     estado,
   };
 }
@@ -107,7 +106,7 @@ test("una inscripción posterior al partido no habilita ese partido", () => {
 });
 
 test("dado de baja por pase no juega con el equipo de origen", () => {
-  const baja = { fecha: "2026-07-04", motivo: "pase", paseId: "pas-1" };
+  const baja = { fecha: "2026-07-04", motivo: "pase", pase_id: "pas-1" };
   assert.equal(calcularHabilitacion(datos({ inscripcion: inscripcion({ baja }) }), "2026-06-27").habilitado, true);
   const h = calcularHabilitacion(datos({ inscripcion: inscripcion({ baja }) }), "2026-07-11");
   assert.deepEqual(codigos(h), ["baja"]);
@@ -115,7 +114,7 @@ test("dado de baja por pase no juega con el equipo de origen", () => {
 
 test("falta de firma, foto o cédula: cada una es un motivo", () => {
   const h = calcularHabilitacion(
-    datos({ inscripcion: inscripcion({ firmaValidadaEl: null, fotoValidadaEl: null, cedulaValidadaEl: null }) }),
+    datos({ inscripcion: inscripcion({ firma_validada_el: null, foto_validada_el: null, cedula_validada_el: null }) }),
     "2026-05-02",
   );
   assert.deepEqual(codigos(h), ["falta-cedula", "falta-foto", "falta-firma"]);
@@ -123,7 +122,7 @@ test("falta de firma, foto o cédula: cada una es un motivo", () => {
 });
 
 test("la documentación validada después del partido no lo habilita para ese partido", () => {
-  const h = calcularHabilitacion(datos({ inscripcion: inscripcion({ firmaValidadaEl: "2026-05-10" }) }), "2026-05-02");
+  const h = calcularHabilitacion(datos({ inscripcion: inscripcion({ firma_validada_el: "2026-05-10" }) }), "2026-05-02");
   assert.deepEqual(codigos(h), ["falta-firma"]);
 });
 
@@ -131,18 +130,18 @@ test("con una suspensión pendiente no está habilitado y dice cuántas fechas l
   /** @type {import('./modelos.js').Sancion} */
   const sancion = {
     id: "san-1",
-    temporadaId: "tem-2026",
+    temporada_id: "tem-2026",
     tipo: "suspension",
     origen: "roja",
-    jugadorId: "jug-1",
-    inscripcionId: "ins-1",
-    equipoTemporadaId: "et-1",
+    jugador_id: "jug-1",
+    inscripcion_id: "ins-1",
+    equipo_temporada_id: "et-1",
     fechas: 3,
     monto: 0,
-    partidoId: "par-2026-05-02",
+    partido_id: "par-2026-05-02",
     fecha: "2026-05-02",
     observaciones: "",
-    cargoId: null,
+    cargo_id: null,
     anulacion: null,
   };
   const partidosEquipo = [partido("2026-05-02"), partido("2026-05-09"), partido("2026-05-16", "programado")];
@@ -152,7 +151,7 @@ test("con una suspensión pendiente no está habilitado y dice cuántas fechas l
 });
 
 test("descartado por jugar en la liga oficial desde una fecha", () => {
-  const ins = inscripcion({ descartadoDesde: "2026-09-12" });
+  const ins = inscripcion({ descartado_desde: "2026-09-12" });
   assert.equal(calcularHabilitacion(datos({ inscripcion: ins }), "2026-09-05").habilitado, true);
   assert.deepEqual(codigos(calcularHabilitacion(datos({ inscripcion: ins }), "2026-09-19")), ["descartado"]);
 });
@@ -170,7 +169,7 @@ test("el pago habilita desde el día en que se registró", () => {
 });
 
 test("una multa impaga del equipo inhabilita a todos sus jugadores", () => {
-  const multa = cargo({ id: "car-m", concepto: "Multa por rojas", monto: 3600, inscripcionId: null, origen: "multa", fecha: "2026-06-06" });
+  const multa = cargo({ id: "car-m", concepto: "Multa por rojas", monto: 3600, inscripcion_id: null, origen: "multa", fecha: "2026-06-06" });
   const h = calcularHabilitacion(datos({ cargosEquipo: [multa] }), "2026-06-13");
   assert.equal(h.habilitado, false);
   assert.deepEqual(codigos(h), ["deuda-equipo"]);
@@ -181,14 +180,14 @@ test("una multa impaga del equipo inhabilita a todos sus jugadores", () => {
 });
 
 test("acumula todos los motivos a la vez", () => {
-  const h = calcularHabilitacion(datos({ inscripcion: inscripcion({ firmaValidadaEl: null }), movimientos: [] }), "2026-05-02");
+  const h = calcularHabilitacion(datos({ inscripcion: inscripcion({ firma_validada_el: null }), movimientos: [] }), "2026-05-02");
   assert.deepEqual(codigos(h), ["falta-firma", "deuda-jugador"]);
 });
 
 test("calcula avisos si se le pasan los eventos", () => {
-  const evento = { tipo: "amarilla", jugadorId: "jug-1", inscripcionId: "ins-1", equipoTemporadaId: "et-1", minuto: null };
+  const evento = { tipo: "amarilla", jugador_id: "jug-1", inscripcion_id: "ins-1", equipo_temporada_id: "et-1", minuto: null };
   const h = calcularHabilitacion(
-    datos({ paraAvisos: { eventosTemporada: [evento, evento, evento, evento], parametros: { amarillasPorFecha: 5 } } }),
+    datos({ paraAvisos: { eventosTemporada: [evento, evento, evento, evento], parametros: { amarillas_por_fecha: 5 } } }),
     "2026-05-02",
   );
   assert.equal(h.habilitado, true);

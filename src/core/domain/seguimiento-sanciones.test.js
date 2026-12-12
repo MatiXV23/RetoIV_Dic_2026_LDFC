@@ -6,15 +6,14 @@ import { seguimientoSuspension } from "./seguimiento-sanciones.js";
 function partido(dia, estado = "jugado") {
   return {
     id: `par-${dia}`,
-    fechaId: "f",
-    localId: "et-1",
-    visitanteId: "et-2",
-    canchaId: null,
+    fecha_id: "f",
+    local_id: "et-1",
+    visitante_id: "et-2",
+    cancha_id: null,
     dia,
-    horaInicio: null,
-    horaFin: null,
-    golesLocal: null,
-    golesVisitante: null,
+    hora_inicio: null,
+    goles_local: null,
+    goles_visitante: null,
     estado,
   };
 }
@@ -23,18 +22,18 @@ function partido(dia, estado = "jugado") {
 function suspension(datos = {}) {
   return {
     id: "san-1",
-    temporadaId: "tem-2026",
+    temporada_id: "tem-2026",
     tipo: "suspension",
     origen: "roja",
-    jugadorId: "jug-1",
-    inscripcionId: "ins-1",
-    equipoTemporadaId: "et-1",
+    jugador_id: "jug-1",
+    inscripcion_id: "ins-1",
+    equipo_temporada_id: "et-1",
     fechas: 3,
     monto: 0,
-    partidoId: "par-2026-05-02",
+    partido_id: "par-2026-05-02",
     fecha: "2026-05-02",
     observaciones: "",
-    cargoId: null,
+    cargo_id: null,
     anulacion: null,
     ...datos,
   };

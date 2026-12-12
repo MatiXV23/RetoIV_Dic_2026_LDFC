@@ -22,7 +22,6 @@ import { alerta } from "../../shared/ui/alerta.js";
 import { boton } from "../../shared/ui/boton.js";
 import { campo } from "../../shared/ui/campo.js";
 import { abrirDialogo, confirmar } from "../../shared/ui/dialogo.js";
-import { escudo } from "../../shared/ui/escudo.js";
 import { estado } from "../../shared/ui/estado.js";
 import { filaPartido, listaPartidos } from "../../shared/ui/partido.js";
 import { plegable } from "../../shared/ui/plegable.js";
@@ -38,7 +37,6 @@ import { vacio } from "../../shared/ui/vacio.js";
 /** @typedef {import('../../core/data/equipos.js').EquipoEnTemporada} EquipoEnTemporada */
 
 /** Duración por defecto de un partido al programarlo. TODO(C-02): confirmar con la liga. */
-const HORA_FIN_POR_DEFECTO = "15:45";
 
 /**
  * @param {HTMLElement} contenedor
@@ -81,7 +79,7 @@ export async function render(contenedor, _params) {
     partidos = listaPartidos.sort((a, b) => a.id.localeCompare(b.id));
     equipos = new Map(listaEquipos.map((et) => [et.id, et]));
     canchas = listaCanchas;
-    miEquipoTemporadaId = listaEquipos.find((et) => et.equipoId === miEquipoId)?.id ?? "";
+    miEquipoTemporadaId = listaEquipos.find((et) => et.equipo_id === miEquipoId)?.id ?? "";
   }
 
   /** La primera fecha (en orden de torneo y número) con partidos por jugar. */
@@ -89,18 +87,19 @@ export async function render(contenedor, _params) {
     const orden = new Map(torneos.map((t) => [t.id, t.orden]));
     return (
       [...fechas]
-        .sort((a, b) => (orden.get(a.torneoId) ?? 0) - (orden.get(b.torneoId) ?? 0) || a.numero - b.numero)
-        .find((f) => partidos.some((p) => p.fechaId === f.id && (p.estado === "programado" || p.estado === "sin-programar"))) ?? null
+        .sort((a, b) => (orden.get(a.torneo_id) ?? 0) - (orden.get(b.torneo_id) ?? 0) || a.numero - b.numero)
+        .find((f) => partidos.some((p) => p.fecha_id === f.id && (p.estado === "programado" || p.estado === "sin-programar"))) ?? null
     );
   }
 
   const nombreCancha = (/** @type {string | null} */ id) => canchas.find((c) => c.id === id)?.nombre ?? "";
-  const esPropio = (/** @type {Partido} */ p) => !!miEquipoTemporadaId && (p.localId === miEquipoTemporadaId || p.visitanteId === miEquipoTemporadaId);
+  const esPropio = (/** @type {Partido} */ p) => !!miEquipoTemporadaId && (p.local_id === miEquipoTemporadaId || p.visitante_id === miEquipoTemporadaId);
 
   // ---------- Fixture ----------
 
   /**
-   * Lo que va debajo del cruce. El día solo se repite si el partido se juega otro día que su fecha.
+   * Lo que va debajo del cruce. El día solo se repite si el partido se juega otro día que su fecha;
+   * la hora ya está en el centro.
    * @param {Partido} p
    * @param {Fecha} f
    */
@@ -108,9 +107,7 @@ export async function render(contenedor, _params) {
     if (p.estado === "suspendido") return estado("anulada", "Suspendido");
     if (p.estado === "sin-programar") return estado("pendiente", "Sin programar");
     const otroDia = p.dia && p.dia !== f.dia ? formatearFechaCorta(p.dia) : "";
-    const cancha = nombreCancha(p.canchaId);
-    const horario = p.estado === "programado" ? `${p.horaInicio} a ${p.horaFin}` : "";
-    return [otroDia, cancha, horario].filter(Boolean).join(" · ");
+    return [otroDia, nombreCancha(p.cancha_id)].filter(Boolean).join(" · ");
   }
 
   /**
@@ -118,14 +115,14 @@ export async function render(contenedor, _params) {
    * @param {Fecha} f
    */
   function filaDePartido(p, f) {
-    const local = equipos.get(p.localId)?.equipo;
-    const visitante = equipos.get(p.visitanteId)?.equipo;
+    const local = equipos.get(p.local_id)?.equipo;
+    const visitante = equipos.get(p.visitante_id)?.equipo;
     if (!local || !visitante) return "";
     const jugado = p.estado === "jugado";
     return filaPartido({
       local,
       visitante,
-      centro: jugado ? `${p.golesLocal} – ${p.golesVisitante}` : p.estado === "programado" ? (p.horaInicio ?? "vs") : "vs",
+      centro: jugado ? `${p.goles_local} – ${p.goles_visitante}` : p.estado === "programado" ? (p.hora_inicio ?? "vs") : "vs",
       esResultado: jugado,
       detalle: detallePartido(p, f),
       href: enlace("partidos", p.id),
@@ -145,7 +142,7 @@ export async function render(contenedor, _params) {
   function bloqueFecha(f, proximaId) {
     const esProxima = f.id === proximaId;
     const delaFecha = partidos
-      .filter((p) => p.fechaId === f.id && (!soloMiEquipo || esPropio(p)))
+      .filter((p) => p.fecha_id === f.id && (!soloMiEquipo || esPropio(p)))
       // En la fecha próxima, el delegado ve primero el partido de su equipo.
       .sort((a, b) => (esProxima ? Number(esPropio(b)) - Number(esPropio(a)) : 0));
     if (!delaFecha.length) return "";
@@ -163,31 +160,11 @@ export async function render(contenedor, _params) {
     });
   }
 
-  /** Posiciones del sorteo, solo para consultar: se cargan al armar una rueda con la plantilla, en Temporada. */
-  function seccionSorteo() {
-    const lista = [...equipos.values()].filter((et) => et.posicion !== null).sort((a, b) => (a.posicion ?? 0) - (b.posicion ?? 0));
-    if (!lista.length) return "";
-    return plegable({
-      titulo: "Sorteo de posiciones",
-      conAire: true,
-      contenido: html`<p class="l-pagina__subtitulo">Es la posición que le tocó a cada equipo en el lanzamiento de la temporada.</p>
-        <ol class="f-inicio__posiciones" role="list">
-          ${lista.map(
-            (et) => html`<li class="f-inicio__posicion">
-              <span class="f-inicio__posicion-numero">${et.posicion}</span>
-              ${escudo(et.equipo)}
-              <span class="f-inicio__posicion-nombre">${et.equipo.nombre}</span>
-            </li>`,
-          )}
-        </ol>`,
-    });
-  }
-
   function pintarTodo() {
     const proxima = fechaProxima();
-    if (!torneoId) torneoId = proxima?.torneoId ?? torneos.find((t) => t.tipo !== "liguilla")?.id ?? torneos[0]?.id ?? "";
+    if (!torneoId) torneoId = proxima?.torneo_id ?? torneos.find((t) => t.tipo !== "liguilla")?.id ?? torneos[0]?.id ?? "";
     // Una fecha sin partidos cargados todavía no dice nada: no se muestra.
-    const fechasTorneo = fechas.filter((f) => f.torneoId === torneoId && partidos.some((p) => p.fechaId === f.id));
+    const fechasTorneo = fechas.filter((f) => f.torneo_id === torneoId && partidos.some((p) => p.fecha_id === f.id));
 
     let contenido;
     if (!fechasTorneo.length) {
@@ -233,7 +210,6 @@ export async function render(contenedor, _params) {
           </div>
 
           ${contenido}
-          ${seccionSorteo()}
         </section>
       </section>`,
     );
@@ -258,12 +234,11 @@ export async function render(contenedor, _params) {
   function abrirProgramacion(partidoId) {
     const p = partidos.find((x) => x.id === partidoId);
     if (!p) return;
-    const fecha = fechas.find((f) => f.id === p.fechaId);
-    const local = equipos.get(p.localId)?.equipo.nombre ?? "";
-    const visitante = equipos.get(p.visitanteId)?.equipo.nombre ?? "";
+    const fecha = fechas.find((f) => f.id === p.fecha_id);
+    const local = equipos.get(p.local_id)?.equipo.nombre ?? "";
+    const visitante = equipos.get(p.visitante_id)?.equipo.nombre ?? "";
     const dia = p.dia ?? fecha?.dia ?? "";
-    const inicio = p.horaInicio ?? HORARIO_DESDE;
-    const fin = p.horaFin ?? HORA_FIN_POR_DEFECTO;
+    const inicio = p.hora_inicio ?? HORARIO_DESDE;
 
     const { dialogo, cerrar } = abrirDialogo({
       titulo: `Programar ${local} vs ${visitante}`,
@@ -272,9 +247,9 @@ export async function render(contenedor, _params) {
         ${campo({
           id: "prog-cancha",
           etiqueta: "Cancha",
-          control: html`<select class="ui-campo__control" id="prog-cancha" name="canchaId" required>
+          control: html`<select class="ui-campo__control" id="prog-cancha" name="cancha_id" required>
             <option value="">Elegí una cancha</option>
-            ${canchas.map((c) => html`<option value="${c.id}" ${c.id === p.canchaId ? "selected" : ""}>${c.nombre}</option>`)}
+            ${canchas.map((c) => html`<option value="${c.id}" ${c.id === p.cancha_id ? "selected" : ""}>${c.nombre}</option>`)}
           </select>`,
         })}
         ${campo({
@@ -282,18 +257,11 @@ export async function render(contenedor, _params) {
           etiqueta: "Día",
           control: html`<input class="ui-campo__control" id="prog-dia" name="dia" type="date" value="${dia}" required>`,
         })}
-        <div class="f-inicio__horas">
-          ${campo({
-            id: "prog-inicio",
-            etiqueta: "Empieza",
-            control: html`<input class="ui-campo__control" id="prog-inicio" name="horaInicio" type="time" min="${HORARIO_DESDE}" max="${HORARIO_HASTA}" step="900" value="${inicio}" required>`,
-          })}
-          ${campo({
-            id: "prog-fin",
-            etiqueta: "Termina",
-            control: html`<input class="ui-campo__control" id="prog-fin" name="horaFin" type="time" min="${HORARIO_DESDE}" max="${HORARIO_HASTA}" step="900" value="${fin}" required>`,
-          })}
-        </div>
+        ${campo({
+          id: "prog-inicio",
+          etiqueta: "Hora",
+          control: html`<input class="ui-campo__control" id="prog-inicio" name="hora_inicio" type="time" min="${HORARIO_DESDE}" max="${HORARIO_HASTA}" step="900" value="${inicio}" required>`,
+        })}
         <p class="l-pagina__subtitulo">Los partidos se juegan entre las ${HORARIO_DESDE} y las ${HORARIO_HASTA}.</p>
         <div class="ui-dialogo__acciones">
           ${boton({ texto: "Cancelar", variante: "secundario", accion: "cerrar-dialogo" })}
@@ -316,10 +284,9 @@ export async function render(contenedor, _params) {
       evento.preventDefault();
       const datos = new FormData(form);
       const resultado = await programarPartido(partidoId, {
-        canchaId: String(datos.get("canchaId") ?? ""),
+        cancha_id: String(datos.get("cancha_id") ?? ""),
         dia: String(datos.get("dia") ?? ""),
-        horaInicio: String(datos.get("horaInicio") ?? ""),
-        horaFin: String(datos.get("horaFin") ?? ""),
+        hora_inicio: String(datos.get("hora_inicio") ?? ""),
       });
       if (!resultado.ok) {
         mostrarErrores(zona, resultado.errores);
@@ -339,7 +306,7 @@ export async function render(contenedor, _params) {
     const valor = objetivo.getAttribute("data-valor") ?? "";
 
     if (accion === "torneo") {
-      torneoId = valor;
+      torneo_id: torneoId = valor;
       pintarTodo();
     }
 
@@ -350,8 +317,8 @@ export async function render(contenedor, _params) {
   async function suspender(valor) {
     const p = partidos.find((x) => x.id === valor);
     if (!p) return;
-    const local = equipos.get(p.localId)?.equipo.nombre ?? "";
-    const visitante = equipos.get(p.visitanteId)?.equipo.nombre ?? "";
+    const local = equipos.get(p.local_id)?.equipo.nombre ?? "";
+    const visitante = equipos.get(p.visitante_id)?.equipo.nombre ?? "";
     const ok = await confirmar({
       titulo: "¿Suspender el partido?",
       texto: `${local} vs ${visitante} queda como suspendido. No cuenta como fecha cumplida de sanciones y lo podés reprogramar después.`,

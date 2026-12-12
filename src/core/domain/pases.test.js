@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cargosDePase, enCondicionDePase, periodoDePases, tipoDePase, validarPase } from "./pases.js";
+import { cargosDePase, enCondicionDePase, periodoDePases, tipoDePase, validarMontosCobro, validarPase } from "./pases.js";
 
 /** @type {import('./modelos.js').Temporada} */
 const temporada = {
@@ -9,35 +9,34 @@ const temporada = {
   nombre: "Temporada 2026",
   inicio: "2026-04-01",
   fin: "2026-12-20",
-  cierreListaBuenaFe: "2026-04-04",
-  diaPases: "2026-08-01",
-  inicioLiguilla: "2026-12-19",
-  parametros: /** @type {any} */ ({ montoInscripcion: 450, montoPase: 450, montoPaseEspecial: 900, pasesEspecialesPorEquipo: 3 }),
+  dia_pases: "2026-08-01",
+  inicio_liguilla: "2026-12-19",
+  parametros: /** @type {any} */ ({ monto_inscripcion: 450, monto_pase: 450, monto_pase_especial: 900, pases_especiales_por_equipo: 3 }),
 };
 
 /** @returns {import('./modelos.js').Inscripcion} */
 function inscripcion(datos = {}) {
   return {
     id: "ins-1",
-    jugadorId: "jug-1",
-    equipoTemporadaId: "et-1",
-    numero: 10,
+    jugador_id: "jug-1",
+    equipo_temporada_id: "et-1",
+    numero_lbf: 10,
     cupo: null,
     fecha: "2026-04-01",
-    cedulaValidadaEl: null,
-    fotoValidadaEl: null,
-    firmaValidadaEl: null,
-    penaOfi: false,
-    descartadoDesde: null,
+    cedula_validada_el: null,
+    foto_validada_el: null,
+    firma_validada_el: null,
+    pena_ofi: false,
+    descartado_desde: null,
     baja: null,
-    cargadaPor: "usr-1",
+    cargada_por: "usr-1",
     anulacion: null,
     ...datos,
   };
 }
 
 const cupos = { primera: { usados: 3, tope: 3 }, oriundo: { usados: 0, tope: 3 }, juvenil: { usados: 0, tope: 3 } };
-const base = { temporada, cupo: null, cupos, pasesEspeciales: 0, jugadorId: "jug-1", equipoDestinoId: "et-2" };
+const base = { temporada, cupo: null, cupos, pasesEspeciales: 0, jugador_id: "jug-1", equipoDestinoId: "et-2" };
 
 test("tipoDePase: entre temporadas antes del inicio, día de pases ese día, cerrado el resto", () => {
   assert.equal(tipoDePase(temporada, "2026-03-15"), "entre-temporadas");
@@ -77,7 +76,7 @@ test("validarPase: un descartado por la liga oficial no puede pasar", () => {
   const errores = validarPase({
     ...base,
     fecha: "2026-08-01",
-    inscripcionesTemporada: [inscripcion({ descartadoDesde: "2026-07-20" })],
+    inscripcionesTemporada: [inscripcion({ descartado_desde: "2026-07-20" })],
   });
   assert.deepEqual(errores.map((e) => e.codigo), ["descartado"]);
 });
@@ -111,8 +110,19 @@ test("cargosDePase: entre temporadas se suma a la inscripción; el día de pases
 });
 
 test("enCondicionDePase: cuenta el último equipo de la temporada anterior (art. 20)", () => {
-  const listas = [{ fecha: "2025-08-02", equipoId: "eq-2" }, { fecha: "2025-03-10", equipoId: "eq-1" }];
+  const listas = [{ fecha: "2025-08-02", equipo_id: "eq-2" }, { fecha: "2025-03-10", equipo_id: "eq-1" }];
   assert.equal(enCondicionDePase(listas, "eq-1"), true);
   assert.equal(enCondicionDePase(listas, "eq-2"), false);
   assert.equal(enCondicionDePase([], "eq-1"), false);
+});
+
+test("cargosDePase: usa los montos que fija el cuerpo neutral y un 0 no genera cargo", () => {
+  assert.deepEqual(cargosDePase("entre-temporadas", temporada.parametros, { inscripcion: 500, pase: 0 }).map((c) => [c.concepto, c.monto]), [["Inscripción", 500]]);
+  assert.deepEqual(cargosDePase("dia-de-pases", temporada.parametros, { pase: 1000 }).map((c) => [c.concepto, c.monto]), [["Pase", 1000]]);
+});
+
+test("validarMontosCobro: acepta 0 o más y rechaza negativos o montos ilegibles", () => {
+  assert.deepEqual(validarMontosCobro({}), []);
+  assert.deepEqual(validarMontosCobro({ inscripcion: 0, pase: 450 }), []);
+  assert.deepEqual(validarMontosCobro({ inscripcion: -1, pase: Number.NaN }).map((e) => e.codigo), ["monto-inscripcion", "monto-pase"]);
 });

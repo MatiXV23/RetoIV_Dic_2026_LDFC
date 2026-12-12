@@ -10,7 +10,7 @@ import { equipoDelUsuario, puede } from "../../core/auth/permisos.js";
 import { usuarioActual } from "../../core/auth/sesion.js";
 import { listarCanchas } from "../../core/data/canchas.js";
 import { contextoTemporada, habilitacionDeEquipoEnContexto, habilitacionEnContexto } from "../../core/data/habilitaciones.js";
-import { guardarFormulario, guardarPlanilla } from "../../core/data/legajo.js";
+import { guardarFormulario, guardarPlanilla, sancionesSugeridas } from "../../core/data/legajo.js";
 import { formularioDePartido, listarFechas, obtenerPartido, planillasDePartido } from "../../core/data/partidos.js";
 import { listarTemporadas, listarTorneos, temporadaActual } from "../../core/data/temporadas.js";
 import { listarUsuarios } from "../../core/data/usuarios.js";
@@ -18,7 +18,7 @@ import { equiposObservados, fechasPendientes } from "../../core/domain/sanciones
 import { descargarPdf } from "../../core/descarga.js";
 import { generarFormulariosPartido } from "../../core/documentos/formularios-partido.js";
 import { generarPlanillaJugadores } from "../../core/documentos/planilla-jugadores.js";
-import { formatearFecha, formatearFechaCorta, formatearMonto, hoyIso } from "../../core/formato.js";
+import { formatearFecha, formatearFechaCorta, formatearImporte, formatearMonto, hoyIso } from "../../core/formato.js";
 import { html, pintar } from "../../core/html.js";
 import { alerta } from "../../shared/ui/alerta.js";
 import { boton } from "../../shared/ui/boton.js";
@@ -36,6 +36,7 @@ import { vacio } from "../../shared/ui/vacio.js";
 /** @typedef {import('../../core/domain/modelos.js').Habilitacion} Habilitacion */
 /** @typedef {import('../../core/domain/modelos.js').Motivo} Motivo */
 /** @typedef {import('../../core/domain/modelos.js').TipoEvento} TipoEvento */
+/** @typedef {import('../../core/domain/modelos.js').Sancion} Sancion */
 
 const NOMBRE_TIPO_EVENTO = { gol: "Gol", amarilla: "Amarilla", roja: "Roja" };
 
@@ -73,11 +74,11 @@ async function cargarDatos(partidoId) {
   for (const t of await listarTemporadas()) {
     const torneos = await listarTorneos(t.id);
     const fechas = await listarFechas(torneos.map((x) => x.id));
-    const f = fechas.find((x) => x.id === partido.fechaId);
+    const f = fechas.find((x) => x.id === partido.fecha_id);
     if (f) {
       temporada = t;
       fecha = f;
-      torneo = torneos.find((x) => x.id === f.torneoId) ?? null;
+      torneo = torneos.find((x) => x.id === f.torneo_id) ?? null;
       break;
     }
   }
@@ -98,15 +99,15 @@ async function cargarDatos(partidoId) {
   const usuario = usuarioActual();
   const inscripcionPorId = new Map(ctx.inscripciones.map((i) => [i.id, i]));
 
-  const lados = [partido.localId, partido.visitanteId].map((etId) => {
+  const lados = [partido.local_id, partido.visitante_id].map((etId) => {
     const et = ctx.equiposTemporada.get(etId);
-    const equipo = ctx.equipos.get(et?.equipoId ?? "");
+    const equipo = ctx.equipos.get(et?.equipo_id ?? "");
     const activas = ctx.inscripciones
-      .filter((i) => i.equipoTemporadaId === etId && !i.anulacion && i.fecha <= dia && !(i.baja && i.baja.fecha <= dia))
-      .sort((a, b) => a.numero - b.numero);
+      .filter((i) => i.equipo_temporada_id === etId && !i.anulacion && i.fecha <= dia && !(i.baja && i.baja.fecha <= dia))
+      .sort((a, b) => a.numero_lbf - b.numero_lbf);
     /** @type {Map<string, Habilitacion>} */
     const habPorInscripcion = new Map(activas.map((i) => [i.id, habilitacionEnContexto(ctx, i, dia)]));
-    const planilla = planillas.find((p) => p.equipoTemporadaId === etId) ?? null;
+    const planilla = planillas.find((p) => p.equipo_temporada_id === etId) ?? null;
     const firmantes = (planilla?.firmaron ?? [])
       .map((id) => inscripcionPorId.get(id))
       .filter((i) => !!i)
@@ -114,11 +115,11 @@ async function cargarDatos(partidoId) {
         const i = /** @type {Inscripcion} */ (ins);
         return {
           inscripcion: i,
-          jugador: ctx.jugadores.get(i.jugadorId),
+          jugador: ctx.jugadores.get(i.jugador_id),
           habilitacion: habPorInscripcion.get(i.id) ?? habilitacionEnContexto(ctx, i, dia),
         };
       })
-      .sort((a, b) => a.inscripcion.numero - b.inscripcion.numero);
+      .sort((a, b) => a.inscripcion.numero_lbf - b.inscripcion.numero_lbf);
 
     return {
       etId,
@@ -129,8 +130,8 @@ async function cargarDatos(partidoId) {
       firmantes,
       habEquipo: habilitacionDeEquipoEnContexto(ctx, etId, dia),
       // TODO(C-21): el delegado no ve las deudas de otros equipos.
-      verDeuda: puede(usuario, "ver:deuda", { equipoId: equipo?.id }),
-      puedeCargarPlanilla: !soloConsulta && puede(usuario, "cargar:planilla", { equipoId: equipo?.id }),
+      verDeuda: puede(usuario, "ver:deuda", { equipo_id: equipo?.id }),
+      puedeCargarPlanilla: !soloConsulta && puede(usuario, "cargar:planilla", { equipo_id: equipo?.id }),
       esDelUsuario: !!equipo && equipoDelUsuario(usuario) === equipo.id,
     };
   });
@@ -145,7 +146,7 @@ async function cargarDatos(partidoId) {
     formulario,
     soloConsulta,
     lados,
-    cancha: canchas.find((c) => c.id === partido.canchaId) ?? null,
+    cancha: canchas.find((c) => c.id === partido.cancha_id) ?? null,
     nombreUsuario: new Map(usuarios.map((u) => [u.id, u.nombre])),
   };
 }
@@ -169,7 +170,7 @@ function textosMotivos(motivos, verDeuda) {
 
 /** @param {Inscripcion} ins @param {Jugador | undefined} jugador */
 function nombreConNumero(ins, jugador) {
-  return `N° ${ins.numero} · ${jugador ? `${jugador.nombre} ${jugador.apellido}` : "Jugador"}`;
+  return `N° ${ins.numero_lbf} · ${jugador ? `${jugador.nombre} ${jugador.apellido}` : "Jugador"}`;
 }
 
 /** @param {string[]} textos */
@@ -218,7 +219,7 @@ let jugadoresDelContexto = /** @type {Map<string, Jugador>} */ (new Map());
 
 /** Nombre y número de una inscripción. @param {Inscripcion} ins */
 function etiquetaJugador(ins) {
-  return nombreConNumero(ins, jugadoresDelContexto.get(ins.jugadorId));
+  return nombreConNumero(ins, jugadoresDelContexto.get(ins.jugador_id));
 }
 
 /**
@@ -292,7 +293,7 @@ function alertaObservados(datos) {
     const lado = datos.lados.find((l) => l.etId === etId);
     return alerta({
       tono: "aviso",
-      titulo: `${lado?.equipo.nombre ?? "Un equipo"}: ${datos.temporada?.parametros.expulsadosParaObservacion} o más expulsados en este partido`,
+      titulo: `${lado?.equipo.nombre ?? "Un equipo"}: ${datos.temporada?.parametros.expulsados_para_observacion} o más expulsados en este partido`,
       contenido: "Queda observado por el Tribunal de Penas ante el Consejo Superior. Si reincide, puede perder 3 puntos.",
     });
   })}`;
@@ -326,7 +327,7 @@ function encabezado(datos) {
   const e = ESTADO_PARTIDO[partido.estado];
   const detalles = [
     partido.dia ? fechaLarga(partido.dia) : `Día previsto: ${fecha.dia ? fechaLarga(fecha.dia) : "a definir"}`,
-    partido.horaInicio ? `${partido.horaInicio} a ${partido.horaFin ?? ""}` : null,
+    partido.hora_inicio ?? null,
     cancha?.nombre ?? null,
   ].filter(Boolean);
 
@@ -341,8 +342,8 @@ function encabezado(datos) {
         ${escudo(local.equipo, { tamano: "md" })}
         <span class="f-partidos__equipo-nombre">${local.equipo.nombre}</span>
       </div>
-      <div class="f-partidos__resultado" aria-label="${jugado ? `Resultado ${partido.golesLocal} a ${partido.golesVisitante}` : "Sin resultado"}">
-        ${jugado ? html`<span>${partido.golesLocal}</span><span class="f-partidos__guion">–</span><span>${partido.golesVisitante}</span>` : html`<span class="f-partidos__vs">vs</span>`}
+      <div class="f-partidos__resultado" aria-label="${jugado ? `Resultado ${partido.goles_local} a ${partido.goles_visitante}` : "Sin resultado"}">
+        ${jugado ? html`<span>${partido.goles_local}</span><span class="f-partidos__guion">–</span><span>${partido.goles_visitante}</span>` : html`<span class="f-partidos__vs">vs</span>`}
       </div>
       <div class="f-partidos__equipo f-partidos__equipo--visitante">
         ${escudo(visitante.equipo, { tamano: "md" })}
@@ -376,7 +377,7 @@ function tarjetaPlanilla(datos, lado, esPrimario) {
           <ul class="f-partidos__firmantes" role="list">
             ${lado.firmantes.map(
               (f) => html`<li class="f-partidos__firmante">
-                <span class="f-partidos__numero">${f.inscripcion.numero}</span>
+                <span class="f-partidos__numero">${f.inscripcion.numero_lbf}</span>
                 <span class="f-partidos__firmante-nombre">${f.jugador ? `${f.jugador.nombre} ${f.jugador.apellido}` : "—"}</span>
                 ${f.habilitacion.habilitado ? "" : estado("no-habilitado", jugado ? "No estaba habilitado" : undefined)}
               </li>`,
@@ -388,7 +389,7 @@ function tarjetaPlanilla(datos, lado, esPrimario) {
             <div><dt>Delegado</dt><dd>${planilla.delegado || "—"}</dd></div>
           </dl>
           <p class="f-partidos__meta">
-            Cargada por ${datos.nombreUsuario.get(planilla.cargadaPor) ?? "—"} el ${momento(planilla.cargadaEl)}${versiones
+            Cargada por ${datos.nombreUsuario.get(planilla.cargada_por) ?? "—"} el ${momento(planilla.cargada_el)}${versiones
               ? ` · corregida ${versiones === 1 ? "1 vez" : `${versiones} veces`}`
               : ""}
           </p>`
@@ -432,19 +433,19 @@ function seccionFormulario(datos, puedeCargar) {
       <div class="f-partidos__eventos-equipos">
         ${datos.lados.map((lado) => {
           const eventos = formulario.eventos
-            .filter((e) => e.equipoTemporadaId === lado.etId)
+            .filter((e) => e.equipo_temporada_id === lado.etId)
             .sort((a, b) => (a.minuto ?? 999) - (b.minuto ?? 999));
           return html`<div class="f-partidos__eventos-equipo">
             <h3 class="f-partidos__eventos-titulo">${escudo(lado.equipo)} ${lado.equipo.nombre}</h3>
             ${eventos.length
               ? html`<ul class="f-partidos__eventos" role="list">
                   ${eventos.map((e) => {
-                    const ins = inscripcionPorId.get(e.inscripcionId);
-                    const jugador = datos.ctx.jugadores.get(e.jugadorId);
+                    const ins = inscripcionPorId.get(e.inscripcion_id);
+                    const jugador = datos.ctx.jugadores.get(e.jugador_id);
                     return html`<li class="f-partidos__evento">
                       <span class="f-partidos__evento-tipo f-partidos__evento-tipo--${e.tipo}">${NOMBRE_TIPO_EVENTO[e.tipo]}</span>
                       <span class="f-partidos__evento-minuto">${e.minuto ? `${e.minuto}'` : ""}</span>
-                      <span>${ins ? `N° ${ins.numero} · ` : ""}${jugador ? `${jugador.nombre} ${jugador.apellido}` : "—"}</span>
+                      <span>${ins ? `N° ${ins.numero_lbf} · ` : ""}${jugador ? `${jugador.nombre} ${jugador.apellido}` : "—"}</span>
                     </li>`;
                   })}
                 </ul>`
@@ -453,7 +454,7 @@ function seccionFormulario(datos, puedeCargar) {
         })}
       </div>
       ${formulario.observaciones ? html`<p><strong>Observaciones:</strong> ${formulario.observaciones}</p>` : ""}
-      <p class="f-partidos__meta">Cargado por ${datos.nombreUsuario.get(formulario.cargadoPor) ?? "—"} el ${momento(formulario.cargadoEl)}</p>
+      <p class="f-partidos__meta">Cargado por ${datos.nombreUsuario.get(formulario.cargado_por) ?? "—"} el ${momento(formulario.cargado_el)}</p>
     </div>
   </section>`;
 }
@@ -517,8 +518,8 @@ function descargarFormularios(datos) {
     nombre: lado.equipo.nombre,
     propio: lado.puedeCargarPlanilla,
     jugadores: lado.activas.flatMap((ins) => {
-      const jugador = datos.ctx.jugadores.get(ins.jugadorId);
-      return jugador ? [{ numero: ins.numero, nombre: jugador.nombre, apellido: jugador.apellido }] : [];
+      const jugador = datos.ctx.jugadores.get(ins.jugador_id);
+      return jugador ? [{ numero: ins.numero_lbf, nombre: jugador.nombre, apellido: jugador.apellido }] : [];
     }),
   }));
 
@@ -555,14 +556,14 @@ function abrirPlanilla(datos, lado, alGuardar) {
       <legend class="u-oculto-visual">Jugadores que firmaron</legend>
       <ul class="f-partidos__checks" role="list">
         ${lado.activas.map((ins) => {
-          const jugador = datos.ctx.jugadores.get(ins.jugadorId);
+          const jugador = datos.ctx.jugadores.get(ins.jugador_id);
           const h = /** @type {Habilitacion} */ (lado.habPorInscripcion.get(ins.id));
           const nombre = jugador ? `${jugador.nombre} ${jugador.apellido}` : "—";
-          const buscar = normalizarBusqueda(`${ins.numero} ${nombre}`);
+          const buscar = normalizarBusqueda(`${ins.numero_lbf} ${nombre}`);
           return html`<li class="f-partidos__check-fila" data-busqueda="${buscar}">
             <label class="f-partidos__check">
               <input type="checkbox" name="firmo" value="${ins.id}" data-habilitado="${h.habilitado ? "si" : "no"}" ${marcados.has(ins.id) ? "checked" : ""}>
-              <span class="f-partidos__numero">${ins.numero}</span>
+              <span class="f-partidos__numero">${ins.numero_lbf}</span>
               <span class="f-partidos__check-nombre">${nombre}</span>
               ${estado(h.habilitado ? "habilitado" : "no-habilitado")}
             </label>
@@ -638,8 +639,8 @@ function abrirPlanilla(datos, lado, alGuardar) {
     const irregulares = checks().filter((c) => c.checked && c.dataset.habilitado === "no").length;
     await guardarPlanilla(
       {
-        partidoId: datos.partido.id,
-        equipoTemporadaId: lado.etId,
+        partido_id: datos.partido.id,
+        equipo_temporada_id: lado.etId,
         firmaron,
         tecnico: valor("tecnico"),
         ayudante: valor("ayudante"),
@@ -664,7 +665,7 @@ function abrirPlanilla(datos, lado, alGuardar) {
  * @typedef {Object} EventoEnEdicion
  * @property {TipoEvento} tipo
  * @property {string} etId
- * @property {string} inscripcionId
+ * @property {string} inscripcion_id
  * @property {string} minuto
  */
 
@@ -684,8 +685,8 @@ function abrirFormulario(datos, alGuardar) {
       return [
         lado.etId,
         inscripciones.map((ins) => {
-          const j = datos.ctx.jugadores.get(ins.jugadorId);
-          return { ins, etiqueta: `N° ${ins.numero} · ${j ? `${j.nombre} ${j.apellido}` : "—"}` };
+          const j = datos.ctx.jugadores.get(ins.jugador_id);
+          return { ins, etiqueta: `N° ${ins.numero_lbf} · ${j ? `${j.nombre} ${j.apellido}` : "—"}` };
         }),
       ];
     }),
@@ -767,7 +768,7 @@ function abrirFormulario(datos, alGuardar) {
                   control: html`<select class="ui-campo__control" id="evento-${i}-jugador" name="jugador" required>
                     <option value="">Elegí un jugador</option>
                     ${(jugadoresDe.get(e.etId) ?? []).map(
-                      (j) => html`<option value="${j.ins.id}" ${j.ins.id === e.inscripcionId ? "selected" : ""}>${j.etiqueta}</option>`,
+                      (j) => html`<option value="${j.ins.id}" ${j.ins.id === e.inscripcion_id ? "selected" : ""}>${j.etiqueta}</option>`,
                     )}
                   </select>`,
                 })}
@@ -791,7 +792,7 @@ function abrirFormulario(datos, alGuardar) {
     const accion = objetivo?.getAttribute("data-accion");
     if (accion === "agregar-evento") {
       const ultimo = eventos.at(-1);
-      eventos.push({ tipo: /** @type {TipoEvento} */ (objetivo?.getAttribute("data-valor")), etId: ultimo?.etId ?? local.etId, inscripcionId: "", minuto: "" });
+      eventos.push({ tipo: /** @type {TipoEvento} */ (objetivo?.getAttribute("data-valor")), etId: ultimo?.etId ?? local.etId, inscripcion_id: "", minuto: "" });
       pintarFilas();
       /** @type {HTMLElement | null} */ (filas.querySelector(`[data-indice="${eventos.length - 1}"] select[name="jugador"]`))?.focus();
     }
@@ -808,10 +809,10 @@ function abrirFormulario(datos, alGuardar) {
     const e = eventos[Number(fila.getAttribute("data-indice"))];
     if (control.name === "equipo") {
       e.etId = control.value;
-      e.inscripcionId = "";
+      e.inscripcion_id = "";
       pintarFilas();
     }
-    if (control.name === "jugador") e.inscripcionId = control.value;
+    if (control.name === "jugador") e.inscripcion_id = control.value;
   });
 
   form.addEventListener("input", (evento) => {
@@ -826,7 +827,7 @@ function abrirFormulario(datos, alGuardar) {
     const terna = /** @type {[string, string, string]} */ ([1, 2, 3].map((n) => String(fd.get(`terna-${n}`) ?? "").trim()));
     const problemas = [];
     if (terna.some((t) => !t)) problemas.push("Completá los tres integrantes de la terna.");
-    if (eventos.some((e) => !e.inscripcionId)) problemas.push("Elegí el jugador de cada gol o tarjeta.");
+    if (eventos.some((e) => !e.inscripcion_id)) problemas.push("Elegí el jugador de cada gol o tarjeta.");
     if (eventos.some((e) => e.minuto && !/^\d{1,3}$/.test(e.minuto.trim()))) problemas.push("El minuto tiene que ser un número, por ejemplo 23.");
     if (problemas.length) {
       pintar(errores, html`<div class="m-shake">${alerta({ tono: "peligro", titulo: "Revisá el formulario", contenido: listaTextos(problemas) })}</div>`);
@@ -834,18 +835,30 @@ function abrirFormulario(datos, alGuardar) {
     }
 
     const inscripcionPorId = new Map(datos.ctx.inscripciones.map((i) => [i.id, i]));
+    const eventosFormulario = eventos.map((e) => ({
+      tipo: e.tipo,
+      inscripcion_id: e.inscripcion_id,
+      jugador_id: inscripcionPorId.get(e.inscripcion_id)?.jugador_id ?? "",
+      equipo_temporada_id: e.etId,
+      minuto: e.minuto ? Number(e.minuto) : null,
+    }));
+
+    // Antes de guardar, el cuerpo neutral revisa las sanciones que sugiere el estatuto: fija las fechas y los montos.
+    const sugeridas = await sancionesSugeridas(datos.partido.id, eventosFormulario);
+    if (!sugeridas.ok) {
+      pintar(errores, html`<div class="m-shake">${alerta({ tono: "peligro", titulo: sugeridas.error })}</div>`);
+      return;
+    }
+    const sanciones = sugeridas.sanciones.length ? await revisarSanciones(sugeridas.sanciones, (s) => describirSancion(datos, s)) : [];
+    if (!sanciones) return;
+
     const respuesta = await guardarFormulario(
       {
-        partidoId: datos.partido.id,
+        partido_id: datos.partido.id,
         terna,
         observaciones: String(fd.get("observaciones") ?? "").trim(),
-        eventos: eventos.map((e) => ({
-          tipo: e.tipo,
-          inscripcionId: e.inscripcionId,
-          jugadorId: inscripcionPorId.get(e.inscripcionId)?.jugadorId ?? "",
-          equipoTemporadaId: e.etId,
-          minuto: e.minuto ? Number(e.minuto) : null,
-        })),
+        eventos: eventosFormulario,
+        sanciones,
       },
       usuario.id,
     );
@@ -855,20 +868,99 @@ function abrirFormulario(datos, alGuardar) {
     }
 
     cerrar();
-    const nombreEquipo = (/** @type {string} */ etId) => datos.lados.find((l) => l.etId === etId)?.equipo.nombre ?? "el equipo";
-    const descripciones = respuesta.sanciones.map((s) => {
-      if (s.tipo === "multa") return `multa de ${formatearMonto(s.monto)} a ${nombreEquipo(s.equipoTemporadaId)}`;
-      const j = datos.ctx.jugadores.get(s.jugadorId ?? "");
-      const nombre = j ? `${j.nombre} ${j.apellido}` : "un jugador";
-      const fechas = s.fechas === 1 ? "1 fecha" : `${s.fechas} fechas`;
-      return s.origen === "acumulacion" ? `suspensión por acumulación de amarillas a ${nombre} (${fechas})` : `suspensión a ${nombre} (${fechas})`;
-    });
+    const descripciones = respuesta.sanciones.map((s) => describirSancion(datos, s));
     mostrarToast(
       descripciones.length
         ? `Formulario guardado. Se ${descripciones.length === 1 ? "generó 1 sanción" : `generaron ${descripciones.length} sanciones`}: ${descripciones.join(", ")}.`
         : "Formulario arbitral guardado.",
     );
     await alGuardar();
+  });
+}
+
+/**
+ * Una sanción en palabras, para la revisión y el aviso al guardar.
+ * @param {Datos} datos
+ * @param {Omit<Sancion, 'id' | 'cargo_id'>} s
+ * @returns {string}
+ */
+function describirSancion(datos, s) {
+  if (s.tipo === "multa") {
+    const equipo = datos.lados.find((l) => l.etId === s.equipo_temporada_id)?.equipo.nombre ?? "el equipo";
+    return `multa de ${formatearImporte(s.monto, s.unidad)} a ${equipo}`;
+  }
+  const j = datos.ctx.jugadores.get(s.jugador_id ?? "");
+  const nombre = j ? `${j.nombre} ${j.apellido}` : "un jugador";
+  const fechas = s.fechas === 1 ? "1 fecha" : `${s.fechas} fechas`;
+  return s.origen === "acumulacion" ? `suspensión por acumulación de amarillas a ${nombre} (${fechas})` : `suspensión a ${nombre} (${fechas})`;
+}
+
+/**
+ * Muestra las sanciones que sugiere el estatuto para que el cuerpo neutral fije las fechas y los montos, o descarte
+ * las que no van. Devuelve las que quedan, o null si cancela (el formulario sigue abierto, sin guardar).
+ * @param {Omit<Sancion, 'id' | 'cargo_id'>[]} sugeridas
+ * @param {(s: Omit<Sancion, 'id' | 'cargo_id'>) => string} describir
+ * @returns {Promise<Omit<Sancion, 'id' | 'cargo_id'>[] | null>}
+ */
+function revisarSanciones(sugeridas, describir) {
+  const titulo = (/** @type {Omit<Sancion, 'id' | 'cargo_id'>} */ s) => {
+    const texto = describir(s).replace(/ \(\d+ fechas?\)$/, "");
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+  };
+  const { dialogo, cerrar } = abrirDialogo({
+    titulo: "Revisá las sanciones",
+    contenido: html`<form class="ui-dialogo__form f-partidos__form">
+      <p>Por las tarjetas del formulario corresponden estas sanciones. Fijá las fechas o el monto, y destildá las que no van.</p>
+      ${sugeridas.map(
+        (s, i) => html`<fieldset class="f-partidos__fieldset f-partidos__sancion" data-indice="${i}">
+          <legend class="u-oculto-visual">${titulo(s)}</legend>
+          <label class="f-partidos__check">
+            <input type="checkbox" name="aplicar-${i}" checked>
+            <span class="f-partidos__check-nombre f-partidos__sancion-titulo">${titulo(s)}</span>
+          </label>
+          ${s.observaciones ? html`<p class="f-partidos__meta">${s.observaciones}</p>` : ""}
+          ${s.tipo === "multa"
+            ? campo({
+                id: `san-monto-${i}`,
+                etiqueta: `Monto (${s.unidad ?? "UYU"})`,
+                control: html`<input class="ui-campo__control" id="san-monto-${i}" name="valor-${i}" type="number" min="0.01" step="any" value="${s.monto}" inputmode="decimal" required>`,
+                ayuda: "Se genera un cargo al equipo por este monto.",
+              })
+            : campo({
+                id: `san-fechas-${i}`,
+                etiqueta: "Fechas de suspensión",
+                control: html`<input class="ui-campo__control" id="san-fechas-${i}" name="valor-${i}" type="number" min="1" step="1" value="${s.fechas}" inputmode="numeric" required>`,
+              })}
+        </fieldset>`,
+      )}
+      <div class="ui-dialogo__acciones">
+        ${boton({ texto: "Volver al formulario", variante: "secundario", accion: "cerrar-dialogo" })}
+        ${boton({ texto: "Guardar formulario", variante: "primario", tipo: "submit" })}
+      </div>
+    </form>`,
+  });
+
+  return new Promise((resolver) => {
+    /** @type {Omit<Sancion, 'id' | 'cargo_id'>[] | null} */
+    let respuesta = null;
+    dialogo.addEventListener("close", () => resolver(respuesta));
+    // Una sanción descartada no pide su valor.
+    dialogo.addEventListener("change", (evento) => {
+      const control = /** @type {HTMLInputElement} */ (evento.target);
+      if (!control.name.startsWith("aplicar-")) return;
+      const valor = /** @type {HTMLInputElement | null} */ (control.closest("fieldset")?.querySelector('input[name^="valor-"]'));
+      if (valor) valor.disabled = !control.checked;
+    });
+    dialogo.addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      const fd = new FormData(/** @type {HTMLFormElement} */ (evento.target));
+      respuesta = sugeridas.flatMap((s, i) => {
+        if (!fd.has(`aplicar-${i}`)) return [];
+        const valor = Number(fd.get(`valor-${i}`));
+        return [s.tipo === "multa" ? { ...s, monto: valor } : { ...s, fechas: valor }];
+      });
+      cerrar();
+    });
   });
 }
 
