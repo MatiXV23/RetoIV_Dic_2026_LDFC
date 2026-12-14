@@ -16,7 +16,7 @@ El MVP lo construye un equipo de unos 6 estudiantes en 2 o 3 semanas. Por eso en
 | Pagos: cargos, cobros y estado de cuenta | Controles automáticos de cupos y plazos (se revisan a mano) |
 | Tabla y goleadores | Recibos, exportaciones y pago en línea |
 
-> **La demo hace más que el MVP.** En cada pantalla de la [demo](https://matixv23.github.io/RetoIV_Dic_2026_LDFC/Demo/), el botón **MVP** numera sobre la pantalla qué entra, qué queda fuera y qué conviene sumar después.
+> **La demo hace más que el MVP.** En cada pantalla de la [demo](https://matixv23.github.io/RetoIV_Dic_2026_LDFC/), el botón **MVP** numera sobre la pantalla qué entra, qué queda fuera y qué conviene sumar después.
 
 ## Qué entra, por épica
 

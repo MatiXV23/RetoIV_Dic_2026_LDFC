@@ -1,6 +1,8 @@
 # Demo
 
-La demo navegable de la app: **[matixv23.github.io/RetoIV_Dic_2026_LDFC/Demo](https://matixv23.github.io/RetoIV_Dic_2026_LDFC/Demo/)**
+La demo navegable de la app: **[matixv23.github.io/RetoIV_Dic_2026_LDFC](https://matixv23.github.io/RetoIV_Dic_2026_LDFC/)**
+
+Se publica sola: cada vez que algo llega a `main`, [un workflow](../.github/workflows/pages.yml) corre los tests y sube esta carpeta a GitHub Pages.
 
 HTML, CSS y JavaScript con módulos ES, **sin dependencias ni compilación**. Los datos son ficticios (la temporada 2026 simulada partido a partido) y se guardan en el `localStorage` del navegador. «Reiniciar demo», en el menú del usuario, vuelve a los datos originales.
 

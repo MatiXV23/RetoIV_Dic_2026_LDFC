@@ -6,7 +6,7 @@
 
 <p align="center">
   Análisis y propuesta de una app para que la liga sepa <b>quién puede jugar</b> y tenga <b>los papeles de cada partido</b> en un solo lugar.<br>
-  <a href="https://matixv23.github.io/RetoIV_Dic_2026_LDFC/Demo/"><b>Abrir la demo →</b></a>
+  <a href="https://matixv23.github.io/RetoIV_Dic_2026_LDFC/"><b>Abrir la demo →</b></a>
 </p>
 
 ---
@@ -60,7 +60,7 @@ En la entrevista aparecieron dos problemas que se llevan la mayor parte del trab
 
 ## La demo
 
-**[matixv23.github.io/RetoIV_Dic_2026_LDFC/Demo](https://matixv23.github.io/RetoIV_Dic_2026_LDFC/Demo/)**
+**[matixv23.github.io/RetoIV_Dic_2026_LDFC](https://matixv23.github.io/RetoIV_Dic_2026_LDFC/)**
 
 <img src="docs/capturas/inicio-escritorio.webp" alt="Inicio de la demo en escritorio, con el fixture" width="100%">
 

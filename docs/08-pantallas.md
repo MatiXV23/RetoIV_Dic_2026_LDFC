@@ -2,7 +2,7 @@
 
 [← Datos](07-datos.md) · Siguiente: [Arquitectura →](09-arquitectura.md)
 
-Capturas de la [demo](https://matixv23.github.io/RetoIV_Dic_2026_LDFC/Demo/), con datos ficticios. Sirven de referencia para el MVP: el orden de las cosas, los textos y qué se ve primero. Debajo de cada una, sus historias y flujos.
+Capturas de la [demo](https://matixv23.github.io/RetoIV_Dic_2026_LDFC/), con datos ficticios. Sirven de referencia para el MVP: el orden de las cosas, los textos y qué se ve primero. Debajo de cada una, sus historias y flujos.
 
 <img src="capturas/inicio-escritorio.webp" alt="La app en escritorio: menú lateral, buscador arriba y el fixture" width="100%">
 
