@@ -1,0 +1,162 @@
+/* Estilos del PDF de historias de usuario. Copian el formato del backlog funcional v0.1 (04/12/2026).
+   Es un documento impreso, no la app: no usa los tokens de src/styles. */
+
+:root {
+  --marino: #0b0b6e;
+  --azul: #1717b0;
+  --naranja: #ff6600;
+  --lila: #eef0fc;
+  --durazno: #fff2e8;
+  --gris: #8a8fab;
+  --linea: #d6d9ea;
+  --texto: #2b2d42;
+}
+
+@page {
+  size: A4;
+  margin: 34mm 0 22mm;
+  @top-center { content: url(recursos/encabezado.svg); vertical-align: top; }
+  @bottom-left {
+    content: "Liga Salteña de Fútbol Comercial  ·  Historias de usuario v0.2  ·  Equipo de Análisis";
+    font: 7pt Montserrat, sans-serif; color: var(--gris);
+    margin-left: 18mm; border-top: 0.25mm solid var(--linea); padding-top: 3mm; vertical-align: top;
+  }
+  @bottom-right {
+    content: "Página " counter(page);
+    font: 7pt Montserrat, sans-serif; color: var(--gris);
+    margin-right: 18mm; border-top: 0.25mm solid var(--linea); padding-top: 3mm; vertical-align: top; text-align: right;
+  }
+}
+@page portada {
+  margin: 0;
+  @top-center { content: none; }
+  @bottom-left { content: none; }
+  @bottom-right { content: none; }
+}
+
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html { font-family: Montserrat, sans-serif; font-size: 8.3pt; line-height: 1.55; color: var(--texto); }
+body { margin: 0; padding: 0 18mm; }
+p { margin: 0 0 2.6mm; }
+b { font-weight: 700; color: var(--marino); }
+.nw { white-space: nowrap; }
+.estrella { width: 3.2mm; height: 3.2mm; margin-left: 1.4mm; vertical-align: -0.5mm; fill: #ffc400; flex: none; }
+.tb .estrella { width: 2.8mm; height: 2.8mm; margin-left: 1mm; }
+
+/* ---------- Portada ---------- */
+.portada {
+  page: portada; break-after: page; position: relative;
+  width: 210mm; height: 297mm; margin: 0 -18mm; padding: 0 20mm; color: #fff;
+  background: url(recursos/portada-fondo.png) center / cover no-repeat;
+}
+.portada p { margin: 0; }
+.portada__logos { position: absolute; top: 20mm; left: 20mm; display: flex; gap: 4.5mm; }
+/* Los PNG vienen sin transparencia: el recorte circular saca las esquinas negras. */
+.portada__logos img { width: 19.5mm; height: 19.5mm; border-radius: 50%; }
+.portada__inst { position: absolute; top: 42.5mm; font-size: 6.6pt; letter-spacing: 0.42em; opacity: 0.85; white-space: pre; }
+.portada__reto { position: absolute; top: 93mm; font-size: 8.4pt; font-weight: 700; letter-spacing: 0.4em; color: var(--naranja); white-space: pre; }
+.portada__titulo { position: absolute; top: 99mm; margin: 0; font-size: 34pt; line-height: 1.12; font-weight: 300; }
+.portada__titulo b { font-weight: 700; color: #fff; }
+.portada__bajada { position: absolute; top: 134.5mm; font-size: 9.6pt; opacity: 0.92; }
+.portada__raya { position: absolute; top: 150.5mm; width: 37mm; height: 1.3mm; background: var(--naranja); }
+.portada__cliente { position: absolute; top: 156.5mm; font-size: 14.5pt; font-weight: 700; }
+.portada__fecha { position: absolute; top: 166mm; font-size: 7.8pt; opacity: 0.9; white-space: pre; }
+.portada__equipo { position: absolute; top: 229mm; font-size: 8.2pt; line-height: 1.75; white-space: pre; }
+.portada__equipo p + p { margin-top: 2mm; }
+.portada__etq { font-size: 6.6pt; font-weight: 700; letter-spacing: 0.42em; color: var(--naranja); }
+
+/* ---------- Páginas ---------- */
+.pagina { break-before: page; }
+
+.kicker { margin: 0 0 1mm; font-size: 6.8pt; font-weight: 700; letter-spacing: 0.42em; color: var(--naranja); }
+.kicker--sep { margin-top: 9mm; margin-bottom: 2.5mm; }
+.titulo-grande { margin: 0 0 4mm; font-size: 18pt; line-height: 1.2; font-weight: 700; color: var(--marino); }
+
+.destacado { margin: 4mm 0; padding: 4mm 5.5mm; background: var(--lila); border-left: 1.8mm solid var(--naranja); }
+.destacado p:last-child { margin: 0; }
+.destacado--lila { border: 0.25mm solid var(--linea); border-left: 1.8mm solid var(--naranja); margin-top: 6mm; }
+.destacado--lila .kicker { margin-bottom: 1mm; }
+
+/* Título de sección: la barra naranja mide lo mismo que el texto y no sobresale. */
+.sec {
+  margin: 0 0 4mm; padding: 0.4mm 0 2.4mm; font-size: 14pt; line-height: 1.25; font-weight: 700; color: var(--marino);
+  border-bottom: 0.25mm solid var(--linea); break-after: avoid;
+  display: flex; align-items: stretch; gap: 3.6mm;
+}
+.sec::before { content: ""; flex: none; width: 1.6mm; background: var(--naranja); }
+.sec .num { color: var(--naranja); }
+* + .sec { margin-top: 8mm; }
+
+.sub { margin: 5mm 0 2mm; font-size: 10pt; font-weight: 700; color: var(--marino); break-after: avoid; }
+.sub .tri { color: var(--naranja); font-size: 8pt; margin-right: 1mm; }
+
+.lista { margin: 0 0 3mm; padding-left: 5mm; list-style: none; }
+.lista li { position: relative; margin-bottom: 1mm; }
+.lista li::before { content: ""; position: absolute; left: -4.2mm; top: 0.62em; width: 1.6mm; height: 1.6mm; background: var(--naranja); }
+
+/* ---------- Tablas ---------- */
+.tb { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 7.6pt; line-height: 1.5; }
+.tb th {
+  background: var(--marino); color: #fff; text-align: left; font-size: 6.3pt; font-weight: 700; letter-spacing: 0.24em;
+  text-transform: uppercase; padding: 2.2mm 2.5mm; border-bottom: 0.7mm solid var(--naranja);
+}
+.tb td { padding: 1.6mm 2.5mm; border: 0.25mm solid var(--linea); vertical-align: top; }
+.tb tbody tr:nth-child(even) td { background: #f6f7fd; }
+.tb tr { break-inside: avoid; }
+.tb--def td:first-child { width: 33mm; }
+.tb--perfiles td:first-child { width: 28mm; }
+.tb--resumen td:not(:first-child), .tb--resumen th:not(:first-child) { width: 24mm; }
+.tb--resumen tr:last-child td { background: #fff; }
+.tb--traza { font-size: 7pt; }
+.tb--traza td { padding: 1.1mm 2mm; }
+.tb--traza th { padding: 2mm; }
+.tb--traza td:first-child b { color: var(--azul); }
+.tb--pend td:first-child { width: 22mm; }
+.tb--pend td:nth-child(2) { width: 36mm; }
+
+.control { width: 100%; border-collapse: collapse; font-size: 7.6pt; }
+.control th {
+  width: 37mm; text-align: left; vertical-align: top; padding: 2mm 3mm; font-size: 6.3pt; letter-spacing: 0.24em; color: var(--marino);
+  background: var(--lila); border-left: 1mm solid var(--marino); border-bottom: 0.25mm solid #fff;
+}
+.control td { padding: 2mm 3mm; border: 0.25mm solid var(--linea); }
+
+/* ---------- Índice ---------- */
+.toc { list-style: none; margin: 2mm 0 0; padding: 0; font-size: 8.4pt; }
+.toc__item { display: flex; align-items: baseline; gap: 1.5mm; margin: 0 0 1.2mm; }
+.toc__item--sep { margin-top: 4mm; }
+.toc__item--sub { padding-left: 6mm; margin-bottom: 0.8mm; color: #4a4d66; }
+.toc__puntos { flex: 1; border-bottom: 0.35mm dotted #a7abc4; transform: translateY(-0.8mm); }
+.toc__pag { min-width: 6mm; text-align: right; }
+
+/* ---------- Tarjeta de historia ---------- */
+.hu { margin: 0 0 4mm; border: 0.25mm solid var(--linea); break-inside: avoid; }
+.hu__cab { display: flex; align-items: stretch; border-bottom: 0.25mm solid var(--marino); }
+.hu__id { flex: none; width: 22mm; padding: 2.4mm 3mm; background: var(--marino); color: #fff; font-weight: 700; font-size: 7.6pt; display: flex; align-items: center; }
+.hu__tit { flex: 1; padding: 2mm 3.5mm; background: var(--lila); color: var(--marino); font-weight: 700; font-size: 9.4pt; display: flex; align-items: center; }
+.hu__pri { flex: none; width: 37mm; padding: 1.6mm 2mm; color: #fff; text-align: center; font-size: 6.8pt; line-height: 1.35; display: flex; flex-direction: column; justify-content: center; }
+.hu__pri span { font-weight: 700; letter-spacing: 0.28em; font-size: 6.4pt; }
+.hu__pri--1 { background: var(--naranja); }
+.hu__pri--2 { background: var(--marino); }
+.hu__pri--3 { background: #6b6f8e; }
+
+.hu__bloque { padding: 1.5mm 3.5mm 1.7mm; }
+.hu__bloque p { margin: 0; }
+.etq { font-size: 6pt; font-weight: 700; letter-spacing: 0.34em; text-transform: uppercase; color: var(--naranja); margin-bottom: 0.4mm; }
+.etq--gris { color: #555a78; display: inline; margin-right: 3mm; }
+.hu__texto { font-size: 8.2pt; }
+.suave { color: var(--gris); }
+.hu__crit { background: var(--durazno); }
+.hu__crit ul { margin: 0; padding-left: 5mm; list-style: none; }
+.hu__crit li { position: relative; margin-bottom: 0.8mm; }
+.hu__crit li:last-child { margin-bottom: 0; }
+.hu__crit li::before { content: ""; position: absolute; left: -4mm; top: 0.62em; width: 1.4mm; height: 1.4mm; background: var(--naranja); }
+.hu__crit b { color: var(--azul); }
+.hu__amp { background: var(--lila); border-top: 0.25mm solid #fff; }
+.hu__amp .etq { color: var(--marino); }
+.hu__origen { padding: 1.3mm 3.5mm; border-top: 0.25mm solid var(--linea); font-size: 7pt; color: var(--gris); }
+
+/* ---------- Cierre ---------- */
+.fin { margin-top: 12mm; text-align: center; break-inside: avoid; }
+.fin img { width: 11mm; height: 11mm; }
+.fin p { margin-top: 2mm; font-size: 6.6pt; font-weight: 700; letter-spacing: 0.5em; color: #4a4d66; }

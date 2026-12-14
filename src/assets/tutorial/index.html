@@ -3,224 +3,338 @@
 <head>
 <meta charset="utf-8">
 <title>Tutorial de la app</title>
-<meta name="claude:search" content="Tutorial paso a paso, con capturas de pantalla, de la demo de gestión de la Liga Salteña de Fútbol Comercial. Explica cómo saber si un jugador está habilitado y cómo encontrar la documentación de un partido, y después repasa el resto de las pantallas. Página clara con encabezado naranja. También: manual de usuario, guía de uso.">
+<meta name="claude:search" content="Tutorial paso a paso, con capturas de pantalla, de la demo de gestión de la Liga Salteña de Fútbol Comercial. Explica cómo saber si un jugador está habilitado y cómo encontrar los papeles de un partido, y cada tarea de la app.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>if (window.name === "tutorial-en-la-app") document.documentElement.dataset.theme = "light"; // la app es clara</script>
+<!-- Los mismos tokens que la app: colores, espacios, tipografía y radios -->
+<link rel="stylesheet" href="../../styles/tokens.css">
 <style>
-/* VOICE everyday: un manual corto para gente de la liga
-   IDEA el recorrido de un partido, del control previo a la posible protesta
-   PICTURE las pantallas reales que contestan las dos preguntas
-   COLOUR naranja de la liga, blanco, grises fríos; azul solo para lo que hay que tocar
-   TYPE fuente del sistema, igual que la app
-   LAYOUT banda naranja con las dos preguntas; pasos con texto a la izquierda y captura a la derecha */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#14171b);--soft:light-dark(#f5f6f8,#1c2025);--ink:light-dark(#1b1f24,#eceff2);--mute:light-dark(#5b6470,#a7b0bb);--line:light-dark(#dde1e6,#343a42);--brand:#ff6600;--link:light-dark(#b84700,#ff9a57);--mark:light-dark(#1747d1,#8fadff)}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+/* Centro de ayuda: guías a la izquierda (con búsqueda) y una guía por vez a la derecha.
+   Cada guía es una lista de pasos numerados con su captura. En el celular, una sola columna. */
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:64px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+html{scroll-padding-top:var(--space-5)}
+body{margin:0;background:var(--color-bg);color:var(--color-text);font-family:var(--font-sans);font-size:var(--text-md);line-height:1.55}
 h1,h2,h3,p,ol,ul,figure,dl,dd{margin:0}
-h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
-h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
-h3{font-size:20px;line-height:1.25;text-wrap:balance}
-a{color:var(--link)}
-:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
-.band{padding:clamp(32px,4.5vw,64px) max(5vw,16px)}
-.in{max-width:1180px;margin:auto}
-.soft{background:var(--soft)}
-.top{background:var(--brand);color:#1b1f24;padding-block:clamp(24px,3vw,40px) clamp(32px,4vw,56px)}
-.top .cab{display:flex;gap:24px;align-items:center;margin-bottom:28px}
-.top .cab img{width:76px;flex:none}
-.top p{max-width:62ch;margin-top:10px;font-size:17px}
-.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.dos a{display:flex;flex-direction:column;background:#fff;color:#1b1f24;border-radius:16px;overflow:hidden;text-decoration:none}
-.dos a:hover strong{text-decoration:underline}
-.dos .t{padding:20px 22px 18px}
-.dos strong{display:block;font-size:22px;line-height:1.2;margin-bottom:6px}
-.dos .v{aspect-ratio:2.4;background:#f5f6f8;overflow:hidden;border-top:1px solid #dde1e6;margin-top:auto}
-.dos .v img{display:block;width:100%;height:100%;object-fit:cover;object-position:0 0}
-nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
-nav .in{display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px);max-width:none;justify-content:safe center}
-nav a{flex:none;padding:12px 14px;min-height:44px;color:var(--ink);text-decoration:none;font-size:15px}
-nav a:hover{color:var(--link)}
-.lead{max-width:68ch;margin-top:12px;color:var(--mute);font-size:17px}
-.cambio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin-top:24px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
-.cambio div{padding:16px 20px}
-.cambio div+div{border-left:1px solid var(--line)}
-.cambio b{display:block;margin-bottom:2px}
-.pasos{list-style:none;padding:0;counter-reset:p}
-.pasos>li{counter-increment:p;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:20px 40px;padding-top:40px;align-items:start}
-.pasos h3::before{content:counter(p) ". "}
-#entrar .pasos h3::before{content:none}
-.txt>*+*{margin-top:10px}
-.txt ul{padding-left:20px}
-.txt li+li{margin-top:4px}
-.ruta{color:var(--mute);font-size:15px}
-.shot{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#f5f6f8;cursor:zoom-in}
+a{color:var(--color-primary)}
+:focus-visible{outline:var(--border-width-strong) solid var(--color-info);outline-offset:var(--space-0)}
+.u-oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.ayuda{display:grid;grid-template-columns:var(--sidebar-width) minmax(0,1fr);min-height:100dvh}
+
+/* ---------- Lateral: búsqueda y guías ---------- */
+.lateral{position:sticky;top:0;align-self:start;height:100dvh;overflow-y:auto;padding:var(--space-4) var(--space-3);background:var(--color-surface);border-right:var(--border-width) solid var(--color-border)}
+.marca{display:flex;align-items:center;gap:var(--space-2);padding:0 var(--space-2) var(--space-4);color:var(--color-text);text-decoration:none;font-weight:var(--weight-semibold)}
+.marca img{width:var(--logo-header);height:var(--logo-header)}
+.buscar{position:relative;margin-bottom:var(--space-3)}
+.buscar svg{position:absolute;left:var(--space-3);top:50%;translate:0 -50%;width:var(--icon-sm);height:var(--icon-sm);color:var(--color-text-muted)}
+.buscar input{width:100%;min-height:var(--hit-min);padding:0 var(--space-3) 0 calc(var(--space-3) + var(--icon-sm) + var(--space-2));border:var(--border-width) solid var(--color-border);border-radius:var(--radius-full);background:var(--color-surface-2);font:inherit;font-size:var(--text-sm);color:var(--color-text)}
+.grupo{margin:var(--space-4) var(--space-2) var(--space-1);font-size:var(--text-xs);font-weight:var(--weight-semibold);letter-spacing:.04em;text-transform:uppercase;color:var(--color-text-muted)}
+.guias{list-style:none;padding:0;display:flex;flex-direction:column;gap:var(--space-0)}
+.guias a{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);min-height:var(--hit-min);padding:var(--space-2);border-radius:var(--radius-md);color:var(--color-text);text-decoration:none;font-size:var(--text-sm)}
+.guias a:hover{background:var(--color-surface-2)}
+.guias a[aria-current="page"]{background:var(--color-surface-2);font-weight:var(--weight-semibold);box-shadow:inset var(--border-width-strong) 0 0 var(--color-brand)}
+.guias small{flex:none;font-size:var(--text-xs);color:var(--color-text-muted);font-variant-numeric:tabular-nums}
+.sin-resultados{padding:var(--space-2);font-size:var(--text-sm);color:var(--color-text-muted)}
+
+/* ---------- Contenido ---------- */
+.contenido{padding:var(--space-6) var(--space-6) var(--space-7)}
+.guia{max-width:780px;margin:0 auto}
+.guia[hidden]{display:none}
+.volver{display:none}
+.miga{display:flex;gap:var(--space-2);font-size:var(--text-sm);color:var(--color-text-muted)}
+.guia h1{margin-top:var(--space-2);font-size:var(--text-2xl);line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-3)}
+.etiqueta{display:inline-flex;align-items:center;min-height:calc(var(--space-5) + var(--space-1));padding:0 var(--space-2);border-radius:var(--radius-full);background:var(--color-surface-2);font-size:var(--text-xs);font-weight:var(--weight-semibold);color:var(--color-text-muted)}
+.etiqueta--cn{background:var(--color-info-soft);color:var(--color-info)}
+.etiqueta--del{background:var(--color-success-soft);color:var(--color-success)}
+.lead{margin-top:var(--space-3);font-size:var(--text-lg);color:var(--color-text-muted);max-width:65ch}
+.cambio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:var(--space-5);border:var(--border-width) solid var(--color-border);border-radius:var(--radius-lg);background:var(--color-surface);overflow:hidden}
+.cambio div{padding:var(--space-4)}
+.cambio div+div{border-left:var(--border-width) solid var(--color-border);background:var(--color-success-soft)}
+.cambio b{display:block;margin-bottom:var(--space-1);font-size:var(--text-sm)}
+
+/* Pasos: número en un círculo y una línea que los une */
+.pasos{list-style:none;padding:0;margin-top:var(--space-6)}
+.paso{position:relative;display:grid;grid-template-columns:var(--icon-xl) minmax(0,1fr);gap:var(--space-4);padding-bottom:var(--space-7)}
+.paso:last-child{padding-bottom:var(--space-4)}
+.paso::before{content:"";position:absolute;left:calc(var(--icon-xl) / 2 - var(--border-width));top:var(--icon-xl);bottom:0;border-left:var(--border-width) dashed var(--color-border-strong)}
+.paso:last-child::before{content:none}
+.num{display:grid;place-items:center;width:var(--icon-xl);height:var(--icon-xl);border-radius:var(--radius-full);background:var(--color-text);color:var(--color-surface);font-weight:var(--weight-bold);font-variant-numeric:tabular-nums}
+.paso h2{font-size:var(--text-xl);line-height:1.25;padding-top:var(--space-1);text-wrap:balance}
+.ruta{display:inline-flex;flex-wrap:wrap;align-items:center;gap:var(--space-1);margin-top:var(--space-2);padding:var(--space-1) var(--space-2);border-radius:var(--radius-sm);background:var(--color-surface-2);font-size:var(--text-sm);color:var(--color-text-muted)}
+.txt{margin-top:var(--space-3)}
+.txt>*+*{margin-top:var(--space-2)}
+.txt ul{padding-left:var(--space-5)}
+.capturas{display:grid;gap:var(--space-3);margin-top:var(--space-4)}
+.capturas--cel{grid-template-columns:repeat(2,minmax(0,240px))}
+.shot{display:block;width:100%;padding:0;border:var(--border-width) solid var(--color-border);border-radius:var(--radius-lg);overflow:hidden;background:var(--color-surface);box-shadow:var(--shadow-1);cursor:zoom-in}
+.capturas--cel .shot{border-radius:var(--radius-lg)}
 .shot img{display:block;width:100%;height:auto}
-.shot+.shot{margin-top:14px}
-.cel{display:grid;grid-template-columns:repeat(2,minmax(0,270px));gap:16px;justify-content:center}
-.cel .shot{margin:0;border-radius:20px}
-.cel figcaption,.par figcaption{font-size:14px;color:var(--mute);margin-top:8px}
-.par{display:grid;gap:18px}
-.ok{margin-top:40px;padding:20px 24px;border-radius:12px;background:light-dark(#e6f4ea,#16301f);color:var(--ink)}
-.ok p+p{margin-top:6px}
-.reglas{columns:2;column-gap:40px;margin-top:14px;padding-left:20px}
-.reglas li{break-inside:avoid;margin-bottom:6px}
-.tareas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 28px;margin-top:32px}
-.tareas .shot{aspect-ratio:19/14;margin-bottom:14px}
-.tareas .shot img{height:100%;object-fit:cover;object-position:50% 0}
-.tareas p{margin-top:6px}
-table{border-collapse:collapse;width:100%;margin-top:24px}
-th,td{text-align:left;padding:12px 14px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
-thead th{font-size:15px;color:var(--mute);font-weight:600}
-tbody th{font-weight:600}
-.falta{margin-top:20px;padding-left:20px;max-width:75ch}
-.falta li+li{margin-top:8px}
-.nota{margin-top:24px;font-size:15px;color:var(--mute);max-width:75ch}
+figcaption{margin-top:var(--space-2);font-size:var(--text-sm);color:var(--color-text-muted)}
+.ok{margin-top:var(--space-2);padding:var(--space-4) var(--space-5);border-radius:var(--radius-lg);background:var(--color-success-soft)}
+.ok ul{margin-top:var(--space-2);padding-left:var(--space-5);columns:2;column-gap:var(--space-6)}
+.ok li{break-inside:avoid;margin-bottom:var(--space-1)}
+.ok p+p,.ok ul+p{margin-top:var(--space-2)}
+.nota{margin-top:var(--space-5);font-size:var(--text-sm);color:var(--color-text-muted)}
+
+/* Anterior y siguiente */
+.pie{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3);margin-top:var(--space-6);padding-top:var(--space-5);border-top:var(--border-width) solid var(--color-border)}
+.pie a{display:flex;flex-direction:column;gap:var(--space-0);min-height:var(--hit-min);padding:var(--space-3) var(--space-4);border:var(--border-width) solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);color:var(--color-text);text-decoration:none}
+.pie a:hover{border-color:var(--color-border-strong)}
+.pie small{font-size:var(--text-xs);color:var(--color-text-muted)}
+.pie .siguiente{grid-column:2;text-align:right}
+
+/* ---------- Inicio del tutorial ---------- */
+.portada{display:flex;align-items:center;gap:var(--space-4)}
+.portada img{width:calc(var(--icon-xl) + var(--space-5));height:calc(var(--icon-xl) + var(--space-5));flex:none}
+.seccion{margin-top:var(--space-6)}
+.seccion>h2{font-size:var(--text-lg)}
+.seccion>p{margin-top:var(--space-1);font-size:var(--text-sm);color:var(--color-text-muted)}
+.problemas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4);margin-top:var(--space-3)}
+.tarjeta{display:flex;flex-direction:column;border:var(--border-width) solid var(--color-border);border-radius:var(--radius-lg);background:var(--color-surface);box-shadow:var(--shadow-1);color:var(--color-text);text-decoration:none;overflow:hidden;transition:transform var(--dur-micro) var(--ease-out)}
+.tarjeta:hover{border-color:var(--color-border-strong)}
+.tarjeta:active{transform:scale(var(--press-scale))}
+.tarjeta .v{aspect-ratio:2.4;background:var(--color-surface-2);border-bottom:var(--border-width) solid var(--color-border);overflow:hidden}
+.tarjeta .v img{display:block;width:100%;height:100%;object-fit:cover;object-position:0 0}
+.tarjeta .t{display:flex;flex-direction:column;gap:var(--space-1);padding:var(--space-4)}
+.tarjeta strong{font-size:var(--text-lg);line-height:1.25}
+.tarjeta span.d{font-size:var(--text-sm);color:var(--color-text-muted)}
+.tareas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3);margin-top:var(--space-3)}
+.tareas .tarjeta .v{aspect-ratio:16/9}
+.tareas .tarjeta .t{padding:var(--space-3)}
+.tareas .tarjeta strong{font-size:var(--text-md)}
+.mvp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-5);align-items:center;margin-top:var(--space-3);padding:var(--space-5);border:var(--border-width) solid var(--color-border);border-radius:var(--radius-lg);background:var(--color-surface)}
+.mvp ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:var(--space-2);margin-top:var(--space-3);font-size:var(--text-sm)}
+.mvp li{display:flex;gap:var(--space-2);align-items:baseline}
+.punto{display:inline-grid;place-items:center;flex:none;width:var(--icon-md);height:var(--icon-md);border-radius:var(--radius-full);font-size:var(--text-xs);font-weight:var(--weight-bold);color:var(--color-primary-contrast)}
+.punto--mvp{background:var(--color-success)}
+.punto--expansion{background:var(--color-info)}
+.punto--fuera{background:var(--color-text-muted)}
+.referencias{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3);margin-top:var(--space-3)}
+.referencias a{display:block;min-height:var(--hit-min);padding:var(--space-3) var(--space-4);border:var(--border-width) solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);color:var(--color-text);text-decoration:none}
+.referencias a:hover{border-color:var(--color-border-strong)}
+.referencias span{display:block;font-size:var(--text-sm);color:var(--color-text-muted)}
+
+/* ---------- Tabla de permisos ---------- */
+table{border-collapse:collapse;width:100%;margin-top:var(--space-5);background:var(--color-surface);border:var(--border-width) solid var(--color-border);border-radius:var(--radius-lg);overflow:hidden}
+th,td{text-align:left;padding:var(--space-3);border-bottom:var(--border-width) solid var(--color-border);vertical-align:top;font-size:var(--text-sm)}
+thead th{color:var(--color-brand-2);font-weight:var(--weight-semibold);background:var(--color-surface-2)}
+tbody th{font-weight:var(--weight-semibold)}
+.falta{margin-top:var(--space-5);padding-left:var(--space-5)}
+.falta li+li{margin-top:var(--space-2)}
+
+/* ---------- Captura ampliada ---------- */
 #zoom{border:0;padding:0;background:transparent;max-width:min(1280px,96vw);max-height:94vh;overflow:auto}
-#zoom::backdrop{background:rgb(15 20 25/.8)}
-#zoom img{display:block;max-width:100%;max-height:84vh;margin:auto;border-radius:10px}
-#zoom button{display:block;margin:0 auto 10px;min-height:44px;padding:0 20px;border:0;border-radius:10px;background:#fff;color:#1b1f24;font:600 16px system-ui,sans-serif;cursor:pointer}
-@media(max-width:900px){.pasos>li{grid-template-columns:minmax(0,1fr)}.tareas{grid-template-columns:repeat(2,minmax(0,1fr))}nav .in{justify-content:flex-start}}
-@media(max-width:600px){.dos,.cambio,.tareas{grid-template-columns:minmax(0,1fr)}.cambio div+div{border-left:0;border-top:1px solid var(--line)}.reglas{columns:1}.top .cab{align-items:flex-start;gap:16px}.top .cab img{width:52px}.cel{gap:10px}
-table,tbody,tr,th,td{display:block}thead{display:none}tbody tr{padding:12px 0;border-bottom:1px solid var(--line)}tbody th,td{border:0;padding:2px 0}td::before{content:attr(data-l) ": ";color:var(--mute)}}
-@media print{nav{display:none}.pasos>li,.tareas>div{break-inside:avoid}}
+#zoom::backdrop{background:rgb(15 20 25 / .8)}
+#zoom img{display:block;max-width:100%;max-height:84vh;margin:auto;border-radius:var(--radius-md)}
+#zoom button{display:block;margin:0 auto var(--space-2);min-height:var(--hit-min);padding:0 var(--space-5);border:0;border-radius:var(--radius-md);background:var(--color-surface);color:var(--color-text);font:inherit;font-weight:var(--weight-semibold);cursor:pointer}
+
+/* ---------- Celular: una columna; en una guía, "Todas las guías" arriba ---------- */
+@media (max-width:760px){
+  .ayuda{grid-template-columns:minmax(0,1fr)}
+  .lateral{display:none}
+  .contenido{padding:var(--space-4) var(--space-4) var(--space-7)}
+  .volver{display:inline-flex;align-items:center;gap:var(--space-1);min-height:var(--hit-min);margin-bottom:var(--space-2);color:var(--color-primary);font-weight:var(--weight-semibold);text-decoration:none}
+  .guia h1{font-size:var(--text-xl)}
+  .paso{grid-template-columns:var(--icon-lg) minmax(0,1fr);gap:var(--space-3)}
+  .num{width:var(--icon-lg);height:var(--icon-lg);font-size:var(--text-sm)}
+  .paso::before{left:calc(var(--icon-lg) / 2 - var(--border-width));top:var(--icon-lg)}
+  .paso h2{font-size:var(--text-lg);padding-top:0}
+  .cambio,.problemas,.tareas,.mvp,.referencias,.pie{grid-template-columns:minmax(0,1fr)}
+  .pie .siguiente{grid-column:auto}
+  .cambio div+div{border-left:0;border-top:var(--border-width) solid var(--color-border)}
+  .ok ul{columns:1}
+  .capturas--cel{gap:var(--space-2)}
+  table,tbody,tr,th,td{display:block}
+  thead{display:none}
+  tbody tr{padding:var(--space-3);border-bottom:var(--border-width) solid var(--color-border)}
+  tbody th,td{border:0;padding:var(--space-0) 0}
+  td::before{content:attr(data-l) ": ";color:var(--color-text-muted)}
+}
+@media (min-width:761px) and (max-width:1000px){.tareas{grid-template-columns:repeat(2,minmax(0,1fr))}.contenido{padding-inline:var(--space-5)}}
+@media print{.lateral,.pie,.volver{display:none}.ayuda{display:block}.guia[hidden]{display:block}.paso{break-inside:avoid}}
 </style>
 </head>
 <body>
+<div class="ayuda">
 
-<header class="band top">
-  <div class="in">
-    <div class="cab">
-      <img src="capturas/logo-blanco.svg" alt="Fútbol Comercial">
-      <div>
-        <h1>Cómo usar la app de la liga</h1>
-        <p>En la entrevista aparecieron dos problemas que se llevan la mayor parte del trabajo a mano. Empezá por ellos; después está el resto de la app.</p>
-      </div>
+<aside class="lateral" aria-label="Guías del tutorial">
+  <a class="marca" href="#inicio"><img src="../isotipo-circular.svg" alt="">Tutorial</a>
+  <div class="buscar" role="search">
+    <label class="u-oculto" for="buscar">Buscar una guía</label>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="buscar" type="search" placeholder="Buscá una guía" autocomplete="off">
+  </div>
+  <nav aria-label="Guías">
+    <ul class="guias"><li><a href="#inicio">Inicio del tutorial</a></li></ul>
+    <p class="grupo" data-grupo>Los dos problemas</p>
+    <ul class="guias">
+      <li><a href="#habilitacion" data-claves="habilitado buscar jugador lista documentos cobro deuda ficha delegado rivales">¿Este jugador puede jugar? <small>7 pasos</small></a></li>
+      <li><a href="#partido" data-claves="legajo planilla formulario arbitral sanciones protesta pdf corregir">Los papeles de un partido <small>7 pasos</small></a></li>
+    </ul>
+    <p class="grupo" data-grupo>Tareas</p>
+    <ul class="guias">
+      <li><a href="#inscribir" data-claves="lista buena fe cedula monto pase">Inscribir un jugador</a></li>
+      <li><a href="#programar" data-claves="fixture cancha dia hora suspender">Programar un partido</a></li>
+      <li><a href="#tabla" data-claves="posiciones goleadores fair play tarjetas">Tabla, goleadores y fair play</a></li>
+      <li><a href="#caja" data-claves="pagos cobros cargos rubro caja um ur">Llevar la caja</a></li>
+      <li><a href="#cuentas" data-claves="delegado deuda pagos gastos rubro transparencia">Cuentas del equipo</a></li>
+      <li><a href="#sanciones" data-claves="suspension multa fallo tribunal">Sanciones</a></li>
+      <li><a href="#temporada" data-claves="ruedas fechas partidos fechas clave um ur">Armar la temporada</a></li>
+      <li><a href="#equipos" data-claves="canchas baja multa cuerpo tecnico">Equipos y canchas</a></li>
+      <li><a href="#usuarios" data-claves="acceso delegado cuerpo neutral">Dar acceso a la gente</a></li>
+      <li><a href="#noticias" data-claves="noticias publicar sitio publico fuera mvp">Noticias</a></li>
+    </ul>
+    <p class="grupo" data-grupo>Referencia</p>
+    <ul class="guias">
+      <li><a href="#entrar" data-claves="login rol contraseña reiniciar mvp">Entrar y los dos roles</a></li>
+      <li><a href="#mvp" data-claves="mvp historias expansion recomendaciones">Qué entra en el MVP</a></li>
+      <li><a href="#permisos" data-claves="permisos roles ve">Qué ve cada uno</a></li>
+      <li><a href="#falta" data-claves="limitaciones demo">Lo que la demo no hace</a></li>
+    </ul>
+    <p class="sin-resultados" hidden>No hay guías con esa palabra.</p>
+  </nav>
+</aside>
+
+<main class="contenido">
+
+<!-- ================= Inicio ================= -->
+<section class="guia" id="inicio" data-guia>
+  <div class="portada">
+    <img src="../isotipo-circular.svg" alt="">
+    <div>
+      <h1>Cómo usar la app de la liga</h1>
+      <p class="lead">En la entrevista aparecieron dos problemas que se llevan la mayor parte del trabajo a mano. Empezá por ellos; después están las demás tareas.</p>
     </div>
-    <div class="dos">
-      <a href="#habilitacion">
-        <span class="t"><strong>¿Este jugador puede jugar?</strong>Escribís el nombre y ves si está habilitado y, si no, por qué.</span>
+  </div>
+
+  <div class="seccion">
+    <h2>Empezá por los dos problemas</h2>
+    <div class="problemas">
+      <a class="tarjeta" href="#habilitacion">
         <span class="v"><img src="capturas/portada-1.webp" alt="Buscador con Thiago Rodríguez Piriz: no habilitado, debe inscripción"></span>
+        <span class="t"><strong>¿Este jugador puede jugar?</strong><span class="d">Escribís el nombre y ves si está habilitado y, si no, por qué.</span><span class="meta"><span class="etiqueta">7 pasos</span><span class="etiqueta etiqueta--cn">Cuerpo neutral</span><span class="etiqueta etiqueta--del">Delegado</span></span></span>
       </a>
-      <a href="#partido">
-        <span class="t"><strong>¿Dónde está lo de ese partido?</strong>Abrís el partido y está todo junto: quién firmó, goles, tarjetas y terna.</span>
+      <a class="tarjeta" href="#partido">
         <span class="v"><img src="capturas/portada-2.webp" alt="Legajo de Pistoleros FC contra La Mecánica, con el aviso de un jugador que firmó sin estar habilitado"></span>
+        <span class="t"><strong>Los papeles de un partido</strong><span class="d">Abrís el partido y está todo junto: quién firmó, goles, tarjetas y terna.</span><span class="meta"><span class="etiqueta">7 pasos</span><span class="etiqueta etiqueta--cn">Cuerpo neutral</span><span class="etiqueta etiqueta--del">Delegado</span></span></span>
       </a>
     </div>
   </div>
-</header>
 
-<nav aria-label="Secciones del tutorial"><div class="in">
-  <a href="#entrar">Entrar</a><a href="#habilitacion">Quién puede jugar</a><a href="#partido">Los papeles del partido</a><a href="#resto">Todo lo demás</a><a href="#permisos">Qué ve cada uno</a><a href="#falta">Lo que falta</a>
-</div></nav>
+  <div class="seccion">
+    <h2>Tareas</h2>
+    <p>Cada una, con el camino para llegar desde el menú.</p>
+    <div class="tareas">
+      <a class="tarjeta" href="#inscribir"><span class="v"><img src="capturas/inscribir.webp" loading="lazy" alt=""></span><span class="t"><strong>Inscribir un jugador</strong><span class="d">Listas de buena fe → Inscribir jugador</span></span></a>
+      <a class="tarjeta" href="#programar"><span class="v"><img src="capturas/programar.webp" loading="lazy" alt=""></span><span class="t"><strong>Programar un partido</strong><span class="d">Inicio → tres puntos del partido</span></span></a>
+      <a class="tarjeta" href="#tabla"><span class="v"><img src="capturas/tabla.webp" loading="lazy" alt=""></span><span class="t"><strong>Tabla, goleadores y fair play</strong><span class="d">Tabla y goleadores</span></span></a>
+      <a class="tarjeta" href="#caja"><span class="v"><img src="capturas/pagos.webp" loading="lazy" alt=""></span><span class="t"><strong>Llevar la caja</strong><span class="d">Pagos</span></span></a>
+      <a class="tarjeta" href="#cuentas"><span class="v"><img src="capturas/cuentas-liga.webp" loading="lazy" alt=""></span><span class="t"><strong>Cuentas del equipo</strong><span class="d">Mi equipo → Cuentas del equipo</span></span></a>
+      <a class="tarjeta" href="#sanciones"><span class="v"><img src="capturas/sanciones.webp" loading="lazy" alt=""></span><span class="t"><strong>Sanciones</strong><span class="d">Sanciones · Ficha del jugador</span></span></a>
+      <a class="tarjeta" href="#temporada"><span class="v"><img src="capturas/temporada.webp" loading="lazy" alt=""></span><span class="t"><strong>Armar la temporada</strong><span class="d">Temporada</span></span></a>
+      <a class="tarjeta" href="#equipos"><span class="v"><img src="capturas/equipos.webp" loading="lazy" alt=""></span><span class="t"><strong>Equipos y canchas</strong><span class="d">Equipos y canchas</span></span></a>
+      <a class="tarjeta" href="#usuarios"><span class="v"><img src="capturas/usuarios.webp" loading="lazy" alt=""></span><span class="t"><strong>Dar acceso a la gente</strong><span class="d">Usuarios → Crear usuario</span></span></a>
+      <a class="tarjeta" href="#noticias"><span class="v"><img src="capturas/noticias.webp" loading="lazy" alt=""></span><span class="t"><strong>Noticias</strong><span class="d">Noticias → Publicar noticia</span></span></a>
+    </div>
+  </div>
 
-<main>
-<section class="band" id="entrar"><div class="in">
-  <h2>Antes de empezar: entrar</h2>
-  <p class="lead">Sin entrar, cualquiera ve el fixture y los resultados. Para lo demás hay dos tipos de usuario.</p>
-  <ol class="pasos">
-    <li>
-      <div class="txt">
-        <h3>Tocá «Entrar» y elegí tu rol</h3>
-        <p><strong>Cuerpo neutral:</strong> presidente, vice, tesorero, secretario y vocales. Ven y cargan todo.</p>
-        <p><strong>Delegado:</strong> maneja su equipo y consulta lo público de los demás.</p>
-        <p>En la demo no hay contraseña. Con «Reiniciar demo» volvés a los datos del principio, así que podés probar sin miedo.</p>
+  <div class="seccion">
+    <h2>¿Qué entra en el MVP?</h2>
+    <div class="mvp">
+      <div>
+        <p>En cada pantalla, el botón <strong>MVP</strong> (abajo, al lado de este tutorial) abre un panel con lo que se ve ahí, numerado sobre la pantalla misma:</p>
+        <ul>
+          <li><span class="punto punto--mvp" aria-hidden="true">1</span><span><strong>Entra en el MVP:</strong> lo que resuelve los problemas de la entrevista.</span></li>
+          <li><span class="punto punto--expansion" aria-hidden="true">2</span><span><strong>Expansión recomendada:</strong> lo que conviene sumar después.</span></li>
+          <li><span class="punto punto--fuera" aria-hidden="true">3</span><span><strong>Fuera del MVP:</strong> está en la demo, pero el MVP sale sin esto.</span></li>
+        </ul>
       </div>
-      <button class="shot" type="button"><img src="capturas/publico.webp" width="1800" height="1140" alt="Sitio público con la próxima fecha y los últimos resultados. El botón Entrar está arriba a la derecha"></button>
-    </li>
-  </ol>
-  <p class="nota">En las capturas, el recuadro azul marca dónde tocar o mirar. Tocá cualquier captura para agrandarla. Los jugadores, las cédulas y los resultados son inventados.</p>
-</div></section>
+      <button class="shot" type="button"><img src="capturas/mvp.webp" loading="lazy" alt="El panel Qué entra en el MVP abierto sobre el legajo de un partido, con los puntos numerados en la pantalla"></button>
+    </div>
+  </div>
 
-<section class="band soft" id="habilitacion"><div class="in">
-  <h2>Problema 1: saber quién puede jugar</h2>
+  <div class="seccion">
+    <h2>Referencia</h2>
+    <ul class="referencias">
+      <li><a href="#entrar">Entrar y los dos roles<span>Cuerpo neutral y delegado. Cómo reiniciar la demo.</span></a></li>
+      <li><a href="#permisos">Qué ve cada uno<span>Lo que ve el cuerpo neutral, el delegado y quien no entró.</span></a></li>
+      <li><a href="#mvp">Qué entra en el MVP<span>Cómo leer el panel del botón MVP.</span></a></li>
+      <li><a href="#falta">Lo que la demo no hace<span>Protestas, papeles escaneados y más.</span></a></li>
+    </ul>
+  </div>
+  <p class="nota">En las capturas, el recuadro azul marca dónde tocar o mirar. Tocá cualquier captura para agrandarla. Los jugadores, las cédulas y los resultados son inventados.</p>
+</section>
+
+<!-- ================= Problema 1 ================= -->
+<article class="guia" id="habilitacion" data-guia hidden>
+  <a class="volver" href="#inicio">‹ Todas las guías</a>
+  <p class="miga">Los dos problemas</p>
+  <h1>¿Este jugador puede jugar?</h1>
+  <div class="meta"><span class="etiqueta">7 pasos</span><span class="etiqueta etiqueta--cn">Cuerpo neutral</span><span class="etiqueta etiqueta--del">Delegado</span></div>
   <p class="lead">El ejemplo: es viernes 4 de diciembre y mañana juegan Pistoleros FC y La Mecánica.</p>
   <div class="cambio">
     <div><b>Hoy</b>Se cruzan a mano las planillas de participación, las tarjetas y las sanciones.</div>
     <div><b>Con la app</b>El estado se calcula solo para la fecha de cada partido, y dice el motivo.</div>
   </div>
   <ol class="pasos">
-    <li>
-      <div class="txt">
-        <h3>Buscá al jugador</h3>
-        <p class="ruta">Arriba, en cualquier pantalla</p>
-        <p>Escribí el nombre, el número o la cédula. Thiago Rodríguez aparece <strong>No habilitado</strong>: debe la inscripción de $ 450.</p>
-        <p>Si tocás el resultado, se abre su ficha con todo el historial.</p>
-      </div>
-      <button class="shot" type="button"><img src="capturas/p1-buscador.webp" width="1080" height="375" alt="Buscador: Thiago Rodríguez Piriz, número 35 de La Mecánica, no habilitado, debe inscripción de 450 pesos"></button>
-    </li>
-    <li>
-      <div class="txt">
-        <h3>O mirá el equipo entero</h3>
-        <p class="ruta">Listas de buena fe → elegí el equipo → No habilitados</p>
-        <p>En La Mecánica hay tres: a uno le falta la firma, a otro el pago y a otro la foto.</p>
-        <p>Para resolver un documento, tocá los tres puntos de la fila.</p>
-      </div>
-      <button class="shot" type="button"><img src="capturas/p1-lista.webp" width="1425" height="1020" loading="lazy" alt="Lista de buena fe de La Mecánica filtrada por no habilitados: tres jugadores con su motivo"></button>
-    </li>
-    <li>
-      <div class="txt">
-        <h3>Si falta un documento, validalo</h3>
-        <p class="ruta">Tres puntos → Documentación del jugador</p>
-        <p>Cuando Diego Larrosa trae la firma, marcá «Firma del jugador» y tocá «Guardar validación». La app te confirma que quedó habilitado para el sábado.</p>
-        <p>Acá también se marca al que jugó en la liga oficial: queda descartado por el resto de la temporada.</p>
-      </div>
-      <div>
+    <li class="paso"><span class="num">1</span><div>
+      <h2>Buscá al jugador</h2>
+      <p class="ruta">Arriba, en cualquier pantalla</p>
+      <div class="txt"><p>Escribí el nombre, el número o la cédula. Thiago Rodríguez aparece <strong>No habilitado</strong>: debe la inscripción de $ 450.</p><p>Si tocás el resultado, se abre su ficha con todo el historial.</p></div>
+      <div class="capturas"><button class="shot" type="button"><img src="capturas/p1-buscador.webp" width="1080" height="375" alt="Buscador: Thiago Rodríguez Piriz, número 35 de La Mecánica, no habilitado, debe inscripción de 450 pesos"></button></div>
+    </div></li>
+    <li class="paso"><span class="num">2</span><div>
+      <h2>O mirá el equipo entero</h2>
+      <p class="ruta">Listas de buena fe → elegí el equipo → No habilitados</p>
+      <div class="txt"><p>En La Mecánica hay tres: a uno le falta la firma, a otro el pago y a otro la foto.</p><p>Para resolver un documento, tocá los tres puntos de la fila.</p></div>
+      <div class="capturas"><button class="shot" type="button"><img src="capturas/p1-lista.webp" width="1425" height="1020" loading="lazy" alt="Lista de buena fe de La Mecánica filtrada por no habilitados: tres jugadores con su motivo"></button></div>
+    </div></li>
+    <li class="paso"><span class="num">3</span><div>
+      <h2>Si falta un documento, validalo</h2>
+      <p class="ruta">Tres puntos → Documentación del jugador</p>
+      <div class="txt"><p>Cuando Diego Larrosa trae la firma, marcá «Firma del jugador» y tocá «Guardar validación». La app te confirma que quedó habilitado para el sábado.</p><p>Acá también se marca al que jugó en la liga oficial: queda descartado por el resto de la temporada.</p></div>
+      <div class="capturas">
         <button class="shot" type="button"><img src="capturas/p1-documentacion.webp" width="990" height="848" loading="lazy" alt="Documentación de Diego Larrosa con cédula, foto y firma marcadas"></button>
         <button class="shot" type="button"><img src="capturas/p1-habilitado.webp" width="1425" height="1020" loading="lazy" alt="La lista ya no muestra a Diego Larrosa y un aviso dice que quedó habilitado para el sábado 5 de diciembre"></button>
       </div>
-    </li>
-    <li>
-      <div class="txt">
-        <h3>Si debe plata, registrá el cobro</h3>
-        <p class="ruta">Pagos → Registrar cobro</p>
-        <p>Elegí el equipo y, en «Qué paga», la deuda. El concepto y el monto se completan solos.</p>
-        <p>También podés empezar desde <strong>Pagos → Cargos</strong>: tocá la deuda y después «Registrar cobro», y queda elegida.</p>
-        <p>Al guardar, Thiago pasa a <strong>Habilitado</strong>. No hay que tocar nada más.</p>
-      </div>
-      <div>
+    </div></li>
+    <li class="paso"><span class="num">4</span><div>
+      <h2>Si debe plata, registrá el cobro</h2>
+      <p class="ruta">Pagos → Registrar cobro</p>
+      <div class="txt"><p>Elegí el equipo y, en «Qué paga», la deuda. El concepto y el monto se completan solos.</p><p>También podés empezar desde <strong>Pagos → Cargos</strong>: tocá la deuda y después «Registrar cobro», y queda elegida.</p><p>Al guardar, Thiago pasa a <strong>Habilitado</strong>. No hay que tocar nada más.</p></div>
+      <div class="capturas">
         <button class="shot" type="button"><img src="capturas/p1-cobro.webp" width="990" height="969" loading="lazy" alt="Registrar cobro de la inscripción de Thiago Rodríguez Piriz por 450 pesos"></button>
         <button class="shot" type="button"><img src="capturas/p1-buscador-despues.webp" width="1080" height="375" loading="lazy" alt="El buscador ahora muestra a Thiago Rodríguez Piriz como habilitado para el 5 de diciembre"></button>
       </div>
-    </li>
-    <li>
-      <div class="txt">
-        <h3>Antes del partido, revisá los dos equipos juntos</h3>
-        <p class="ruta">Inicio → tocá el partido</p>
-        <p>Debajo de los datos del partido están los no habilitados de cada equipo, con el motivo.</p>
-        <p>Después, «A tener en cuenta» avisa quién queda suspendido si le sacan una amarilla más.</p>
-      </div>
-      <button class="shot" type="button"><img src="capturas/p1-partido.webp" width="1425" height="1050" loading="lazy" alt="Partido Pistoleros FC contra La Mecánica: siete no habilitados de un lado, uno del otro y un aviso por amarillas"></button>
-    </li>
-    <li>
-      <div class="txt">
-        <h3>El delegado lo ve en el celular</h3>
-        <p class="ruta">Mi equipo · Rivales</p>
-        <p>De su equipo ve el motivo, y puede inscribir jugadores y avisar qué documentos entrega.</p>
-        <p>De los rivales ve quién está habilitado y quién tiene una sanción. Los demás motivos y la cédula quedan reservados.</p>
-      </div>
-      <div class="cel">
-        <figure><button class="shot" type="button"><img src="capturas/del-equipo.webp" width="780" height="1560" loading="lazy" alt="Mi equipo en el celular: Bruno Suárez Núñez no habilitado, falta la foto"></button><figcaption>Su equipo, con el motivo</figcaption></figure>
+    </div></li>
+    <li class="paso"><span class="num">5</span><div>
+      <h2>Antes del partido, revisá los dos equipos juntos</h2>
+      <p class="ruta">Inicio → tocá el partido</p>
+      <div class="txt"><p>Debajo de los datos del partido están los no habilitados de cada equipo, con el motivo.</p><p>Después, «A tener en cuenta» avisa quién queda suspendido si le sacan una amarilla más.</p></div>
+      <div class="capturas"><button class="shot" type="button"><img src="capturas/p1-partido.webp" width="1425" height="1050" loading="lazy" alt="Partido Pistoleros FC contra La Mecánica: siete no habilitados de un lado, uno del otro y un aviso por amarillas"></button></div>
+    </div></li>
+    <li class="paso"><span class="num">6</span><div>
+      <h2>El delegado lo ve en el celular</h2>
+      <p class="ruta">Mi equipo · Rivales</p>
+      <div class="txt"><p>De su equipo ve el motivo, y puede inscribir jugadores y avisar qué documentos entrega. Arriba tiene <strong>Cuentas del equipo</strong>, con lo que debe.</p><p>De los rivales ve quién está habilitado y quién tiene una sanción. Los demás motivos y la cédula quedan reservados.</p></div>
+      <div class="capturas capturas--cel">
+        <figure><button class="shot" type="button"><img src="capturas/del-equipo.webp" width="780" height="1560" loading="lazy" alt="Mi equipo en el celular: la tarjeta Cuentas del equipo y Bruno Suárez Núñez no habilitado, falta la foto"></button><figcaption>Su equipo, con el motivo</figcaption></figure>
         <figure><button class="shot" type="button"><img src="capturas/del-rivales.webp" width="780" height="1560" loading="lazy" alt="Rivales en el celular: jugadores de Pistoleros FC no habilitados, sin el motivo"></button><figcaption>El rival, sin el motivo</figcaption></figure>
       </div>
-    </li>
-    <li>
-      <div class="txt">
-        <h3>¿Y estaba habilitado aquel día?</h3>
-        <p class="ruta">Ficha del jugador → Consultar otra fecha o temporada</p>
-        <p>Escribí el día y tocá «Consultar estado». Esteban Cabrera hoy no puede jugar, porque le quedan dos fechas de sanción. El 7 de noviembre sí estaba habilitado.</p>
-      </div>
-      <div class="par">
+    </div></li>
+    <li class="paso"><span class="num">7</span><div>
+      <h2>¿Y estaba habilitado aquel día?</h2>
+      <p class="ruta">Ficha del jugador → Consultar otra fecha o temporada</p>
+      <div class="txt"><p>Escribí el día y tocá «Consultar estado». Esteban Cabrera hoy no puede jugar, porque le quedan dos fechas de sanción. El 7 de noviembre sí estaba habilitado.</p></div>
+      <div class="capturas">
         <figure><button class="shot" type="button"><img src="capturas/p1-ficha.webp" width="1425" height="585" loading="lazy" alt="Esteban Cabrera Álvarez no habilitado para el 5 de diciembre, con el día 7 de noviembre escrito en la consulta"></button><figcaption>Para el próximo partido</figcaption></figure>
         <figure><button class="shot" type="button"><img src="capturas/p1-ficha-fecha.webp" width="1425" height="585" loading="lazy" alt="Esteban Cabrera Álvarez habilitado para el 7 de noviembre"></button><figcaption>Para el 7 de noviembre</figcaption></figure>
       </div>
-    </li>
+    </div></li>
   </ol>
   <div class="ok">
     <p><strong>Qué revisa la app para decir «Habilitado»</strong></p>
-    <ul class="reglas">
+    <ul>
       <li>Está en la lista de buena fe del equipo.</li>
       <li>Tiene validadas la cédula, la foto y la firma.</li>
       <li>No le quedan fechas de sanción.</li>
@@ -230,132 +344,382 @@ table,tbody,tr,th,td{display:block}thead{display:none}tbody tr{padding:12px 0;bo
     </ul>
     <p>Esta regla salió de la entrevista y la liga todavía tiene que confirmarla.</p>
   </div>
-</div></section>
+</article>
 
-<section class="band" id="partido"><div class="in">
-  <h2>Problema 2: encontrar los papeles de un partido</h2>
+<!-- ================= Problema 2 ================= -->
+<article class="guia" id="partido" data-guia hidden>
+  <a class="volver" href="#inicio">‹ Todas las guías</a>
+  <p class="miga">Los dos problemas</p>
+  <h1>Los papeles de un partido</h1>
+  <div class="meta"><span class="etiqueta">7 pasos</span><span class="etiqueta etiqueta--cn">Cuerpo neutral</span><span class="etiqueta etiqueta--del">Delegado</span></div>
   <p class="lead">Seguimos con el mismo partido. Todo lo suyo queda en una sola pantalla: el legajo del partido.</p>
   <div class="cambio">
     <div><b>Hoy</b>Los formularios son de papel. Ante una protesta hay que buscarlos, y los datos se vuelven a pasar a planillas.</div>
     <div><b>Con la app</b>Se cargan una vez. De ahí salen el resultado, la tabla, los goleadores y las sanciones.</div>
   </div>
   <ol class="pasos">
-    <li>
-      <div class="txt">
-        <h3>Antes: bajá los formularios ya armados</h3>
-        <p class="ruta">Inicio → el partido → Descargar formularios</p>
-        <p>El botón está al lado de «Planillas de jugadores». Sale un PDF con el formulario arbitral y las dos planillas, con los equipos y los jugadores ya escritos. Se imprime y se firma en la cancha, como siempre.</p>
-        <p>El delegado baja solo la planilla de su equipo.</p>
-      </div>
-      <div>
+    <li class="paso"><span class="num">1</span><div>
+      <h2>Antes: bajá los formularios ya armados</h2>
+      <p class="ruta">Inicio → el partido → Descargar formularios</p>
+      <div class="txt"><p>El botón está al lado de «Planillas de jugadores». Sale un PDF con el formulario arbitral y las dos planillas, con los equipos y los jugadores ya escritos. Se imprime y se firma en la cancha, como siempre.</p><p>El delegado baja solo la planilla de su equipo.</p></div>
+      <div class="capturas">
         <button class="shot" type="button"><img src="capturas/p2-descargar.webp" width="1425" height="930" loading="lazy" alt="Legajo del partido con el botón Descargar formularios marcado, al lado de Planillas de jugadores"></button>
         <button class="shot" type="button"><img src="capturas/p2-pdf.webp" width="1800" height="1140" loading="lazy" alt="PDF con el formulario arbitral en blanco y la planilla de Pistoleros FC con los nombres de los jugadores"></button>
       </div>
-    </li>
-    <li>
-      <div class="txt">
-        <h3>Después: marcá quiénes firmaron</h3>
-        <p class="ruta">El partido → Cargar planilla de jugadores</p>
-        <p>Quien firma, jugó. El delegado carga la de su equipo desde el celular; el cuerpo neutral puede cargar o corregir las dos.</p>
-        <p>Si marcás a alguien no habilitado, la app avisa en el momento. En el ejemplo, Bruno Suárez jugó sin tener la foto.</p>
-      </div>
-      <div class="cel">
+    </div></li>
+    <li class="paso"><span class="num">2</span><div>
+      <h2>Después: marcá quiénes firmaron</h2>
+      <p class="ruta">El partido → Cargar planilla de jugadores</p>
+      <div class="txt"><p>Quien firma, jugó. El delegado carga la de su equipo desde el celular; el cuerpo neutral puede cargar o corregir las dos.</p><p>Si marcás a alguien no habilitado, la app avisa en el momento. En el ejemplo, Bruno Suárez jugó sin tener la foto.</p></div>
+      <div class="capturas capturas--cel">
         <figure><button class="shot" type="button"><img src="capturas/p2-planilla.webp" width="780" height="1560" loading="lazy" alt="Planilla de La Mecánica: Bruno Suárez marcado, con el aviso firmó sin estar habilitado, falta la foto"></button><figcaption>El aviso en la fila</figcaption></figure>
         <figure><button class="shot" type="button"><img src="capturas/p2-planilla-aviso.webp" width="780" height="1560" loading="lazy" alt="Final de la planilla: firmó un jugador no habilitado, el rival puede protestar"></button><figcaption>El resumen antes de guardar</figcaption></figure>
       </div>
-    </li>
-    <li>
-      <div class="txt">
-        <h3>Cargá el formulario arbitral</h3>
-        <p class="ruta">El partido → Cargar formulario arbitral (cuerpo neutral)</p>
-        <p>Escribí la terna y agregá cada gol, amarilla y roja. Si la planilla ya está cargada, elegís solo entre los que firmaron.</p>
-        <p>El resultado no se escribe: se arma con los goles. Revisalo antes de guardar, porque en la demo el formulario guardado no se puede corregir.</p>
-      </div>
-      <button class="shot" type="button"><img src="capturas/p2-formulario.webp" width="1155" height="1385" loading="lazy" alt="Formulario arbitral con la terna, tres goles y una amarilla. El resultado se calcula: Pistoleros FC 1, La Mecánica 2"></button>
-    </li>
-    <li>
-      <div class="txt">
-        <h3>Revisá las sanciones antes de guardar</h3>
-        <p>La amarilla de Sebastián Castro era la que le faltaba. Al guardar el formulario, la app te muestra la suspensión que corresponde: fijá las fechas o destildala si no va.</p>
-        <p>Lo mismo pasa con las rojas y con las multas al equipo por expulsados, donde fijás el monto. Al guardar, el buscador ya lo muestra <strong>No habilitado</strong>.</p>
-      </div>
-      <div>
+    </div></li>
+    <li class="paso"><span class="num">3</span><div>
+      <h2>Cargá el formulario arbitral</h2>
+      <p class="ruta">El partido → Cargar formulario arbitral (cuerpo neutral)</p>
+      <div class="txt"><p>Escribí la terna y agregá cada gol, amarilla y roja. Si la planilla ya está cargada, elegís solo entre los que firmaron.</p><p>El resultado no se escribe: se arma con los goles.</p></div>
+      <div class="capturas"><button class="shot" type="button"><img src="capturas/p2-formulario.webp" width="1155" height="1440" loading="lazy" alt="Formulario arbitral con la terna, tres goles y una amarilla. El resultado se calcula: Pistoleros FC 1, La Mecánica 2"></button></div>
+    </div></li>
+    <li class="paso"><span class="num">4</span><div>
+      <h2>Revisá las sanciones antes de guardar</h2>
+      <div class="txt"><p>La amarilla de Sebastián Castro era la que le faltaba. Al guardar el formulario, la app te muestra la suspensión que corresponde: fijá las fechas o destildala si no va.</p><p>Lo mismo pasa con las rojas y con las multas al equipo por expulsados, donde fijás el monto. Al guardar, el buscador ya lo muestra <strong>No habilitado</strong>.</p></div>
+      <div class="capturas">
         <button class="shot" type="button"><img src="capturas/p2-revisar-sanciones.webp" width="768" height="726" loading="lazy" alt="Revisá las sanciones: suspensión por acumulación de amarillas a Sebastián Castro Gómez, con 1 fecha para confirmar o cambiar"></button>
         <button class="shot" type="button"><img src="capturas/p2-suspendido.webp" width="1080" height="375" loading="lazy" alt="Buscador: Sebastián Castro Gómez no habilitado, le queda una fecha de sanción"></button>
       </div>
-    </li>
-    <li>
-      <div class="txt">
-        <h3>Si hay una protesta, abrí el partido</h3>
-        <p class="ruta">Inicio → la rueda → la fecha → el partido</p>
-        <p>Debajo del resultado se lee si todos los que firmaron estaban habilitados <strong>ese día</strong>. Acá el cartel rojo señala a Bruno Suárez.</p>
-        <p>Más abajo están las dos planillas, la terna, los goles y las tarjetas, y quién cargó cada cosa y cuándo.</p>
-      </div>
-      <div>
+    </div></li>
+    <li class="paso"><span class="num">5</span><div>
+      <h2>Si te equivocaste, corregí el formulario</h2>
+      <p class="ruta">El partido → Corregir formulario arbitral (cuerpo neutral)</p>
+      <div class="txt"><p>Se abre con lo que ya estaba cargado. Cambiá lo que haga falta y tocá «Guardar corrección».</p><p>El resultado, la tabla y los goleadores se recalculan solos. Si cambiaron las tarjetas, revisás de nuevo las sanciones: las que ya no corresponden se anulan y las nuevas se agregan. La versión anterior queda guardada.</p></div>
+      <div class="capturas"><button class="shot" type="button"><img src="capturas/p2-corregir.webp" loading="lazy" alt="Corregir el formulario arbitral: un aviso dice que al guardar se recalculan el resultado, la tabla y los goleadores, con la terna y los goles ya cargados"></button></div>
+    </div></li>
+    <li class="paso"><span class="num">6</span><div>
+      <h2>Si hay una protesta, abrí el partido</h2>
+      <p class="ruta">Inicio → la rueda → la fecha → el partido</p>
+      <div class="txt"><p>Debajo del resultado se lee si todos los que firmaron estaban habilitados <strong>ese día</strong>. Acá el cartel rojo señala a Bruno Suárez.</p><p>Más abajo están las dos planillas, la terna, los goles y las tarjetas, y quién cargó cada cosa y cuándo.</p></div>
+      <div class="capturas">
         <button class="shot" type="button"><img src="capturas/p2-legajo.webp" width="1425" height="1050" loading="lazy" alt="Legajo del partido jugado, 1 a 2. La Mecánica: firmó un jugador que no estaba habilitado ese día"></button>
-        <button class="shot" type="button"><img src="capturas/p2-legajo-formulario.webp" width="1425" height="1050" loading="lazy" alt="Planillas de los dos equipos con quién las cargó, y el formulario arbitral con la terna y los goles"></button>
+        <button class="shot" type="button"><img src="capturas/p2-legajo-formulario.webp" loading="lazy" alt="Planillas de los dos equipos con quién las cargó, y el formulario arbitral con la terna, los goles y el botón Corregir formulario arbitral"></button>
       </div>
-    </li>
-    <li>
-      <div class="txt">
-        <h3>Sirve igual para un partido viejo</h3>
-        <p class="ruta">Inicio → Apertura, Clausura o Liguilla</p>
-        <p>Abrí la fecha y tocá el partido. Si no te acordás de cuándo fue, entrá a la ficha de un jugador y elegí «Partidos jugados» en su historial.</p>
-      </div>
-      <button class="shot" type="button"><img src="capturas/p2-buscar-partido.webp" width="1800" height="1694" loading="lazy" alt="Inicio con el Clausura elegido y la fecha 5 abierta, con sus seis resultados"></button>
-    </li>
+    </div></li>
+    <li class="paso"><span class="num">7</span><div>
+      <h2>Sirve igual para un partido viejo</h2>
+      <p class="ruta">Inicio → Apertura, Clausura o Liguilla</p>
+      <div class="txt"><p>Abrí la fecha y tocá el partido. Si no te acordás de cuándo fue, entrá a la ficha de un jugador y elegí «Partidos jugados» en su historial.</p></div>
+      <div class="capturas"><button class="shot" type="button"><img src="capturas/p2-buscar-partido.webp" width="1800" height="1694" loading="lazy" alt="Inicio con el Clausura elegido y la fecha 5 abierta, con sus seis resultados"></button></div>
+    </div></li>
   </ol>
-</div></section>
+</article>
 
-<section class="band soft" id="resto"><div class="in">
-  <h2>Todo lo demás que podés hacer</h2>
-  <p class="lead">Cada tarea, con el camino para llegar desde el menú.</p>
-  <div class="tareas">
-    <div><button class="shot" type="button"><img src="capturas/inscribir.webp" loading="lazy" alt="Formulario para inscribir un jugador, con el monto de la inscripción al final"></button><h3>Inscribir un jugador</h3><p class="ruta">Listas de buena fe (o Mi equipo) → Inscribir jugador</p><p>Empezá por la cédula: si ya jugó en la liga, sus datos aparecen solos. Si sos del cuerpo neutral, al final fijá el monto de la inscripción, y el del pase si viene de otro equipo; al guardar se genera el cargo. Lo mismo al registrar un pase.</p></div>
-    <div><button class="shot" type="button"><img src="capturas/programar.webp" loading="lazy" alt="Programar un partido: cancha, día y hora"></button><h3>Programar o suspender un partido</h3><p class="ruta">Inicio → tres puntos del partido</p><p>Elegí cancha, día y hora. Un partido suspendido no cuenta como fecha cumplida para las sanciones.</p></div>
-    <div><button class="shot" type="button"><img src="capturas/tabla.webp" loading="lazy" alt="Tabla de posiciones de la temporada"></button><h3>Ver la tabla y los goleadores</h3><p class="ruta">Tabla y goleadores</p><p>De toda la temporada o de cada rueda. Se actualizan con cada formulario arbitral.</p></div>
-    <div><button class="shot" type="button"><img src="capturas/pagos.webp" loading="lazy" alt="Pagos en la vista Cobros y pagos, con los totales de cobros, pagos y saldo de caja"></button><h3>Llevar la caja</h3><p class="ruta">Pagos → Cobros y pagos → Registrar cobro o Registrar pago</p><p>Arriba ves lo cobrado, lo pagado y el saldo. Si te equivocaste, abrí el movimiento y anulalo: queda guardado con el motivo.</p></div>
-    <div><button class="shot" type="button"><img src="capturas/cargos.webp" loading="lazy" alt="Pagos en la vista Cargos: lo que deben los equipos, con el total por cobrar y el botón Nuevo cargo"></button><h3>Ver lo que se debe y cargar un cargo</h3><p class="ruta">Pagos → Cargos → Nuevo cargo</p><p>Las inscripciones, los pases y las multas generan su cargo al guardarlos, con el monto que fijaste. Para otra deuda de un equipo, elegí el equipo, el concepto, la unidad (pesos, UM o UR) y el monto. Mientras no tenga cobros, se puede anular.</p></div>
-    <div><button class="shot" type="button"><img src="capturas/sanciones.webp" loading="lazy" alt="Historial de sanciones con su estado"></button><h3>Consultar las sanciones</h3><p class="ruta">Sanciones</p><p>El historial completo, por sanción, por equipo o por jugador. «Ver legajo» te lleva al partido donde empezó.</p></div>
-    <div><button class="shot" type="button"><img src="capturas/sancionar.webp" loading="lazy" alt="Formulario para sancionar a un jugador"></button><h3>Sancionar o cargar un fallo</h3><p class="ruta">Ficha del jugador → Sancionar</p><p>Para el fallo del Tribunal, elegí «Sanciones» en el historial de la ficha y tocá los tres puntos. Ahí también se anula.</p></div>
-    <div><button class="shot" type="button"><img src="capturas/temporada.webp" loading="lazy" alt="Temporada 2026 con sus ruedas y fechas"></button><h3>Armar la temporada</h3><p class="ruta">Temporada → Agregar rueda → Agregar fecha</p><p>Los cruces se sortean como siempre, fuera de la app. Después cargá a mano las ruedas, las fechas y los partidos. También se cambian las fechas clave y el valor de la UM y la UR, y se elige qué temporada ver.</p></div>
-    <div><button class="shot" type="button"><img src="capturas/equipos.webp" loading="lazy" alt="Opciones de un equipo: editar, sancionar o dar de baja"></button><h3>Manejar equipos y canchas</h3><p class="ruta">Equipos y canchas → tres puntos del equipo</p><p>Alta, cambios y baja. Desde acá se multa a un equipo o se suspende a alguien del cuerpo técnico.</p></div>
-    <div><button class="shot" type="button"><img src="capturas/usuarios.webp" loading="lazy" alt="Usuarios del cuerpo neutral y delegados"></button><h3>Dar acceso a la gente</h3><p class="ruta">Usuarios → Crear usuario</p><p>Elegí si es del cuerpo neutral o delegado, y de qué equipo.</p></div>
-  </div>
+<!-- ================= Tareas ================= -->
+<article class="guia" id="inscribir" data-guia hidden>
+  <a class="volver" href="#inicio">‹ Todas las guías</a>
+  <p class="miga">Tareas</p>
+  <h1>Inscribir un jugador</h1>
+  <div class="meta"><span class="etiqueta etiqueta--cn">Cuerpo neutral</span><span class="etiqueta etiqueta--del">Delegado</span></div>
+  <ol class="pasos">
+    <li class="paso"><span class="num">1</span><div>
+      <h2>Empezá por la cédula</h2>
+      <p class="ruta">Listas de buena fe (o Mi equipo) → Inscribir jugador</p>
+      <div class="txt"><p>Si ya jugó en la liga, sus datos aparecen solos. La cédula se acepta con o sin puntos y guion.</p><p>Si sos del cuerpo neutral, al final fijá el monto de la inscripción, y el del pase si viene de otro equipo; al guardar se genera el cargo.</p></div>
+      <div class="capturas"><button class="shot" type="button"><img src="capturas/inscribir.webp" loading="lazy" alt="Formulario para inscribir un jugador, con el monto de la inscripción al final"></button></div>
+    </div></li>
+  </ol>
+</article>
+
+<article class="guia" id="programar" data-guia hidden>
+  <a class="volver" href="#inicio">‹ Todas las guías</a>
+  <p class="miga">Tareas</p>
+  <h1>Programar o suspender un partido</h1>
+  <div class="meta"><span class="etiqueta etiqueta--cn">Cuerpo neutral</span></div>
+  <ol class="pasos">
+    <li class="paso"><span class="num">1</span><div>
+      <h2>Elegí cancha, día y hora</h2>
+      <p class="ruta">Inicio → tres puntos del partido</p>
+      <div class="txt"><p>Un partido suspendido no cuenta como fecha cumplida para las sanciones.</p></div>
+      <div class="capturas"><button class="shot" type="button"><img src="capturas/programar.webp" loading="lazy" alt="Programar un partido: cancha, día y hora"></button></div>
+    </div></li>
+  </ol>
+</article>
+
+<article class="guia" id="tabla" data-guia hidden>
+  <a class="volver" href="#inicio">‹ Todas las guías</a>
+  <p class="miga">Tareas</p>
+  <h1>Tabla, goleadores y fair play</h1>
+  <div class="meta"><span class="etiqueta etiqueta--cn">Cuerpo neutral</span><span class="etiqueta etiqueta--del">Delegado</span><span class="etiqueta">Sin entrar</span></div>
+  <ol class="pasos">
+    <li class="paso"><span class="num">1</span><div>
+      <h2>Elegí la temporada o una rueda</h2>
+      <p class="ruta">Tabla y goleadores</p>
+      <div class="txt"><p>Se actualizan con cada formulario arbitral. Más abajo están los goleadores y el <strong>fair play</strong>: las amarillas y las rojas de cada equipo.</p></div>
+      <div class="capturas"><button class="shot" type="button"><img src="capturas/tabla.webp" loading="lazy" alt="Tabla de posiciones de la temporada"></button></div>
+    </div></li>
+    <li class="paso"><span class="num">2</span><div>
+      <h2>Sin entrar, en el sitio público</h2>
+      <p class="ruta">Sitio público → Tabla</p>
+      <div class="txt"><p>Cualquiera ve la tabla y los goleadores de la temporada, sin datos personales.</p></div>
+      <div class="capturas"><button class="shot" type="button"><img src="capturas/publico-tabla.webp" loading="lazy" alt="Sitio público con la tabla de posiciones de la temporada"></button></div>
+    </div></li>
+  </ol>
+</article>
+
+<article class="guia" id="caja" data-guia hidden>
+  <a class="volver" href="#inicio">‹ Todas las guías</a>
+  <p class="miga">Tareas</p>
+  <h1>Llevar la caja</h1>
+  <div class="meta"><span class="etiqueta">2 pasos</span><span class="etiqueta etiqueta--cn">Cuerpo neutral</span></div>
+  <ol class="pasos">
+    <li class="paso"><span class="num">1</span><div>
+      <h2>Registrá cada cobro y cada pago</h2>
+      <p class="ruta">Pagos → Movimientos → Registrar cobro o Registrar pago</p>
+      <div class="txt"><p>Arriba ves lo cobrado, lo pagado y el saldo. En cada pago elegí el <strong>rubro</strong> (arbitrajes, canchas…): los delegados ven el total de cada rubro. El rubro de un cobro sale solo de lo que paga.</p><p>Si te equivocaste, abrí el movimiento y anulalo: queda guardado con el motivo.</p></div>
+      <div class="capturas"><button class="shot" type="button"><img src="capturas/pagos.webp" loading="lazy" alt="Pagos en la vista Movimientos, con los totales de cobros, pagos y saldo de caja, y el rubro de cada movimiento"></button></div>
+    </div></li>
+    <li class="paso"><span class="num">2</span><div>
+      <h2>Mirá lo que se debe y cargá un cargo</h2>
+      <p class="ruta">Pagos → Cargos → Nuevo cargo</p>
+      <div class="txt"><p>Las inscripciones, los pases y las multas generan su cargo al guardarlos, con el monto que fijaste. Para otra deuda de un equipo, elegí el equipo, el concepto, la unidad (pesos, UM o UR) y el monto. Mientras no tenga cobros, se puede anular.</p></div>
+      <div class="capturas"><button class="shot" type="button"><img src="capturas/cargos.webp" loading="lazy" alt="Pagos en la vista Cargos: lo que deben los equipos, con el total por cobrar y el botón Nuevo cargo"></button></div>
+    </div></li>
+  </ol>
+</article>
+
+<article class="guia" id="cuentas" data-guia hidden>
+  <a class="volver" href="#inicio">‹ Todas las guías</a>
+  <p class="miga">Tareas</p>
+  <h1>Cuentas del equipo</h1>
+  <div class="meta"><span class="etiqueta">2 pasos</span><span class="etiqueta etiqueta--del">Delegado</span></div>
+  <p class="lead">La transparencia en dinero que pidieron los delegados: qué debe su equipo y en qué se gasta la plata de la liga.</p>
+  <ol class="pasos">
+    <li class="paso"><span class="num">1</span><div>
+      <h2>Lo que debe tu equipo y lo que ya pagó</h2>
+      <p class="ruta">Mi equipo → Cuentas del equipo</p>
+      <div class="txt"><p>Cada cargo del equipo y de sus jugadores, con sus pagos. Lo pendiente cuenta para la habilitación: la deuda del equipo frena al equipo, y la de un jugador, a ese jugador.</p></div>
+      <div class="capturas"><button class="shot" type="button"><img src="capturas/cuentas.webp" loading="lazy" alt="Cuentas de Burton FC: debe hoy, ya pagó y los cargos pagados con su fecha"></button></div>
+    </div></li>
+    <li class="paso"><span class="num">2</span><div>
+      <h2>La caja de la liga, por rubro</h2>
+      <p class="ruta">Cuentas del equipo → La liga</p>
+      <div class="txt"><p>Los totales de cobros y pagos de la liga por rubro, de toda la temporada o de un mes. No muestra qué pagó cada equipo.</p></div>
+      <div class="capturas"><button class="shot" type="button"><img src="capturas/cuentas-liga.webp" loading="lazy" alt="La caja de la liga: cobros por inscripciones, pases y multas, y pagos de arbitrajes y canchas, con barras"></button></div>
+    </div></li>
+  </ol>
+</article>
+
+<article class="guia" id="sanciones" data-guia hidden>
+  <a class="volver" href="#inicio">‹ Todas las guías</a>
+  <p class="miga">Tareas</p>
+  <h1>Sanciones</h1>
+  <div class="meta"><span class="etiqueta">2 pasos</span><span class="etiqueta etiqueta--cn">Cuerpo neutral</span></div>
+  <ol class="pasos">
+    <li class="paso"><span class="num">1</span><div>
+      <h2>Consultá el historial</h2>
+      <p class="ruta">Sanciones</p>
+      <div class="txt"><p>Por sanción, por equipo o por jugador. «Ver legajo» te lleva al partido donde empezó.</p></div>
+      <div class="capturas"><button class="shot" type="button"><img src="capturas/sanciones.webp" loading="lazy" alt="Historial de sanciones con su estado"></button></div>
+    </div></li>
+    <li class="paso"><span class="num">2</span><div>
+      <h2>Sancioná o cargá un fallo</h2>
+      <p class="ruta">Ficha del jugador → Sancionar</p>
+      <div class="txt"><p>Para el fallo del Tribunal, elegí «Sanciones» en el historial de la ficha y tocá los tres puntos. Ahí también se anula.</p></div>
+      <div class="capturas"><button class="shot" type="button"><img src="capturas/sancionar.webp" loading="lazy" alt="Formulario para sancionar a un jugador"></button></div>
+    </div></li>
+  </ol>
+</article>
+
+<article class="guia" id="temporada" data-guia hidden>
+  <a class="volver" href="#inicio">‹ Todas las guías</a>
+  <p class="miga">Tareas</p>
+  <h1>Armar la temporada</h1>
+  <div class="meta"><span class="etiqueta etiqueta--cn">Cuerpo neutral</span></div>
+  <ol class="pasos">
+    <li class="paso"><span class="num">1</span><div>
+      <h2>Cargá ruedas, fechas y partidos</h2>
+      <p class="ruta">Temporada → Agregar rueda → Agregar fecha</p>
+      <div class="txt"><p>Los cruces se sortean como siempre, fuera de la app. Después cargá a mano las ruedas, las fechas y los partidos.</p><p>También se cambian las fechas clave (día de pases e inicio de la Liguilla), el valor de la UM y la UR, y se elige qué temporada ver.</p></div>
+      <div class="capturas"><button class="shot" type="button"><img src="capturas/temporada.webp" loading="lazy" alt="Temporada 2026 con sus ruedas y fechas"></button></div>
+    </div></li>
+  </ol>
+</article>
+
+<article class="guia" id="equipos" data-guia hidden>
+  <a class="volver" href="#inicio">‹ Todas las guías</a>
+  <p class="miga">Tareas</p>
+  <h1>Equipos y canchas</h1>
+  <div class="meta"><span class="etiqueta etiqueta--cn">Cuerpo neutral</span></div>
+  <ol class="pasos">
+    <li class="paso"><span class="num">1</span><div>
+      <h2>Alta, cambios y baja</h2>
+      <p class="ruta">Equipos y canchas → tres puntos del equipo</p>
+      <div class="txt"><p>Desde acá se multa a un equipo o se suspende a alguien del cuerpo técnico. Las canchas se agregan en la misma pantalla.</p></div>
+      <div class="capturas"><button class="shot" type="button"><img src="capturas/equipos.webp" loading="lazy" alt="Opciones de un equipo: editar, sancionar o dar de baja"></button></div>
+    </div></li>
+  </ol>
+</article>
+
+<article class="guia" id="usuarios" data-guia hidden>
+  <a class="volver" href="#inicio">‹ Todas las guías</a>
+  <p class="miga">Tareas</p>
+  <h1>Dar acceso a la gente</h1>
+  <div class="meta"><span class="etiqueta etiqueta--cn">Cuerpo neutral</span></div>
+  <ol class="pasos">
+    <li class="paso"><span class="num">1</span><div>
+      <h2>Creá el usuario</h2>
+      <p class="ruta">Usuarios → Crear usuario</p>
+      <div class="txt"><p>Elegí si es del cuerpo neutral o delegado, y de qué equipo.</p></div>
+      <div class="capturas"><button class="shot" type="button"><img src="capturas/usuarios.webp" loading="lazy" alt="Usuarios del cuerpo neutral y delegados"></button></div>
+    </div></li>
+  </ol>
   <p class="nota">En <strong>Documentos</strong> están el estatuto y el reglamento en PDF, para abrir o descargar. Los ven los dos roles.</p>
-</div></section>
+</article>
 
-<section class="band" id="permisos"><div class="in">
-  <h2>Qué ve cada uno</h2>
+<article class="guia" id="noticias" data-guia hidden>
+  <a class="volver" href="#inicio">‹ Todas las guías</a>
+  <p class="miga">Tareas</p>
+  <h1>Noticias</h1>
+  <div class="meta"><span class="etiqueta etiqueta--cn">Cuerpo neutral</span><span class="etiqueta etiqueta--del">Delegado</span><span class="etiqueta">Fuera del MVP</span></div>
+  <p class="lead">Las noticias no entran en el MVP. Están en la demo para mostrar cómo quedaría la sección.</p>
+  <ol class="pasos">
+    <li class="paso"><span class="num">1</span><div>
+      <h2>Leelas desde la app</h2>
+      <p class="ruta">Noticias, en el menú</p>
+      <div class="txt"><p>Los dos roles ven las mismas noticias que el sitio público, sin salir de la app. Las que vienen con la demo son de ejemplo, con textos inventados.</p></div>
+      <div class="capturas"><button class="shot" type="button"><img src="capturas/noticias.webp" width="1425" height="1050" loading="lazy" alt="Noticias con el botón Publicar noticia marcado. La primera es la que se acaba de publicar: Reunión de delegados el martes"></button></div>
+    </div></li>
+    <li class="paso"><span class="num">2</span><div>
+      <h2>Publicá una noticia</h2>
+      <p class="ruta">Noticias → Publicar noticia · solo el cuerpo neutral</p>
+      <div class="txt"><p>Escribí el título, elegí la categoría y completá el resumen y el texto. Para empezar otro párrafo, dejá una línea en blanco.</p><p>Se publica con la fecha de hoy, queda primera en la lista y se ve también en el sitio público, sin entrar.</p></div>
+      <div class="capturas capturas--cel"><button class="shot" type="button"><img src="capturas/noticias-publicar.webp" width="768" height="1083" loading="lazy" alt="Publicar noticia: título Reunión de delegados el martes, categoría Institucional, resumen y texto en dos párrafos"></button></div>
+    </div></li>
+  </ol>
+</article>
+
+<!-- ================= Referencia ================= -->
+<article class="guia" id="entrar" data-guia hidden>
+  <a class="volver" href="#inicio">‹ Todas las guías</a>
+  <p class="miga">Referencia</p>
+  <h1>Entrar y los dos roles</h1>
+  <p class="lead">Sin entrar, cualquiera ve el fixture, los resultados y la tabla. Para lo demás hay dos tipos de usuario.</p>
+  <ol class="pasos">
+    <li class="paso"><span class="num">1</span><div>
+      <h2>Tocá «Entrar» y elegí tu rol</h2>
+      <div class="txt"><p><strong>Cuerpo neutral:</strong> presidente, vice, tesorero, secretario y vocales. Ven y cargan todo.</p><p><strong>Delegado:</strong> maneja su equipo y consulta lo público de los demás.</p><p>En la demo no hay contraseña. Con «Reiniciar demo» volvés a los datos del principio, así que podés probar sin miedo.</p></div>
+      <div class="capturas"><button class="shot" type="button"><img src="capturas/publico.webp" width="1800" height="1140" alt="Sitio público con la próxima fecha y los últimos resultados. El botón Entrar está arriba a la derecha"></button></div>
+    </div></li>
+  </ol>
+</article>
+
+<article class="guia" id="mvp" data-guia hidden>
+  <a class="volver" href="#inicio">‹ Todas las guías</a>
+  <p class="miga">Referencia</p>
+  <h1>Qué entra en el MVP</h1>
+  <p class="lead">El MVP lo hace un equipo chico en pocas semanas: entra lo necesario para resolver los problemas de la entrevista.</p>
+  <ol class="pasos">
+    <li class="paso"><span class="num">1</span><div>
+      <h2>Tocá «MVP» en cualquier pantalla</h2>
+      <p class="ruta">Abajo a la derecha, al lado de «Ver tutorial»</p>
+      <div class="txt"><p>Se abre un panel con lo que estás viendo, en tres grupos: lo que <strong>entra en el MVP</strong>, la <strong>expansión recomendada</strong> y lo que queda <strong>fuera del MVP</strong>. Cada punto dice de qué historia de usuario sale.</p><p>Los puntos llevan un número sobre la pantalla. Tocá uno en el panel y la pantalla te lleva hasta él. Si cambiás de pantalla, el panel se actualiza.</p></div>
+      <div class="capturas"><button class="shot" type="button"><img src="capturas/mvp.webp" loading="lazy" alt="El panel Qué entra en el MVP abierto sobre el legajo de un partido, con los puntos numerados en la pantalla"></button></div>
+    </div></li>
+  </ol>
+  <p class="nota">Todas las historias, con su prioridad y la expansión recomendada, están en <a href="https://github.com/MatiXV23/RetoIV_Dic_2026_LDFC/blob/main/docs/historias-de-usuario.md" target="_blank" rel="noopener">docs/historias-de-usuario.md</a>.</p>
+</article>
+
+<article class="guia" id="permisos" data-guia hidden>
+  <a class="volver" href="#inicio">‹ Todas las guías</a>
+  <p class="miga">Referencia</p>
+  <h1>Qué ve cada uno</h1>
   <table>
     <thead><tr><th>Qué</th><th>Cuerpo neutral</th><th>Delegado</th><th>Sin entrar</th></tr></thead>
     <tbody>
       <tr><th>Fixture y resultados</th><td data-l="Cuerpo neutral">Ve y programa</td><td data-l="Delegado">Ve</td><td data-l="Sin entrar">Ve</td></tr>
-      <tr><th>Tabla y goleadores</th><td data-l="Cuerpo neutral">Ve</td><td data-l="Delegado">Ve</td><td data-l="Sin entrar">No</td></tr>
+      <tr><th>Tabla y goleadores</th><td data-l="Cuerpo neutral">Ve, con el fair play</td><td data-l="Delegado">Ve, con el fair play</td><td data-l="Sin entrar">Ve la tabla y los goleadores</td></tr>
       <tr><th>Lista de buena fe</th><td data-l="Cuerpo neutral">Todas: inscribe y valida</td><td data-l="Delegado">La suya: inscribe y presenta documentos. De las demás, nombre, número, habilitación y sanción</td><td data-l="Sin entrar">No</td></tr>
       <tr><th>Motivo de no habilitado</th><td data-l="Cuerpo neutral">De todos</td><td data-l="Delegado">Solo de su equipo</td><td data-l="Sin entrar">No</td></tr>
       <tr><th>Planilla de jugadores</th><td data-l="Cuerpo neutral">Carga y corrige las dos</td><td data-l="Delegado">Carga la de su equipo y ve la del rival</td><td data-l="Sin entrar">No</td></tr>
-      <tr><th>Formulario arbitral</th><td data-l="Cuerpo neutral">Carga</td><td data-l="Delegado">Ve</td><td data-l="Sin entrar">No</td></tr>
-      <tr><th>Pagos, historial de sanciones, temporada, equipos y usuarios</th><td data-l="Cuerpo neutral">Ve y gestiona</td><td data-l="Delegado">No</td><td data-l="Sin entrar">No</td></tr>
+      <tr><th>Formulario arbitral</th><td data-l="Cuerpo neutral">Carga y corrige</td><td data-l="Delegado">Ve</td><td data-l="Sin entrar">No</td></tr>
+      <tr><th>Dinero</th><td data-l="Cuerpo neutral">Pagos: cobros, pagos y cargos de todos</td><td data-l="Delegado">Cuentas: lo que debe y pagó su equipo, y los totales de la liga por rubro</td><td data-l="Sin entrar">No</td></tr>
+      <tr><th>Noticias (fuera del MVP)</th><td data-l="Cuerpo neutral">Ve y publica</td><td data-l="Delegado">Ve</td><td data-l="Sin entrar">Ve</td></tr>
+      <tr><th>Historial de sanciones, temporada, equipos y usuarios</th><td data-l="Cuerpo neutral">Ve y gestiona</td><td data-l="Delegado">No</td><td data-l="Sin entrar">No</td></tr>
     </tbody>
   </table>
-</div></section>
+</article>
 
-<section class="band soft" id="falta"><div class="in">
-  <h2>Lo que la demo todavía no hace</h2>
+<article class="guia" id="falta" data-guia hidden>
+  <a class="volver" href="#inicio">‹ Todas las guías</a>
+  <p class="miga">Referencia</p>
+  <h1>Lo que la demo todavía no hace</h1>
   <ul class="falta">
     <li><strong>El trámite de la protesta.</strong> El legajo da la información para resolverla, pero el escrito, el descargo y el fallo siguen por fuera.</li>
     <li><strong>Guardar los papeles escaneados.</strong> Se cargan los datos de los formularios, no la foto ni el PDF firmado.</li>
     <li><strong>Compartir datos entre dispositivos.</strong> Todo queda en el navegador donde lo cargaste: lo que hagas en tu computadora no aparece en otro celular.</li>
     <li><strong>Traer el historial real.</strong> Las temporadas 2025 y 2026 de la demo son inventadas.</li>
-    <li><strong>Publicar noticias.</strong> La sección del sitio público es solo una muestra.</li>
+    <li><strong>Imágenes en las noticias.</strong> El cuerpo neutral publica título y texto. Solo las noticias de ejemplo traen una ilustración.</li>
+    <li><strong>Recibos y pago en línea.</strong> El cobro se registra, pero no se emite un recibo numerado ni se paga desde la app.</li>
   </ul>
-</div></section>
+</article>
+
+<nav class="pie" aria-label="Guía anterior y siguiente" hidden></nav>
 </main>
+</div>
 
 <dialog id="zoom" aria-label="Captura ampliada"><button type="button">Cerrar captura</button><img alt=""></dialog>
 <script>
 {
+  const guias = [...document.querySelectorAll("[data-guia]")];
+  const enlaces = [...document.querySelectorAll(".guias a")];
+  const pie = document.querySelector(".pie");
+  const orden = enlaces.map((a) => a.getAttribute("href").slice(1));
+  const titulo = (id) => enlaces.find((a) => a.getAttribute("href") === "#" + id)?.childNodes[0].textContent.trim() ?? "";
+
+  /** Muestra una guía por vez, según el hash (#partido). */
+  function mostrar() {
+    const id = location.hash.slice(1).split("/")[0] || "inicio";
+    const guia = guias.find((g) => g.id === id) ?? guias[0];
+    guias.forEach((g) => (g.hidden = g !== guia));
+    enlaces.forEach((a) => (a.getAttribute("href") === "#" + guia.id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+    const i = orden.indexOf(guia.id);
+    const antes = i > 1 ? orden[i - 1] : null; // el inicio no es "anterior"
+    const despues = i >= 0 && i < orden.length - 1 ? orden[i + 1] : null;
+    pie.hidden = guia.id === "inicio";
+    pie.replaceChildren();
+    for (const [destino, rotulo, clase] of [[antes, "Anterior", "anterior"], [despues, "Siguiente", "siguiente"]]) {
+      if (!destino) continue;
+      const a = document.createElement("a");
+      a.href = "#" + destino;
+      a.className = clase;
+      const s = document.createElement("small");
+      s.textContent = rotulo;
+      a.append(s, document.createTextNode(titulo(destino)));
+      pie.append(a);
+    }
+    guia.after(pie);
+    document.title = guia.id === "inicio" ? "Tutorial de la app" : `${guia.querySelector("h1").textContent} · Tutorial`;
+    scrollTo(0, 0);
+  }
+  addEventListener("hashchange", mostrar);
+  mostrar();
+
+  // Búsqueda: filtra las guías por título y palabras clave, sin tildes.
+  const sinTildes = (t) => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  const sinResultados = document.querySelector(".sin-resultados");
+  document.getElementById("buscar").addEventListener("input", (e) => {
+    const q = sinTildes(e.target.value.trim());
+    let alguna = false;
+    enlaces.forEach((a) => {
+      const coincide = !q || sinTildes(a.textContent + " " + (a.dataset.claves ?? "")).includes(q);
+      a.parentElement.hidden = !coincide;
+      alguna ||= coincide;
+    });
+    document.querySelectorAll("[data-grupo]").forEach((g) => (g.hidden = !!q && [...g.nextElementSibling.children].every((li) => li.hidden)));
+    sinResultados.hidden = alguna;
+  });
+
+  // Captura ampliada
   const zoom = document.getElementById("zoom");
   const grande = zoom.querySelector("img");
   document.addEventListener("click", (e) => {

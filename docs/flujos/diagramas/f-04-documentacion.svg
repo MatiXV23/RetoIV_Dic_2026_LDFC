@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1564 2028" width="1564" height="2028" font-family="Montserrat, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<title>F-04. Presentar y validar la documentación</title>
+<style>
+  .carril { fill: #FFFFFF; stroke: #D6D9EA; stroke-width: 1.6; }
+  .carril-sis { fill: #EEF0FC; stroke: #B9BBD3; stroke-width: 1.6; }
+  .carril-etq { fill: #FF6600; font-size: 15px; font-weight: 700; letter-spacing: 0.12em; text-anchor: middle; }
+  .paso { fill: #FFFFFF; stroke: #B9BBD3; stroke-width: 1.6; }
+  .sistema { fill: #FFFFFF; stroke: #1717B0; stroke-width: 1.6; }
+  .sub { fill: #FFFFFF; stroke: #0B0B6E; stroke-width: 1.8; }
+  .fuera { fill: #FFF2E8; stroke-dasharray: 7 5; }
+  .decision { fill: #FFFFFF; stroke: #0B0B6E; stroke-width: 1.8; stroke-linejoin: round; }
+  .extremo { fill: #0B0B6E; }
+  .t { fill: #2B2D42; font-size: 15px; text-anchor: middle; }
+  .t-dec { fill: #0B0B6E; font-size: 14.5px; font-weight: 700; text-anchor: middle; }
+  .t-ext { fill: #FFFFFF; font-size: 15px; font-weight: 700; text-anchor: middle; }
+  .t-sub { fill: #0B0B6E; font-size: 15px; font-weight: 600; text-anchor: middle; }
+  .linea { fill: none; stroke: #4F5B73; stroke-width: 1.8; stroke-linejoin: round; }
+  .punteada { stroke-dasharray: 7 5; }
+  .etq { fill: #0B0B6E; font-size: 14px; font-weight: 700; }
+  .etq-fondo { fill: #FFFFFF; }
+  .titulo { fill: #0B0B6E; font-size: 24px; font-weight: 700; }
+  .id { fill: #FF6600; font-size: 13px; font-weight: 700; letter-spacing: 0.3em; }
+</style>
+<defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4F5B73"/></marker></defs>
+<rect width="1564" height="2028" fill="#FFFFFF"/>
+<text class="id" x="24" y="38">F-04</text>
+<text class="titulo" x="24" y="70">Presentar y validar la documentación</text>
+<rect class="carril" x="24" y="92" width="300" height="1912" rx="14"/>
+<text class="carril-etq" x="174" y="126">DELEGADO</text>
+<rect class="carril" x="332" y="92" width="600" height="1912" rx="14"/>
+<text class="carril-etq" x="632" y="126">CUERPO NEUTRAL</text>
+<rect class="carril-sis" x="940" y="92" width="600" height="1912" rx="14"/>
+<text class="carril-etq" x="1240" y="126">SISTEMA</text>
+<path class="linea" d="M174 236 L174 304" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 388 L174 436" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 520 L174 542 L1090 542 L1090 568" marker-end="url(#flecha)"/>
+<path class="linea" d="M1090 652 L1090 674 L482 674 L482 700" marker-end="url(#flecha)"/>
+<path class="linea" d="M482 784 L482 818" marker-end="url(#flecha)"/>
+<path class="linea" d="M600 874 L664 874" marker-end="url(#flecha)"/>
+<path class="linea" d="M482 930 L482 964" marker-end="url(#flecha)"/>
+<path class="linea" d="M482 1048 L482 1082" marker-end="url(#flecha)"/>
+<path class="linea" d="M600 1138 L664 1138" marker-end="url(#flecha)"/>
+<path class="linea" d="M482 1194 L482 1228" marker-end="url(#flecha)"/>
+<path class="linea" d="M782 1180 L782 1270 L600 1270" marker-end="url(#flecha)"/>
+<path class="linea" d="M900 874 L1090 874 L1090 1360" marker-end="url(#flecha)"/>
+<path class="linea" d="M482 1312 L482 1334 L1090 1334 L1090 1360" marker-end="url(#flecha)"/>
+<path class="linea" d="M1090 1444 L1090 1492" marker-end="url(#flecha)"/>
+<path class="linea" d="M1090 1576 L1090 1610" marker-end="url(#flecha)"/>
+<path class="linea" d="M1090 1722 L1090 1756" marker-end="url(#flecha)"/>
+<path class="linea" d="M1208 1666 L1390 1666 L1390 1756" marker-end="url(#flecha)"/>
+<path class="linea" d="M1090 1840 L1090 1908" marker-end="url(#flecha)"/>
+<path class="linea" d="M1390 1840 L1390 1882 L1090 1882 L1090 1908" marker-end="url(#flecha)"/>
+<rect class="extremo" x="99" y="192" width="150" height="44" rx="22"/>
+<text class="t-ext" x="174" y="219">Inicio</text>
+<rect class="paso" x="56" y="304" width="236" height="84" rx="8"/>
+<text class="t" x="174" y="342">Tres puntos del jugador →</text>
+<text class="t" x="174" y="361">«Documentación»</text>
+<rect class="paso" x="56" y="436" width="236" height="84" rx="8"/>
+<text class="t" x="174" y="464">Marca lo que entrega y</text>
+<text class="t" x="174" y="483">toca «Presentar</text>
+<text class="t" x="174" y="502">documentación»</text>
+<rect class="sistema" x="972" y="568" width="236" height="84" rx="8"/>
+<text class="t" x="1090" y="606">Lo guarda como presentado:</text>
+<text class="t" x="1090" y="625">no cambia la habilitación</text>
+<rect class="paso" x="364" y="700" width="236" height="84" rx="8"/>
+<text class="t" x="482" y="738">Ve en la lista «N</text>
+<text class="t" x="482" y="757">documentos para validar»</text>
+<polygon class="decision" points="482,818 600,874 482,930 364,874"/>
+<text class="t-dec" x="482" y="870">¿Valida toda la</text>
+<text class="t-dec" x="482" y="889">lista?</text>
+<rect class="paso" x="664" y="832" width="236" height="84" rx="8"/>
+<text class="t" x="782" y="870">«Validar lista (N)» y</text>
+<text class="t" x="782" y="889">confirma</text>
+<rect class="paso" x="364" y="964" width="236" height="84" rx="8"/>
+<text class="t" x="482" y="1002">Marca cédula, foto y firma</text>
+<text class="t" x="482" y="1021">de un jugador</text>
+<polygon class="decision fuera" points="482,1082 600,1138 482,1194 364,1138"/>
+<text class="t-dec" x="482" y="1134">¿Jugó en la liga</text>
+<text class="t-dec" x="482" y="1153">oficial?</text>
+<rect class="paso fuera" x="664" y="1096" width="236" height="84" rx="8"/>
+<text class="t" x="782" y="1134">Lo marca como descartado y</text>
+<text class="t" x="782" y="1153">confirma</text>
+<rect class="paso" x="364" y="1228" width="236" height="84" rx="8"/>
+<text class="t" x="482" y="1275">Toca «Guardar validación»</text>
+<rect class="sistema" x="972" y="1360" width="236" height="84" rx="8"/>
+<text class="t" x="1090" y="1398">Guarda la validación con</text>
+<text class="t" x="1090" y="1417">la fecha de hoy</text>
+<rect class="sub" x="972" y="1492" width="236" height="84" rx="4"/>
+<path class="sub" d="M984 1492 V1576 M1196 1492 V1576"/>
+<text class="t-sub" x="1090" y="1530">S-01 Calcular la</text>
+<text class="t-sub" x="1090" y="1549">habilitación</text>
+<polygon class="decision" points="1090,1610 1208,1666 1090,1722 972,1666"/>
+<text class="t-dec" x="1090" y="1662">¿Quedó</text>
+<text class="t-dec" x="1090" y="1681">habilitado?</text>
+<rect class="sistema" x="972" y="1756" width="236" height="84" rx="8"/>
+<text class="t" x="1090" y="1794">«… quedó habilitado para</text>
+<text class="t" x="1090" y="1813">el dd/mm»</text>
+<rect class="sistema" x="1272" y="1756" width="236" height="84" rx="8"/>
+<text class="t" x="1390" y="1794">«… sigue no habilitado» y</text>
+<text class="t" x="1390" y="1813">el motivo</text>
+<rect class="extremo" x="1015" y="1908" width="150" height="44" rx="22"/>
+<text class="t-ext" x="1090" y="1935">Fin</text>
+<text class="etq" x="608" y="866" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">Sí</text>
+<text class="etq" x="490" y="948" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">No</text>
+<text class="etq" x="608" y="1130" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">Sí</text>
+<text class="etq" x="490" y="1212" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">No</text>
+<text class="etq" x="1098" y="1740" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">Sí</text>
+<text class="etq" x="1216" y="1658" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">No</text>
+</svg>

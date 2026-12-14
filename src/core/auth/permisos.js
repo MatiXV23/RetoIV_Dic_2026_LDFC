@@ -24,6 +24,7 @@ const PARA_TODOS = new Set([
   "ver:pases",
   "ver:temporada",
   "ver:documentos",
+  "ver:noticias", // Fuera del MVP (PUB-03)
   "reiniciar:demo",
 ]);
 
@@ -44,6 +45,7 @@ const SOLO_CUERPO_NEUTRAL = new Set([
   "cargar:formulario-arbitral",
   "validar:inscripcion",
   "validar:lista-buena-fe",
+  "publicar:noticias", // Fuera del MVP (PUB-03)
 ]);
 
 /**
@@ -58,7 +60,7 @@ const SOBRE_SU_EQUIPO = new Set([
 ]);
 
 /** Acciones solo de los delegados (el cuerpo neutral ya ve todas las listas). */
-const SOLO_DELEGADOS = new Set(["ver:rivales"]);
+const SOLO_DELEGADOS = new Set(["ver:rivales", "ver:cuentas"]); // Cuentas: lo que debe su equipo y la caja de la liga por rubro
 
 /** Acciones solo del delegado de ese equipo. */
 const SOLO_DELEGADO_DEL_EQUIPO = new Set([

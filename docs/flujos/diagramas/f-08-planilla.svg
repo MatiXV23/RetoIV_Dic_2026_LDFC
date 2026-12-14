@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1256 1632" width="1256" height="1632" font-family="Montserrat, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<title>F-08. Cargar la planilla de jugadores</title>
+<style>
+  .carril { fill: #FFFFFF; stroke: #D6D9EA; stroke-width: 1.6; }
+  .carril-sis { fill: #EEF0FC; stroke: #B9BBD3; stroke-width: 1.6; }
+  .carril-etq { fill: #FF6600; font-size: 15px; font-weight: 700; letter-spacing: 0.12em; text-anchor: middle; }
+  .paso { fill: #FFFFFF; stroke: #B9BBD3; stroke-width: 1.6; }
+  .sistema { fill: #FFFFFF; stroke: #1717B0; stroke-width: 1.6; }
+  .sub { fill: #FFFFFF; stroke: #0B0B6E; stroke-width: 1.8; }
+  .fuera { fill: #FFF2E8; stroke-dasharray: 7 5; }
+  .decision { fill: #FFFFFF; stroke: #0B0B6E; stroke-width: 1.8; stroke-linejoin: round; }
+  .extremo { fill: #0B0B6E; }
+  .t { fill: #2B2D42; font-size: 15px; text-anchor: middle; }
+  .t-dec { fill: #0B0B6E; font-size: 14.5px; font-weight: 700; text-anchor: middle; }
+  .t-ext { fill: #FFFFFF; font-size: 15px; font-weight: 700; text-anchor: middle; }
+  .t-sub { fill: #0B0B6E; font-size: 15px; font-weight: 600; text-anchor: middle; }
+  .linea { fill: none; stroke: #4F5B73; stroke-width: 1.8; stroke-linejoin: round; }
+  .punteada { stroke-dasharray: 7 5; }
+  .etq { fill: #0B0B6E; font-size: 14px; font-weight: 700; }
+  .etq-fondo { fill: #FFFFFF; }
+  .titulo { fill: #0B0B6E; font-size: 24px; font-weight: 700; }
+  .id { fill: #FF6600; font-size: 13px; font-weight: 700; letter-spacing: 0.3em; }
+</style>
+<defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4F5B73"/></marker></defs>
+<rect width="1256" height="1632" fill="#FFFFFF"/>
+<text class="id" x="24" y="38">F-08</text>
+<text class="titulo" x="24" y="70">Cargar la planilla de jugadores</text>
+<rect class="carril" x="24" y="92" width="600" height="1516" rx="14"/>
+<text class="carril-etq" x="324" y="126">DELEGADO O CUERPO NEUTRAL</text>
+<rect class="carril-sis" x="632" y="92" width="600" height="1516" rx="14"/>
+<text class="carril-etq" x="932" y="126">SISTEMA</text>
+<path class="linea" d="M174 236 L174 304" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 388 L174 410 L782 410 L782 436" marker-end="url(#flecha)"/>
+<path class="linea" d="M782 520 L782 568" marker-end="url(#flecha)"/>
+<path class="linea" d="M782 652 L782 674 L174 674 L174 700" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 784 L174 792 L782 792 L782 818" marker-end="url(#flecha)"/>
+<path class="linea" d="M900 874 L964 874" marker-end="url(#flecha)"/>
+<path class="linea" d="M782 930 L782 938 L174 938 L174 964" marker-end="url(#flecha)"/>
+<path class="linea" d="M1082 916 L1082 1006 L292 1006" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 1048 L174 1056 L782 1056 L782 1082" marker-end="url(#flecha)"/>
+<path class="linea" d="M900 1138 L964 1138" marker-end="url(#flecha)"/>
+<path class="linea" d="M1200 1138 L1222 1138 L1222 742 L292 742" marker-end="url(#flecha)"/>
+<path class="linea" d="M782 1194 L782 1228" marker-end="url(#flecha)"/>
+<path class="linea" d="M782 1312 L782 1360" marker-end="url(#flecha)"/>
+<path class="linea" d="M782 1444 L782 1512" marker-end="url(#flecha)"/>
+<rect class="extremo" x="99" y="192" width="150" height="44" rx="22"/>
+<text class="t-ext" x="174" y="219">Inicio</text>
+<rect class="paso" x="56" y="304" width="236" height="84" rx="8"/>
+<text class="t" x="174" y="342">Legajo → «Cargar planilla</text>
+<text class="t" x="174" y="361">de jugadores»</text>
+<rect class="sub" x="664" y="436" width="236" height="84" rx="4"/>
+<path class="sub" d="M676 436 V520 M888 436 V520"/>
+<text class="t-sub" x="782" y="474">S-01 Calcular la</text>
+<text class="t-sub" x="782" y="493">habilitación</text>
+<rect class="sistema" x="664" y="568" width="236" height="84" rx="8"/>
+<text class="t" x="782" y="596">Muestra la lista de ese</text>
+<text class="t" x="782" y="615">día con el estado de cada</text>
+<text class="t" x="782" y="634">uno</text>
+<rect class="paso" x="56" y="700" width="236" height="84" rx="8"/>
+<text class="t" x="174" y="728">Marca a los que firmaron;</text>
+<text class="t" x="174" y="747">técnico, ayudante y</text>
+<text class="t" x="174" y="766">delegado</text>
+<polygon class="decision" points="782,818 900,874 782,930 664,874"/>
+<text class="t-dec" x="782" y="870">¿Marcó a un no</text>
+<text class="t-dec" x="782" y="889">habilitado?</text>
+<rect class="sistema" x="964" y="832" width="236" height="84" rx="8"/>
+<text class="t" x="1082" y="870">Avisa: el rival puede</text>
+<text class="t" x="1082" y="889">protestar</text>
+<rect class="paso" x="56" y="964" width="236" height="84" rx="8"/>
+<text class="t" x="174" y="1011">Toca «Guardar planilla»</text>
+<polygon class="decision" points="782,1082 900,1138 782,1194 664,1138"/>
+<text class="t-dec" x="782" y="1134">¿Marcó al menos a</text>
+<text class="t-dec" x="782" y="1153">uno?</text>
+<rect class="sistema" x="964" y="1096" width="236" height="84" rx="8"/>
+<text class="t" x="1082" y="1134">«Marcá al menos un</text>
+<text class="t" x="1082" y="1153">jugador…»</text>
+<rect class="sistema" x="664" y="1228" width="236" height="84" rx="8"/>
+<text class="t" x="782" y="1266">La guarda; la anterior</text>
+<text class="t" x="782" y="1285">queda como versión</text>
+<rect class="sistema" x="664" y="1360" width="236" height="84" rx="8"/>
+<text class="t" x="782" y="1398">Los que firmaron jugaron:</text>
+<text class="t" x="782" y="1417">cuentan para el formulario</text>
+<rect class="extremo" x="707" y="1512" width="150" height="44" rx="22"/>
+<text class="t-ext" x="782" y="1539">Fin</text>
+<text class="etq" x="908" y="866" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">Sí</text>
+<text class="etq" x="790" y="948" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">No</text>
+<text class="etq" x="908" y="1130" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">No</text>
+<text class="etq" x="790" y="1212" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">Sí</text>
+</svg>

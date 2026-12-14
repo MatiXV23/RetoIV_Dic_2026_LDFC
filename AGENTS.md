@@ -105,7 +105,7 @@ La liga usa un logo blanco (un molinete de franjas con el texto "FUTBOL COMERCIA
 
 Todo eso es estética de redes sociales; en la app la UI usa solo la fuente del sistema.
 
-**Azul profundo:** uso mínimo. Solo como color de títulos de sección o de encabezados de tabla, si hace falta un segundo color. Nunca como otro acento que compita con el naranja.
+**Azul profundo:** uso mínimo. Solo como color de títulos (el de cada pantalla y los de sección) o de encabezados de tabla. Nunca como otro acento que compita con el naranja.
 
 **Escudos de los equipos**
 - Van chicos (24 a 32 px) al lado del nombre del equipo en fixture, tabla y legajo. Ayudan a reconocer los equipos (Jakob).
@@ -124,9 +124,9 @@ Se implementan en la iteración 0.
 
 | Grupo | Tokens |
 |---|---|
-| Color de marca | `--color-brand: #FF6600` (naranja del logo, medido; solo decorativo) · `--color-primary: #B84700` (mismo tono oscurecido, para botones y links; texto blanco encima) · `--color-primary-contrast: #FFFFFF` · `--color-brand-2: #0B2A7A` (azul profundo, uso mínimo). El naranja está medido sobre la imagen del logo y el azul está tomado a ojo. Son **provisorios** hasta tener los códigos oficiales (C-24). |
-| Color neutro | `--color-bg`, `--color-surface`, `--color-surface-2`, `--color-border`, `--color-text`, `--color-text-muted` (grises fríos) |
-| Color de estado | `--color-success`, `--color-warning`, `--color-danger`, `--color-info`, cada uno con su variante `-soft` para fondos. El estado de "advertencia" no tiene que confundirse con el naranja de marca: usá ámbar o amarillo oscuro, siempre con ícono. |
+| Color de marca | `--color-brand: #FF6600` (naranja del logo, medido; solo decorativo) · `--color-primary: #B84700` (mismo tono oscurecido, para botones y links; texto blanco encima) · `--color-primary-contrast: #FFFFFF` · `--color-brand-2: #0B0B6E` (azul marino, uso mínimo). El naranja está medido sobre la imagen del logo; el marino, el azul, el lila y el durazno salen de los documentos del equipo (el backlog de historias), para que la app y los documentos se vean iguales. Son **provisorios** hasta tener los códigos oficiales (C-24). |
+| Color neutro | `--color-bg`, `--color-surface`, `--color-surface-2`, `--color-border`, `--color-text`, `--color-text-muted` (grises azulados, de la familia de los documentos; el gris de los documentos, `#8A8FAB`, no llega a AA y se oscurece a `#5E6283` para el texto) |
+| Color de estado | `--color-success`, `--color-warning`, `--color-danger`, `--color-info` (el azul `#1717B0` de los documentos, con el lila `#EEF0FC` de fondo), cada uno con su variante `-soft` para fondos. El estado de "advertencia" no tiene que confundirse con el naranja de marca: usá ámbar o amarillo oscuro, siempre con ícono. |
 | Espacio | Escala de 4 px: `--space-1` (4), `--space-2` (8), `--space-3` (12), `--space-4` (16), `--space-5` (24), `--space-6` (32), `--space-7` (48) |
 | Tipografía | Fuente del sistema (`system-ui, …`) hasta tener branding. Escala: `--text-xs` (12), `--text-sm` (14), `--text-md` (16, base), `--text-lg` (18), `--text-xl` (22), `--text-2xl` (28). Números de tablas y resultados con `font-variant-numeric: tabular-nums`. |
 | Radio | `--radius-sm` (6), `--radius-md` (10), `--radius-lg` (16), `--radius-full` |

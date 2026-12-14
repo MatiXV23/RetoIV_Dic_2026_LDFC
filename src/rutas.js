@@ -33,6 +33,8 @@ export const rutas = [
   { patron: "tabla", porTemporada: true, titulo: "Tabla y goleadores", tituloCorto: "Tabla", icono: "tabla", menu: true, permiso: "ver:tabla", cargar: () => import("./features/tabla/tabla.js") },
   // Pases: fuera del menú por ahora (pedido del 04/12/2026). La ruta sigue funcionando.
   { patron: "pases", titulo: "Pases", icono: "pase", permiso: "ver:pases", cargar: () => import("./features/pases/pases.js") },
+  // Cuentas del delegado: se entra desde "Mi equipo" (el menú del delegado queda en 5 ítems).
+  { patron: "cuentas", titulo: "Cuentas", seccion: "lista-buena-fe", permiso: "ver:cuentas", cargar: () => import("./features/contabilidad/cuentas.js") },
   { patron: "contabilidad", titulo: "Pagos", icono: "dinero", menu: true, permiso: "ver:contabilidad", cargar: () => import("./features/contabilidad/contabilidad.js") },
   // Historial de sanciones: solo el cuerpo neutral. Las acciones siguen en la ficha del jugador y en Equipos.
   { patron: "sanciones", titulo: "Sanciones", icono: "tarjeta", menu: true, permiso: "ver:historial-sanciones", cargar: () => import("./features/sanciones/sanciones.js") },
@@ -41,6 +43,9 @@ export const rutas = [
   { patron: "usuarios", titulo: "Usuarios", icono: "usuarios", menu: true, permiso: "ver:usuarios", cargar: () => import("./features/usuarios/usuarios.js") },
   // Estatuto y reglamento en PDF, para todos.
   { patron: "documentos", titulo: "Documentos", tituloCorto: "Docs", icono: "documento", menu: true, permiso: "ver:documentos", cargar: () => import("./features/documentos/documentos.js") },
+  // Noticias: fuera del MVP. Todos las leen; el cuerpo neutral además las publica. Es la misma pantalla que la del sitio público.
+  { patron: "noticias", titulo: "Noticias", icono: "noticia", menu: true, permiso: "ver:noticias", cargar: () => import("./features/publico/noticias.js") },
+  { patron: "noticias/:id", titulo: "Noticias", seccion: "noticias", permiso: "ver:noticias", cargar: () => import("./features/publico/noticias.js") },
   { patron: "partidos/:id", titulo: "Legajo del partido", seccion: "fixture", permiso: "ver:partidos", cargar: () => import("./features/partidos/legajo.js") },
   { patron: "jugadores/:id", titulo: "Jugador", permiso: "ver:jugadores", cargar: () => import("./features/jugadores/jugador.js") },
 ];
@@ -53,6 +58,7 @@ export const rutas = [
 /** @type {RutaPublica[]} */
 export const rutasPublicas = [
   { patron: "publico", titulo: "Fixture y resultados", menu: "Partidos", cargar: () => import("./features/publico/partidos.js") },
+  { patron: "publico/tabla", titulo: "Tabla y goleadores", menu: "Tabla", cargar: () => import("./features/publico/tabla.js") },
   // De ejemplo: las noticias no entran en el MVP.
   { patron: "publico/noticias", titulo: "Noticias", menu: "Noticias", cargar: () => import("./features/publico/noticias.js") },
   { patron: "publico/noticias/:id", titulo: "Noticias", seccion: "publico/noticias", cargar: () => import("./features/publico/noticias.js") },

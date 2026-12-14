@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Sol fuerte sobre la cancha y una botella de agua">
+  <!-- Ilustración de ejemplo para las noticias de la demo. Hecha para este repositorio. -->
+  <rect width="1600" height="900" fill="#DCEBFA"/>
+  <rect y="600" width="1600" height="300" fill="#3C9A63"/>
+  <path d="M0 600h1600M800 600v300" stroke="#FFFFFF" stroke-opacity=".6" stroke-width="8"/>
+  <circle cx="800" cy="900" r="120" fill="none" stroke="#FFFFFF" stroke-opacity=".6" stroke-width="8"/>
+  <g transform="translate(400 270)" stroke="#FF6600" stroke-width="22" stroke-linecap="round">
+    <path d="M0 -200v-50M0 200v50M-200 0h-50M200 0h50M-141 -141l-35-35M141 141l35 35M-141 141l-35 35M141 -141l35-35"/>
+    <circle r="140" fill="#FF6600" stroke="none"/>
+  </g>
+  <g transform="translate(1120 210)">
+    <rect x="40" y="-40" width="80" height="60" rx="10" fill="#0B2A7A"/>
+    <rect y="10" width="160" height="430" rx="40" fill="#FFFFFF" stroke="#0B2A7A" stroke-width="10"/>
+    <rect x="10" y="200" width="140" height="230" rx="32" fill="#5AA9E6"/>
+    <rect x="10" y="120" width="140" height="50" fill="#FF6600"/>
+  </g>
+  <g fill="#5AA9E6">
+    <path d="M980 520c-20 30-30 48-30 62a30 30 0 0 0 60 0c0-14-10-32-30-62z"/>
+    <path d="M1380 450c-16 24-24 38-24 50a24 24 0 0 0 48 0c0-12-8-26-24-50z"/>
+  </g>
+</svg>

@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3150 1980" width="3150" height="1980" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3150 1980" width="3150" height="1980" font-family="Montserrat, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
 <title>Modelo entidad-relación de la demo</title>
-<style>.bg{fill:#fff}.ent{fill:#fff;stroke:#0B2A7A;stroke-width:1.8}.ent.in{fill:none;stroke-width:1.2}.ent.sub{fill:#F5F6F8}
-.nom{font-size:17px;font-weight:700;fill:#0B2A7A;text-anchor:middle}.sep{stroke:#C9CED6}
-.at{font-size:15.5px;fill:#1F2937}.id{text-decoration:underline;font-weight:700}.par{text-decoration:underline;text-decoration-style:dashed}.op{font-style:italic;fill:#5B6472}
-.rel{fill:#FFF4EC;stroke:#B84700;stroke-width:1.6}.rel.in{fill:none;stroke-width:1.1}.rn{font-size:14.5px;fill:#1F2937;text-anchor:middle}
-.isa{fill:#E9ECF1;stroke:#5B6472;stroke-width:1.6}
-.lin,.tot,.mid,.halo{fill:none;stroke-linejoin:round}.lin{stroke:#4B5563;stroke-width:1.6}.tot{stroke:#4B5563;stroke-width:6}.mid{stroke:#fff;stroke-width:3}.halo{stroke:#fff;stroke-width:13}
-.card{font-size:17px;font-weight:700;fill:#B84700;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:4px}
-.leg{fill:#FAFBFC;stroke:#C9CED6}.lt{font-size:17px;font-weight:700;fill:#1F2937}.h1{font-size:30px;font-weight:700;fill:#0B2A7A}.h2{font-size:17px;fill:#5B6472}</style>
+<style>.bg{fill:#FFFFFF}.ent{fill:#FFFFFF;stroke:#03033A;stroke-width:1.6}.ent.in{fill:none;stroke:#B9BBD3;stroke-width:1.2}.ent.sub{fill:#F8F8FD}
+.nom{font-size:17px;font-weight:700;fill:#03033A;text-anchor:middle}.sep{stroke:#DADCE9}
+.at{font-size:15.5px;fill:#03033A}.id{text-decoration:underline;font-weight:700}.par{text-decoration:underline;text-decoration-style:dashed}.op{font-style:italic;fill:#5B6072}
+.rel{fill:#F1F0FF;stroke:#03033A;stroke-width:1.6;stroke-linejoin:round}.rel.in{fill:none;stroke:#B9BBD3;stroke-width:1.1}.rn{font-size:14.5px;fill:#03033A;text-anchor:middle}
+.isa{fill:#E3E2F5;stroke:#B9BBD3;stroke-width:1.6;stroke-linejoin:round}
+.lin,.tot,.mid,.halo{fill:none;stroke-linejoin:round}.lin{stroke:#4F5B73;stroke-width:1.6}.tot{stroke:#4F5B73;stroke-width:6}.mid{stroke:#FFFFFF;stroke-width:3}.halo{stroke:#FFFFFF;stroke-width:13}
+.card{font-size:17px;font-weight:700;fill:#FF6600;text-anchor:middle;paint-order:stroke;stroke:#FFFFFF;stroke-width:4px}
+.leg{fill:#F8F8FD;stroke:#DADCE9}.lt{font-size:17px;font-weight:700;fill:#03033A}.h1{font-size:30px;font-weight:700;fill:#03033A}.h2{font-size:17px;fill:#5B6072}</style>
 <rect class="bg" width="3150" height="1980"/>
 <text class="h1" x="40" y="58">Modelo entidad-relación de la demo</text>
 <text class="h2" x="40" y="88">Liga Salteña de Fútbol Comercial · según los datos que guarda la demo al 11/12/2026</text>
@@ -61,7 +61,7 @@
 <path class="halo" d="M2585 1400L2585 1290"/><path class="lin" d="M2585 1400L2585 1290"/>
 <path class="halo" d="M605 913L605 1030"/><path class="lin" d="M605 913L605 1030"/>
 <path class="halo" d="M605 1130L605 1030"/><path class="tot" d="M605 1130L605 1030"/><path class="mid" d="M605 1130L605 1030"/>
-<path class="halo" d="M605 1274L605 1350"/><path class="lin" d="M605 1274L605 1350"/>
+<path class="halo" d="M605 1297L605 1350"/><path class="lin" d="M605 1297L605 1350"/>
 <path class="halo" d="M605 1430L605 1350"/><path class="tot" d="M605 1430L605 1350"/><path class="mid" d="M605 1430L605 1350"/>
 <path class="halo" d="M740 1490L850 1490"/><path class="tot" d="M740 1490L850 1490"/><path class="mid" d="M740 1490L850 1490"/>
 <path class="halo" d="M1000 1490L850 1490"/><path class="lin" d="M1000 1490L850 1490"/>
@@ -99,7 +99,7 @@
 <rect class="ent" x="2830" y="300" width="200" height="144"/><text class="nom" x="2930" y="328">COTIZACIÓN</text><line class="sep" x1="2830" x2="3030" y1="340" y2="340"/><text class="at id" x="2846" y="362">id</text><text class="at" x="2846" y="385">unidad (UM o UR)</text><text class="at" x="2846" y="408">vigente_desde</text><text class="at" x="2846" y="431">valor</text>
 <rect class="ent" x="2400" y="640" width="240" height="305"/><text class="nom" x="2520" y="668">MOVIMIENTO</text><line class="sep" x1="2400" x2="2640" y1="680" y2="680"/><text class="at id" x="2416" y="702">id</text><text class="at" x="2416" y="725">tipo (ingreso o egreso)</text><text class="at" x="2416" y="748">fecha</text><text class="at" x="2416" y="771">concepto</text><text class="at" x="2416" y="794">rubro</text><text class="at" x="2416" y="817">comprobante</text><text class="at" x="2416" y="840">monto</text><text class="at op" x="2416" y="863">cotización</text><text class="at op" x="2416" y="886">monto_cancelado</text><text class="at" x="2416" y="909">observaciones</text><text class="at op" x="2416" y="932">anulación</text>
 <rect class="ent" x="2400" y="1030" width="240" height="144"/><text class="nom" x="2520" y="1058">PASE</text><line class="sep" x1="2400" x2="2640" y1="1070" y2="1070"/><text class="at id" x="2416" y="1092">id</text><text class="at" x="2416" y="1115">fecha</text><text class="at" x="2416" y="1138">tipo</text><text class="at op" x="2416" y="1161">anulación</text>
-<rect class="ent" x="470" y="1130" width="270" height="144"/><text class="nom" x="605" y="1158">FORMULARIO_ARBITRAL</text><line class="sep" x1="470" x2="740" y1="1170" y2="1170"/><text class="at id" x="486" y="1192">id</text><text class="at" x="486" y="1215">{terna} (3 árbitros)</text><text class="at" x="486" y="1238">observaciones</text><text class="at" x="486" y="1261">cargado_el</text>
+<rect class="ent" x="470" y="1130" width="270" height="167"/><text class="nom" x="605" y="1158">FORMULARIO_ARBITRAL</text><line class="sep" x1="470" x2="740" y1="1170" y2="1170"/><text class="at id" x="486" y="1192">id</text><text class="at" x="486" y="1215">{terna} (3 árbitros)</text><text class="at" x="486" y="1238">observaciones</text><text class="at" x="486" y="1261">cargado_el</text><text class="at op" x="486" y="1284">{versiones}</text>
 <rect class="ent" x="470" y="1430" width="270" height="121"/><rect class="ent in" x="475" y="1435" width="260" height="111"/><text class="nom" x="605" y="1458">EVENTO_PARTIDO</text><line class="sep" x1="475" x2="735" y1="1470" y2="1470"/><text class="at par" x="486" y="1492">orden</text><text class="at" x="486" y="1515">tipo (gol, amarilla o roja)</text><text class="at op" x="486" y="1538">minuto</text>
 <rect class="ent" x="1000" y="1400" width="1660" height="124"/><text class="nom" x="1830" y="1428">INSCRIPCIÓN</text><line class="sep" x1="1000" x2="2660" y1="1440" y2="1440"/><text class="at id" x="1040" y="1462">id</text><text class="at" x="1040" y="1485">numero_lbf</text><text class="at" x="1040" y="1508">fecha</text><text class="at op" x="1400" y="1462">cupo</text><text class="at op" x="1400" y="1485">procedencia</text><text class="at" x="1400" y="1508">pena_ofi</text><text class="at op" x="1780" y="1462">descartado_desde</text><text class="at op" x="1780" y="1485">baja (fecha, motivo)</text><text class="at op" x="1780" y="1508">anulación</text><text class="at op" x="2240" y="1462">{documento} (tipo, presentado_el,</text><text class="at op" x="2240" y="1485">   presentado_por, validado_el,</text><text class="at op" x="2240" y="1508">   validado_por)</text>
 <rect class="ent" x="1520" y="1680" width="460" height="124"/><text class="nom" x="1750" y="1708">JUGADOR</text><line class="sep" x1="1520" x2="1980" y1="1720" y2="1720"/><text class="at id" x="1536" y="1742">id</text><text class="at" x="1536" y="1765">cédula (única)</text><text class="at" x="1536" y="1788">nombre</text><text class="at" x="1756" y="1742">apellido</text><text class="at op" x="1756" y="1765">fecha_nacimiento</text>
@@ -188,7 +188,7 @@
 <text class="card" x="2599" y="1389">1</text>
 <text class="card" x="619" y="936">1</text>
 <text class="card" x="619" y="1119">1</text>
-<text class="card" x="619" y="1297">1</text>
+<text class="card" x="619" y="1320">1</text>
 <text class="card" x="619" y="1419">N</text>
 <text class="card" x="757" y="1482">N</text>
 <text class="card" x="983" y="1482">1</text>

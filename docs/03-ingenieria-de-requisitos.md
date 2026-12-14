@@ -61,7 +61,7 @@ Los integrantes del [cuerpo neutral](01-relevamiento-de-informacion.md#personas-
 | Usuarios, equipos y canchas | Gestiona. | — | — |
 | Estatuto y reglamento | Consulta. | Consulta. | Consulta. |
 
-Sin sesión, el sitio público muestra solo el fixture y los resultados: equipos, día, hora, cancha y goles de cada partido, además de noticias de ejemplo. No muestra jugadores, listas, habilitaciones, sanciones ni deudas.
+Sin sesión, el sitio público muestra solo el fixture y los resultados: equipos, día, hora, cancha y goles de cada partido, además de las noticias, que no entran en el MVP. No muestra jugadores, listas, habilitaciones, sanciones ni deudas.
 
 En la demo, la carga del delegado se guarda directamente. El cuerpo neutral verifica la cédula al inscribir, la foto y la firma. La aprobación y el cierre para el uso real quedan por confirmar (C-07 y C-13). Los motivos documentales y económicos quedan restringidos al cuerpo neutral y, dentro del alcance aprobado, al delegado propio. La gestión de datos personales se rige por [las pautas de privacidad del repositorio](../AGENTS.md#datos-y-privacidad).
 

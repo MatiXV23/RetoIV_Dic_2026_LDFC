@@ -13,7 +13,7 @@ import { anularCargo, anularMovimiento, cargosDeTemporada, crearCargoManual, lis
 import { contextoTemporada } from "../../core/data/habilitaciones.js";
 import { temporadaActual } from "../../core/data/temporadas.js";
 import { listarUsuarios } from "../../core/data/usuarios.js";
-import { resumenMovimientos } from "../../core/domain/contabilidad.js";
+import { RUBROS_DE_PAGO, resumenMovimientos, rubroDeCobro } from "../../core/domain/contabilidad.js";
 import { montoCancelado, saldoCargo, saldoEnPesos } from "../../core/domain/deuda.js";
 import { formatearFecha, formatearImporte, formatearMonto, hoyIso, parsearFecha, parsearMonto } from "../../core/formato.js";
 import { html, pintar } from "../../core/html.js";
@@ -125,7 +125,7 @@ export async function render(contenedor, _params) {
           etiqueta: "Qué ver",
           accion: "vista",
           elegido: filtros.vista,
-          opciones: [{ valor: "movimientos", texto: "Cobros y pagos" }, { valor: "cargos", texto: "Cargos" }],
+          opciones: [{ valor: "movimientos", texto: "Movimientos" }, { valor: "cargos", texto: "Cargos" }],
         })}
 
         ${enCargos ? balanceCargos() : balanceCaja()}
@@ -134,7 +134,7 @@ export async function render(contenedor, _params) {
           ${busquedaLista({
             id: "cont-buscar",
             etiqueta: "Buscar",
-            placeholder: enCargos ? "Buscá por concepto o equipo" : "Buscá por concepto",
+            placeholder: enCargos ? "Buscá por concepto o equipo" : "Buscá por concepto o rubro",
             valor: filtros.texto,
           })}
           ${enCargos
@@ -187,7 +187,7 @@ export async function render(contenedor, _params) {
     let lista = movimientos.filter((m) => {
       if (filtros.tipo === "anulados" ? !m.anulacion : !!m.anulacion) return false;
       if ((filtros.tipo === "ingreso" || filtros.tipo === "egreso") && m.tipo !== filtros.tipo) return false;
-      return !texto || normalizarBusqueda(m.concepto).includes(texto);
+      return !texto || normalizarBusqueda(`${m.concepto} ${m.rubro}`).includes(texto);
     });
     /** @type {Record<string, (m: Movimiento) => string | number>} */
     const valores = {
@@ -195,18 +195,20 @@ export async function render(contenedor, _params) {
       concepto: (m) => m.concepto,
       monto: (m) => (m.tipo === "ingreso" ? m.monto : -m.monto),
       tipo: (m) => m.tipo,
+      rubro: (m) => m.rubro,
     };
     lista = ordenarPor(lista, valores[filtros.orden.clave] ?? valores.fecha, filtros.orden.desc);
 
     pintar(
       lugar,
       listaTabla({
-        etiqueta: "Cobros y pagos",
+        etiqueta: "Movimientos",
         orden: filtros.orden,
         total: lista.length,
         columnas: [
           { clave: "tipo", titulo: "Tipo", ordenable: true, sinEtiqueta: true },
           { clave: "concepto", titulo: "Concepto", principal: true, ordenable: true },
+          { clave: "rubro", titulo: "Rubro", ordenable: true, soloDesktop: true },
           { clave: "fecha", titulo: "Fecha", ordenable: true, sinEtiqueta: true },
           { clave: "monto", titulo: "Monto", numerica: true, ordenable: true, fin: true },
         ],
@@ -217,6 +219,7 @@ export async function render(contenedor, _params) {
           celdas: {
             tipo: celdaTipo(m),
             concepto: m.concepto,
+            rubro: m.rubro,
             fecha: formatearFecha(m.fecha),
             monto: celdaMonto(m),
           },
@@ -448,6 +451,16 @@ export async function render(contenedor, _params) {
         control: html`<input class="ui-campo__control" id="mov-concepto" name="concepto" required autocomplete="off"
           placeholder="${esCobro ? "Por ejemplo: Entradas del sábado" : "Por ejemplo: Pago a los árbitros"}">`,
       })}
+      ${esCobro
+        ? ""
+        : campo({
+            id: "mov-rubro",
+            etiqueta: "Rubro",
+            ayuda: "Los delegados ven el total de cada rubro, no el detalle.",
+            control: html`<select class="ui-campo__control" id="mov-rubro" name="rubro" required>
+              ${RUBROS_DE_PAGO.map((r) => html`<option value="${r}">${r}</option>`)}
+            </select>`,
+          })}
       ${campo({ id: "mov-monto", etiqueta: "Monto", control: inputMonto({ id: "mov-monto" }) })}
       ${campo({
         id: "mov-fecha",
@@ -514,7 +527,8 @@ export async function render(contenedor, _params) {
           fecha,
           monto,
           concepto: valor("concepto"),
-          rubro: esCobro ? "Cobros" : "Pagos",
+          // Un cobro con cargo toma el rubro del cargo al guardarse.
+          rubro: esCobro ? rubroDeCobro(null) : valor("rubro"),
           comprobante: "",
           observaciones: "",
           responsable: usuario.id,
@@ -542,6 +556,7 @@ export async function render(contenedor, _params) {
         <dl class="f-contabilidad__datos">
           <div><dt>Tipo</dt><dd>${celdaTipo(m)}</dd></div>
           <div><dt>Monto</dt><dd>${celdaMonto(m)}</dd></div>
+          <div><dt>Rubro</dt><dd>${m.rubro}</dd></div>
           <div><dt>Fecha</dt><dd>${formatearFecha(m.fecha)}</dd></div>
           <div><dt>Registró</dt><dd>${usuarios.get(m.responsable) ?? "—"}</dd></div>
         </dl>

@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 956 1632" width="956" height="1632" font-family="Montserrat, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<title>F-01. Entrar y moverse por la app</title>
+<style>
+  .carril { fill: #FFFFFF; stroke: #D6D9EA; stroke-width: 1.6; }
+  .carril-sis { fill: #EEF0FC; stroke: #B9BBD3; stroke-width: 1.6; }
+  .carril-etq { fill: #FF6600; font-size: 15px; font-weight: 700; letter-spacing: 0.12em; text-anchor: middle; }
+  .paso { fill: #FFFFFF; stroke: #B9BBD3; stroke-width: 1.6; }
+  .sistema { fill: #FFFFFF; stroke: #1717B0; stroke-width: 1.6; }
+  .sub { fill: #FFFFFF; stroke: #0B0B6E; stroke-width: 1.8; }
+  .fuera { fill: #FFF2E8; stroke-dasharray: 7 5; }
+  .decision { fill: #FFFFFF; stroke: #0B0B6E; stroke-width: 1.8; stroke-linejoin: round; }
+  .extremo { fill: #0B0B6E; }
+  .t { fill: #2B2D42; font-size: 15px; text-anchor: middle; }
+  .t-dec { fill: #0B0B6E; font-size: 14.5px; font-weight: 700; text-anchor: middle; }
+  .t-ext { fill: #FFFFFF; font-size: 15px; font-weight: 700; text-anchor: middle; }
+  .t-sub { fill: #0B0B6E; font-size: 15px; font-weight: 600; text-anchor: middle; }
+  .linea { fill: none; stroke: #4F5B73; stroke-width: 1.8; stroke-linejoin: round; }
+  .punteada { stroke-dasharray: 7 5; }
+  .etq { fill: #0B0B6E; font-size: 14px; font-weight: 700; }
+  .etq-fondo { fill: #FFFFFF; }
+  .titulo { fill: #0B0B6E; font-size: 24px; font-weight: 700; }
+  .id { fill: #FF6600; font-size: 13px; font-weight: 700; letter-spacing: 0.3em; }
+</style>
+<defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4F5B73"/></marker></defs>
+<rect width="956" height="1632" fill="#FFFFFF"/>
+<text class="id" x="24" y="38">F-01</text>
+<text class="titulo" x="24" y="70">Entrar y moverse por la app</text>
+<rect class="carril" x="24" y="92" width="300" height="1516" rx="14"/>
+<text class="carril-etq" x="174" y="126">PERSONA</text>
+<rect class="carril-sis" x="332" y="92" width="600" height="1516" rx="14"/>
+<text class="carril-etq" x="632" y="126">SISTEMA</text>
+<path class="linea" d="M174 236 L174 264 L482 264 L482 290" marker-end="url(#flecha)"/>
+<path class="linea" d="M600 346 L782 346 L782 436" marker-end="url(#flecha)"/>
+<path class="linea" d="M482 402 L482 832" marker-end="url(#flecha)"/>
+<path class="linea" d="M782 520 L782 542 L174 542 L174 568" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 652 L174 700" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 784 L174 806 L482 806 L482 832" marker-end="url(#flecha)"/>
+<path class="linea" d="M482 916 L482 964" marker-end="url(#flecha)"/>
+<path class="linea" d="M482 1048 L482 1070 L174 1070 L174 1096" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 1180 L174 1214" marker-end="url(#flecha)"/>
+<path class="linea" d="M292 1270 L664 1270" marker-end="url(#flecha)"/>
+<path class="linea" d="M782 1228 L782 1006 L600 1006" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 1326 L174 1334 L482 1334 L482 1360" marker-end="url(#flecha)"/>
+<path class="linea" d="M482 1444 L482 1512" marker-end="url(#flecha)"/>
+<rect class="extremo" x="99" y="192" width="150" height="44" rx="22"/>
+<text class="t-ext" x="174" y="219">Abre la app</text>
+<polygon class="decision" points="482,290 600,346 482,402 364,346"/>
+<text class="t-dec" x="482" y="342">¿Hay una sesión</text>
+<text class="t-dec" x="482" y="361">guardada?</text>
+<rect class="sistema" x="664" y="436" width="236" height="84" rx="8"/>
+<text class="t" x="782" y="474">Muestra el sitio público</text>
+<text class="t" x="782" y="493">(F-16)</text>
+<rect class="paso" x="56" y="568" width="236" height="84" rx="8"/>
+<text class="t" x="174" y="615">Toca «Entrar»</text>
+<rect class="paso" x="56" y="700" width="236" height="84" rx="8"/>
+<text class="t" x="174" y="738">Elige el rol o el usuario,</text>
+<text class="t" x="174" y="757">sin contraseña</text>
+<rect class="sistema" x="364" y="832" width="236" height="84" rx="8"/>
+<text class="t" x="482" y="870">Guarda la sesión y abre el</text>
+<text class="t" x="482" y="889">Inicio</text>
+<rect class="sistema" x="364" y="964" width="236" height="84" rx="8"/>
+<text class="t" x="482" y="1011">Arma el menú del rol</text>
+<rect class="paso" x="56" y="1096" width="236" height="84" rx="8"/>
+<text class="t" x="174" y="1143">Usa las secciones del menú</text>
+<polygon class="decision" points="174,1214 292,1270 174,1326 56,1270"/>
+<text class="t-dec" x="174" y="1266">¿Cierra la sesión</text>
+<text class="t-dec" x="174" y="1285">o reinicia?</text>
+<rect class="sistema" x="664" y="1228" width="236" height="84" rx="8"/>
+<text class="t" x="782" y="1266">Pide confirmar y vuelve a</text>
+<text class="t" x="782" y="1285">los datos originales</text>
+<rect class="sistema" x="364" y="1360" width="236" height="84" rx="8"/>
+<text class="t" x="482" y="1398">Borra la sesión y muestra</text>
+<text class="t" x="482" y="1417">el sitio público</text>
+<rect class="extremo" x="407" y="1512" width="150" height="44" rx="22"/>
+<text class="t-ext" x="482" y="1539">Fin</text>
+<text class="etq" x="608" y="338" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">No</text>
+<text class="etq" x="490" y="420" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">Sí</text>
+<text class="etq" x="300" y="1262" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">Reinicia</text>
+<text class="etq" x="182" y="1344" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">Cierra</text>
+</svg>

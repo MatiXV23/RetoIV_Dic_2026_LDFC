@@ -2,6 +2,8 @@
 
 Las historias salen de revisar la demo (11/12/2026) contra los [problemas de la entrevista](reuniones/2026-12-02-entrevista-1.md#por-qué-quieren-un-sistema), los [requisitos funcionales](03-ingenieria-de-requisitos.md#requisitos-funcionales) y los [pendientes del plan](../PLAN.md#pendiente-de-confirmar). Cada una tiene una prioridad, dice si entra en el MVP, en qué estado está en la demo y qué se le puede sumar después. Las reglas que todavía no confirmó la Liga se citan con su C-xx: la historia no las fija.
 
+Las mismas historias están en [historias/historias-de-usuario.pdf](historias/historias-de-usuario.pdf), con el formato del backlog funcional (HU-nn, épicas y criterios Dado / Cuando / Entonces). Ese PDF se genera con `node docs/historias/generar.mjs` a partir de [historias/historias.mjs](historias/historias.mjs): si cambia una historia, hay que cambiarla en los dos lados.
+
 ## Cómo leer las historias
 
 ### Problemas de la entrevista
@@ -33,7 +35,7 @@ El MVP lo van a construir unos 6 estudiantes en 2 o 3 semanas, así que cada his
 - **Entran las de prioridad 1 y 2.** Resuelven un problema de la entrevista o las necesita otra historia del MVP.
 - **Quedan fuera las de prioridad 3 y 4,** todo el sitio público, todo Pases y todo Protestas.
 - **La auditoría queda fuera:** anular en vez de borrar, guardar quién cargó o cambió cada dato y cuándo, conservar versiones anteriores. En el MVP, lo cargado por error se corrige o se borra.
-- **Lo que solo importa desde la segunda temporada queda fuera:** consultar temporadas anteriores y pasar saldos de un año al otro.
+- **Lo que solo importa desde la segunda temporada queda fuera:** pasar saldos y sanciones de un año al otro. Consultar las temporadas anteriores sí entra (FIX-05).
 
 ### Expansión recomendada
 
@@ -52,7 +54,7 @@ Los ID no se renumeran, tampoco los de los problemas: los que faltan se quitaron
 | Grupo | Historias | En el MVP | Fuera del MVP |
 |---|---|---|---|
 | [Acceso y plataforma](#acceso-y-plataforma) | 5 | 4 | 1 |
-| [Temporada y fixture](#temporada-y-fixture) | 7 | 3 | 4 |
+| [Temporada y fixture](#temporada-y-fixture) | 7 | 4 | 3 |
 | [Equipos y canchas](#equipos-y-canchas) | 3 | 2 | 1 |
 | [Lista de buena fe](#lista-de-buena-fe) | 8 | 4 | 4 |
 | [Pases](#pases) | 5 | 0 | 5 |
@@ -64,9 +66,9 @@ Los ID no se renumeran, tampoco los de los problemas: los que faltan se quitaron
 | [Protestas](#protestas) | 5 | 0 | 5 |
 | [Historial y documentos](#historial-y-documentos) | 6 | 1 | 5 |
 | [Sitio público](#sitio-público) | 4 | 0 | 4 |
-| **Total** | **78** | **40** | **38** |
+| **Total** | **78** | **41** | **37** |
 
-De las 40 historias del MVP, 36 ya están hechas en la demo, 2 están en parte (ACC-01 y PAG-06) y 2 no están (LEG-04 y PAG-07).
+De las 41 historias del MVP, 40 ya están hechas en la demo y 1 está en parte (ACC-01, porque el acceso es simulado). En cada pantalla de la demo, el botón **MVP** muestra qué de lo que se ve entra en el MVP, qué es expansión recomendada y qué queda fuera.
 
 ## Acceso y plataforma
 
@@ -93,7 +95,7 @@ De las 40 historias del MVP, 36 ya están hechas en la demo, 2 están en parte (
 | FIX-02 | Como integrante del cuerpo neutral, quiero programar cada partido con cancha, día y hora, y poder suspenderlo, para tener la programación vigente en un solo lugar. | 2 | Sí | ✅ | Avisar si dos partidos caen en la misma cancha, día y hora. | PE-3 · RF-05 |
 | FIX-03 | Como delegado, quiero ver el fixture con la próxima fecha primero, para saber dónde y cuándo jugamos. | 2 | Sí | ✅ | Destacar el partido del equipo del delegado. | PE-2 · RF-05 |
 | FIX-04 | Como integrante del cuerpo neutral, quiero fijar el día de pases y el inicio de la Liguilla, que es el último día para inscribir jugadores, para que la app controle esos plazos. | 3 | No | ✅ | — | RF-01 · C-08, C-09 |
-| FIX-05 | Como integrante del cuerpo neutral, quiero elegir qué temporada estoy viendo, para consultar las anteriores sin poder modificarlas. | 3 | No | ✅ | — | PE-1 · RF-01, RF-11 |
+| FIX-05 | Como integrante del cuerpo neutral, quiero elegir qué temporada estoy viendo, para consultar las anteriores sin poder modificarlas. | 2 | Sí | ✅ | — | PE-1 · RF-01, RF-11 |
 | FIX-06 | Como delegado, quiero recibir un aviso por WhatsApp o correo cuando cambia la programación de mi partido, para no depender del grupo. | 4 | No | ⬜ | — | RF-05 (ampliación) |
 | FIX-07 | Como integrante del cuerpo neutral, quiero hacer en la app el sorteo de posiciones y el semanal de cancha, día y hora, para dejar de usar papelitos. | 4 | No | ⬜ | — | C-02 · P12 |
 
@@ -103,7 +105,7 @@ De las 40 historias del MVP, 36 ya están hechas en la demo, 2 están en parte (
 - **FIX-02:** un partido suspendido no cuenta como fecha cumplida para las sanciones.
 - **FIX-03:** cada partido abre su legajo.
 - **FIX-04:** fuera del MVP porque solo lo usan Pases y el control del plazo de inscripción (LBF-02), que también quedan fuera. La lista de buena fe no tiene fecha de cierre propia.
-- **FIX-05:** fuera del MVP porque recién sirve desde la segunda temporada.
+- **FIX-05:** entra en el MVP para consultar las temporadas anteriores (PE-1). La temporada elegida vale para toda la app y las anteriores no se modifican.
 
 ## Equipos y canchas
 
@@ -162,7 +164,7 @@ Todo el grupo queda fuera del MVP. Mientras tanto, un jugador que cambia de equi
 | LEG-01 | Como integrante del cuerpo neutral, quiero ver en una sola pantalla todo lo de un partido (programación, alertas, planillas, terna, goles y tarjetas), para responder rápido ante una protesta o una consulta de habilitación. | 1 | Sí | ✅ | Mostrar quién cargó cada cosa y cuándo. | PE-3 · RF-06 |
 | LEG-02 | Como delegado, quiero cargar desde el celular quiénes firmaron la planilla de mi equipo, para que quede registrado quién jugó. | 1 | Sí | ✅ | Avisar en el momento si se marca a un jugador no habilitado. | PE-3 · RF-06 · RN-04 |
 | LEG-03 | Como integrante del cuerpo neutral, quiero cargar el formulario arbitral (terna, goles, amarillas, rojas y observaciones), para que de ahí salgan el resultado, la tabla, los goleadores y las sanciones. | 1 | Sí | ✅ | Elegir los goles y las tarjetas solo entre los que firmaron la planilla. | PE-3, PE-6 · RF-06 |
-| LEG-04 | Como integrante del cuerpo neutral, quiero corregir un formulario arbitral ya guardado, para arreglar un error de carga. | 2 | Sí | ⬜ | Guardar la versión anterior, el motivo y quién lo cambió. | PE-3, PE-6 · VA-04 · C-13 |
+| LEG-04 | Como integrante del cuerpo neutral, quiero corregir un formulario arbitral ya guardado, para arreglar un error de carga. | 2 | Sí | ✅ | Guardar el motivo del cambio y mostrar las versiones anteriores en el legajo. | PE-3, PE-6 · VA-04 · C-13 |
 | LEG-05 | Como integrante del cuerpo neutral, quiero descargar en PDF el formulario arbitral y las dos planillas con los equipos y los jugadores ya escritos, para imprimirlos y firmarlos en la cancha. | 2 | Sí | ✅ | Que el delegado baje su planilla también desde su lista, eligiendo la fecha y si es local o visitante. | PE-3 |
 | LEG-06 | Como delegado, quiero ver la planilla del rival y el formulario arbitral de los partidos de mi equipo, para controlar lo que registró la liga. | 2 | Sí | ✅ | — | PE-2, PE-3 · RF-06 |
 
@@ -171,7 +173,7 @@ Todo el grupo queda fuera del MVP. Mientras tanto, un jugador que cambia de equi
 - **LEG-01:** las alertas de habilitación van arriba, antes que cualquier otro dato.
 - **LEG-02:** el cuerpo neutral puede cargar o corregir las dos planillas.
 - **LEG-03:** el resultado no se escribe: sale de los goles. Pide la terna completa.
-- **LEG-04:** al guardar la corrección se recalculan la tabla, los goleadores y las sanciones. *Demo: el formulario guardado no se puede corregir.*
+- **LEG-04:** al guardar la corrección se recalculan la tabla, los goleadores y las sanciones. *Demo: el formulario se abre con lo cargado; al guardar se recalcula el resultado, se anulan las sanciones que ya no corresponden (salvo las que tienen fallo), se crean las nuevas y la versión anterior queda guardada con quién la cambió.*
 - **LEG-05:** el delegado baja solo la planilla de su equipo. Si la lista no entra en una hoja, sigue en otra.
 - **LEG-06:** del rival ve quién firmó, sin cédula ni motivos.
 
@@ -226,8 +228,8 @@ Todo el grupo queda fuera del MVP. Mientras tanto, un jugador que cambia de equi
 | PAG-03 | Como integrante del cuerpo neutral, quiero registrar cada cobro y cada pago de la liga con fecha, responsable, concepto, rubro, observaciones y comprobante, para llevar la caja. | 2 | Sí | ✅ | — | PE-2 · RF-10 |
 | PAG-04 | Como integrante del cuerpo neutral, quiero cargar el valor de la UM y la UR desde una fecha, para que cada cobro use el valor vigente ese día. | 2 | Sí | ✅ | — | RF-10 · C-14 |
 | PAG-05 | Como integrante del cuerpo neutral, quiero borrar un movimiento o un cargo cargado por error, para corregir la caja. | 2 | Sí | ✅ | Anularlo en vez de borrarlo, dejando el motivo, quién y cuándo. | PE-2 · RN-09 |
-| PAG-06 | Como delegado, quiero ver lo que debe mi equipo y lo que ya pagó, para saber qué falta para poder jugar. | 2 | Sí | 🟡 | — | PE-2, PE-5 · RF-10 · C-21 |
-| PAG-07 | Como delegado, quiero ver un resumen de los ingresos y los gastos de la liga por rubro, para saber dónde y cuánto se gasta. | 2 | Sí | ⬜ | — | PE-2 · RF-10 · C-21 |
+| PAG-06 | Como delegado, quiero ver lo que debe mi equipo y lo que ya pagó, para saber qué falta para poder jugar. | 2 | Sí | ✅ | — | PE-2, PE-5 · RF-10 · C-21 |
+| PAG-07 | Como delegado, quiero ver un resumen de los ingresos y los gastos de la liga por rubro, para saber dónde y cuánto se gasta. | 2 | Sí | ✅ | — | PE-2 · RF-10 · C-21 |
 | PAG-08 | Como integrante del cuerpo neutral, quiero emitir un recibo numerado al registrar un cobro, para entregárselo al delegado. | 3 | No | ⬜ | — | PE-2 · P16 · C-21 |
 | PAG-09 | Como integrante del cuerpo neutral, quiero exportar el balance anual a PDF o Excel, para presentarlo en la asamblea. | 3 | No | ⬜ | — | PE-2 · RF-10 (ampliación) |
 | PAG-10 | Como delegado, quiero pagar en línea lo que debe mi equipo, para no ir a la reunión con el efectivo. | 4 | No | ⬜ | — | RF-10 (ampliación) |
@@ -239,8 +241,8 @@ Todo el grupo queda fuera del MVP. Mientras tanto, un jugador que cambia de equi
 - **PAG-03:** arriba se ven lo cobrado, lo pagado y el saldo.
 - **PAG-04:** los cobros anteriores a la fecha conservan el valor que tenían.
 - **PAG-05:** borrar un cobro vuelve a dejar pendiente su cargo.
-- **PAG-06:** *Demo: la deuda aparece como motivo de no habilitado y en la ficha de cada jugador, pero el delegado no tiene una pantalla con lo que debe y lo que pagó su equipo (se quitó del menú el 04/12/2026).*
-- **PAG-07:** el delegado ve totales por rubro y período, sin los datos de otros equipos. El nivel de detalle lo define la Liga (C-21).
+- **PAG-06:** *Demo: desde «Mi equipo», la tarjeta «Cuentas del equipo» lleva a los cargos del equipo y de sus jugadores, con lo pagado y lo que se debe.*
+- **PAG-07:** el delegado ve totales por rubro y período, sin los datos de otros equipos. El nivel de detalle lo define la Liga (C-21). *Demo: en «Cuentas → La liga», con un período de la temporada o de un mes. El rubro de un cobro sale de lo que paga y el de un pago se elige al registrarlo; los rubros son provisorios (C-21).*
 
 ## Tabla y estadísticas
 
@@ -249,7 +251,7 @@ Todo el grupo queda fuera del MVP. Mientras tanto, un jugador que cambia de equi
 | TAB-01 | Como integrante del cuerpo neutral o delegado, quiero ver la tabla de posiciones de la temporada o de cada rueda calculada con los formularios arbitrales, para que coincida con lo que se jugó. | 2 | Sí | ✅ | Mostrar también PG, PE, PP, GF y GC en escritorio. | PE-6 · RF-08 |
 | TAB-02 | Como integrante del cuerpo neutral o delegado, quiero ver la tabla de goleadores, para seguir quién va primero. | 2 | Sí | ✅ | — | PE-6 · RF-08 |
 | TAB-03 | Como integrante del cuerpo neutral, quiero que la tabla aplique los desempates del reglamento, para que el orden sea el oficial. | 3 | No | 🟡 | — | PE-6 · RF-08 · C-27 |
-| TAB-04 | Como delegado, quiero ver una tabla de fair play con las tarjetas de cada equipo, para conocer el comportamiento de cada uno. | 4 | No | ⬜ | — | RF-08 (ampliación) · P09 |
+| TAB-04 | Como delegado, quiero ver una tabla de fair play con las tarjetas de cada equipo, para conocer el comportamiento de cada uno. | 4 | No | ✅ | — | RF-08 (ampliación) · P09 |
 | TAB-05 | Como integrante del cuerpo neutral, quiero que la Liguilla se arme sola con los clasificados, para no cargar sus equipos a mano. | 3 | No | ⬜ | — | C-01 |
 
 **Criterios de aceptación**
@@ -257,6 +259,7 @@ Todo el grupo queda fuera del MVP. Mientras tanto, un jugador que cambia de equi
 - **TAB-01:** columnas posición, escudo, equipo, PJ, DIF y PTS. Una rueda que va aparte, como la Liguilla, tiene su propia tabla. Se actualiza al guardar cada formulario.
 - **TAB-02:** cuenta los goles cargados en los formularios arbitrales.
 - **TAB-03:** fuera del MVP hasta que la Liga confirme el criterio (C-27); mientras tanto se ordena por diferencia de gol, como en la demo.
+- **TAB-04:** *Demo: debajo de los goleadores, con las amarillas y las rojas de cada equipo; se ordena por menos rojas y después menos amarillas hasta que la Liga fije el criterio (C-27).*
 
 ## Protestas
 
@@ -295,11 +298,11 @@ Todo el grupo queda fuera del MVP. El sitio público nunca muestra jugadores, li
 | ID | Historia | Prioridad | MVP | Demo | Expansión recomendada | Responde a |
 |---|---|---|---|---|---|---|
 | PUB-01 | Como hincha, quiero ver el fixture y los resultados sin entrar, para seguir el campeonato. | 3 | No | ✅ | — | RF-12 · P17 |
-| PUB-02 | Como hincha, quiero ver la tabla y los goleadores sin entrar, para saber cómo va cada equipo. | 3 | No | ⬜ | — | RF-12 · P17 |
-| PUB-03 | Como integrante del cuerpo neutral, quiero publicar noticias en el sitio, para que la gente se entere de lo que hace la liga. | 4 | No | 🟡 | — | RF-12 · P17 |
+| PUB-02 | Como hincha, quiero ver la tabla y los goleadores sin entrar, para saber cómo va cada equipo. | 3 | No | ✅ | — | RF-12 · P17 |
+| PUB-03 | Como integrante del cuerpo neutral, quiero publicar noticias en el sitio, para que la gente se entere de lo que hace la liga. | 4 | No | ✅ | Una foto o imagen por noticia. | RF-12 · P17 |
 | PUB-04 | Como hincha, quiero ver la ficha de cada club con su escudo y sus redes, para conocer a los equipos. | 4 | No | ⬜ | — | P17 |
 
-*Demo: las noticias son de ejemplo y no se pueden cargar.*
+*Demo: el cuerpo neutral publica noticias desde el menú **Noticias** de la app, con título, categoría, resumen y texto; se ven en la app, para los dos roles, y en el sitio público. La demo trae además cuatro noticias de ejemplo, cada una con una ilustración que muestra la expansión de las imágenes. Al publicar todavía no se sube una imagen.*
 
 ## Qué cambia respecto del catálogo actual
 
@@ -308,8 +311,8 @@ Estas decisiones se apartan del [catálogo de requisitos](03-ingenieria-de-requi
 | Historia | Decisión | Qué cambia |
 |---|---|---|
 | Protestas (PRO-01 a PRO-05) | Fuera del MVP, y deja de contarse entre los problemas que resuelve. | La Liga lo pidió en la entrevista. Coincide con RF-09 («Posterior») y con D-04. |
-| LEG-04 (corregir el formulario arbitral) | Entra en el MVP: sin corrección no hay resultados consistentes (PE-6). | En la demo el formulario guardado no se puede corregir. |
-| PAG-06 y PAG-07 (deuda y gastos para el delegado) | Entran en el MVP por el pedido de transparencia en dinero (PE-2). | El 04/12/2026 se quitó la deuda del menú del delegado. El alcance depende de C-21. |
+| LEG-04 (corregir el formulario arbitral) | Entra en el MVP: sin corrección no hay resultados consistentes (PE-6). | La demo ya lo corrige (11/12/2026). |
+| PAG-06 y PAG-07 (deuda y gastos para el delegado) | Entran en el MVP por el pedido de transparencia en dinero (PE-2). | El 04/12/2026 se quitó la deuda del menú del delegado; el 11/12/2026 volvió como «Cuentas del equipo», con los totales de la liga por rubro. El alcance depende de C-21. |
 | HIS-01, SAN-06, PAG-05 y el resto de la auditoría | Fuera del MVP: lo cargado por error se borra. | RN-09 y RNF-04 piden conservar lo anulado con su respaldo; la demo ya lo hace. El estatuto exige conservar el historial (PE-1), así que conviene que sea lo primero después del MVP. |
 | ACC-05 (respaldos) | Fuera del MVP. | Junto con la auditoría, es lo que protege el historial (PE-1). |
 | Pases (PAS-01 a PAS-05) | Fuera del MVP. | RF-04 figuraba como «Importante». |

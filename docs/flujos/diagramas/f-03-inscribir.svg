@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1256 2028" width="1256" height="2028" font-family="Montserrat, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<title>F-03. Inscribir un jugador</title>
+<style>
+  .carril { fill: #FFFFFF; stroke: #D6D9EA; stroke-width: 1.6; }
+  .carril-sis { fill: #EEF0FC; stroke: #B9BBD3; stroke-width: 1.6; }
+  .carril-etq { fill: #FF6600; font-size: 15px; font-weight: 700; letter-spacing: 0.12em; text-anchor: middle; }
+  .paso { fill: #FFFFFF; stroke: #B9BBD3; stroke-width: 1.6; }
+  .sistema { fill: #FFFFFF; stroke: #1717B0; stroke-width: 1.6; }
+  .sub { fill: #FFFFFF; stroke: #0B0B6E; stroke-width: 1.8; }
+  .fuera { fill: #FFF2E8; stroke-dasharray: 7 5; }
+  .decision { fill: #FFFFFF; stroke: #0B0B6E; stroke-width: 1.8; stroke-linejoin: round; }
+  .extremo { fill: #0B0B6E; }
+  .t { fill: #2B2D42; font-size: 15px; text-anchor: middle; }
+  .t-dec { fill: #0B0B6E; font-size: 14.5px; font-weight: 700; text-anchor: middle; }
+  .t-ext { fill: #FFFFFF; font-size: 15px; font-weight: 700; text-anchor: middle; }
+  .t-sub { fill: #0B0B6E; font-size: 15px; font-weight: 600; text-anchor: middle; }
+  .linea { fill: none; stroke: #4F5B73; stroke-width: 1.8; stroke-linejoin: round; }
+  .punteada { stroke-dasharray: 7 5; }
+  .etq { fill: #0B0B6E; font-size: 14px; font-weight: 700; }
+  .etq-fondo { fill: #FFFFFF; }
+  .titulo { fill: #0B0B6E; font-size: 24px; font-weight: 700; }
+  .id { fill: #FF6600; font-size: 13px; font-weight: 700; letter-spacing: 0.3em; }
+</style>
+<defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4F5B73"/></marker></defs>
+<rect width="1256" height="2028" fill="#FFFFFF"/>
+<text class="id" x="24" y="38">F-03</text>
+<text class="titulo" x="24" y="70">Inscribir un jugador</text>
+<rect class="carril" x="24" y="92" width="600" height="1912" rx="14"/>
+<text class="carril-etq" x="324" y="126">DELEGADO O CUERPO NEUTRAL</text>
+<rect class="carril-sis" x="632" y="92" width="600" height="1912" rx="14"/>
+<text class="carril-etq" x="932" y="126">SISTEMA</text>
+<path class="linea" d="M174 236 L174 304" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 388 L174 436" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 520 L174 528 L782 528 L782 554" marker-end="url(#flecha)"/>
+<path class="linea" d="M900 610 L1082 610 L1082 700" marker-end="url(#flecha)"/>
+<path class="linea" d="M664 610 L174 610 L174 700" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 784 L174 832" marker-end="url(#flecha)"/>
+<path class="linea" d="M1082 784 L1082 806 L174 806 L174 832" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 916 L174 950" marker-end="url(#flecha)"/>
+<path class="linea" d="M292 1006 L356 1006" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 1062 L174 1096" marker-end="url(#flecha)"/>
+<path class="linea" d="M474 1048 L474 1138 L292 1138" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 1180 L174 1202 L782 1202 L782 1228" marker-end="url(#flecha)"/>
+<path class="linea" d="M782 1312 L782 1346" marker-end="url(#flecha)"/>
+<path class="linea" d="M900 1402 L964 1402" marker-end="url(#flecha)"/>
+<path class="linea" d="M1082 1360 L1082 874 L292 874" marker-end="url(#flecha)"/>
+<path class="linea" d="M782 1458 L782 1492" marker-end="url(#flecha)"/>
+<path class="linea" d="M782 1576 L782 1624" marker-end="url(#flecha)"/>
+<path class="linea" d="M782 1708 L782 1756" marker-end="url(#flecha)"/>
+<path class="linea" d="M782 1840 L782 1908" marker-end="url(#flecha)"/>
+<rect class="extremo" x="99" y="192" width="150" height="44" rx="22"/>
+<text class="t-ext" x="174" y="219">Inicio</text>
+<rect class="paso" x="56" y="304" width="236" height="84" rx="8"/>
+<text class="t" x="174" y="342">«Inscribir jugador» en la</text>
+<text class="t" x="174" y="361">lista de un equipo</text>
+<rect class="paso" x="56" y="436" width="236" height="84" rx="8"/>
+<text class="t" x="174" y="474">Escribe la cédula y toca</text>
+<text class="t" x="174" y="493">«Buscar»</text>
+<polygon class="decision" points="782,554 900,610 782,666 664,610"/>
+<text class="t-dec" x="782" y="606">¿Ya jugó en la</text>
+<text class="t-dec" x="782" y="625">liga?</text>
+<rect class="sistema" x="964" y="700" width="236" height="84" rx="8"/>
+<text class="t" x="1082" y="738">Reutiliza sus datos de</text>
+<text class="t" x="1082" y="757">otras temporadas</text>
+<rect class="paso" x="56" y="700" width="236" height="84" rx="8"/>
+<text class="t" x="174" y="738">Carga nombre, apellido y</text>
+<text class="t" x="174" y="757">fecha de nacimiento</text>
+<rect class="paso" x="56" y="832" width="236" height="84" rx="8"/>
+<text class="t" x="174" y="870">Elige el cupo y, si hay,</text>
+<text class="t" x="174" y="889">«Viene de» y la pena</text>
+<polygon class="decision" points="174,950 292,1006 174,1062 56,1006"/>
+<text class="t-dec" x="174" y="1002">¿Es del cuerpo</text>
+<text class="t-dec" x="174" y="1021">neutral?</text>
+<rect class="paso" x="356" y="964" width="236" height="84" rx="8"/>
+<text class="t" x="474" y="1002">Fija el monto de la</text>
+<text class="t" x="474" y="1021">inscripción y del pase</text>
+<rect class="paso" x="56" y="1096" width="236" height="84" rx="8"/>
+<text class="t" x="174" y="1143">Toca «Inscribir jugador»</text>
+<rect class="sub" x="664" y="1228" width="236" height="84" rx="4"/>
+<path class="sub" d="M676 1228 V1312 M888 1228 V1312"/>
+<text class="t-sub" x="782" y="1266">S-03 Validar una</text>
+<text class="t-sub" x="782" y="1285">inscripción</text>
+<polygon class="decision" points="782,1346 900,1402 782,1458 664,1402"/>
+<text class="t-dec" x="782" y="1398">¿Pasa la</text>
+<text class="t-dec" x="782" y="1417">validación?</text>
+<rect class="sistema" x="964" y="1360" width="236" height="84" rx="8"/>
+<text class="t" x="1082" y="1388">Muestra el error en el</text>
+<text class="t" x="1082" y="1407">campo o en «No se pudo</text>
+<text class="t" x="1082" y="1426">inscribir»</text>
+<rect class="sistema" x="664" y="1492" width="236" height="84" rx="8"/>
+<text class="t" x="782" y="1530">Crea la inscripción con el</text>
+<text class="t" x="782" y="1549">número siguiente</text>
+<rect class="sub" x="664" y="1624" width="236" height="84" rx="4"/>
+<path class="sub" d="M676 1624 V1708 M888 1624 V1708"/>
+<text class="t-sub" x="782" y="1671">S-04 Generar un cargo</text>
+<rect class="sistema" x="664" y="1756" width="236" height="84" rx="8"/>
+<text class="t" x="782" y="1794">Avisa el número que le</text>
+<text class="t" x="782" y="1813">tocó: queda no habilitado</text>
+<rect class="extremo" x="707" y="1908" width="150" height="44" rx="22"/>
+<text class="t-ext" x="782" y="1935">Fin</text>
+<text class="etq" x="908" y="602" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">Sí</text>
+<text class="etq" x="656" y="602" text-anchor="end" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">No</text>
+<text class="etq" x="300" y="998" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">Sí</text>
+<text class="etq" x="182" y="1080" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">No</text>
+<text class="etq" x="908" y="1394" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">No</text>
+<text class="etq" x="790" y="1476" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">Sí</text>
+</svg>

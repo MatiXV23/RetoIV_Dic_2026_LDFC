@@ -355,17 +355,21 @@
   margin-left: auto;
 }
 
-/* ---------- Botón flotante del tutorial ---------- */
+/* ---------- Botones flotantes de ayuda: MVP y tutorial ---------- */
 
-/* En mobile queda arriba de la barra inferior y de la acción fija al pie que tienen algunas pantallas */
-.l-tutorial {
+/* En mobile quedan arriba de la barra inferior y de la acción fija al pie que tienen algunas pantallas */
+.l-flotantes {
   position: fixed;
   right: var(--space-4);
   bottom: calc(var(--bottom-bar-height) + var(--hit-min) + var(--space-6) + env(safe-area-inset-bottom));
   z-index: var(--z-nav);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
 }
 
-.l-tutorial__boton {
+.l-flotantes__boton {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -378,27 +382,394 @@
   background: var(--color-surface);
   color: var(--color-primary);
   box-shadow: var(--shadow-2);
+  font: inherit;
   font-weight: var(--weight-semibold);
   cursor: pointer;
   transition: transform var(--dur-micro) var(--ease-out);
 }
 
-.l-tutorial__boton:hover {
+.l-flotantes__boton:hover {
   background: var(--color-surface-2);
 }
 
-.l-tutorial__boton:active {
+.l-flotantes__boton:active {
   transform: scale(var(--press-scale));
 }
 
-.l-tutorial__texto {
+/* MVP: verde como el estado "entra en el MVP", siempre con texto */
+.l-flotantes__boton--mvp {
+  padding-inline: var(--space-2) var(--space-3);
+  color: var(--color-success);
+}
+
+.l-flotantes__boton--mvp[aria-expanded="true"] {
+  background: var(--color-success-soft);
+  border-color: var(--color-success);
+}
+
+.l-flotantes__texto {
   display: none;
 }
 
-.l-tutorial__pagina {
+.l-flotantes__pagina {
   flex: 1;
   width: 100%;
   border: 0;
+}
+
+/* ---------- Panel "Qué entra en el MVP" ---------- */
+
+/* Mobile: hoja inferior. Desktop: panel a la derecha y la pantalla se corre para que no tape nada. */
+.l-mvp-panel {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: var(--z-dialog);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  height: var(--hoja-alto);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-3);
+  animation: m-subir-entrar var(--dur-panel) var(--ease-out) both;
+}
+
+.l-mvp-panel--saliendo {
+  animation: m-subir-salir var(--dur-overlay-salida) var(--ease-in) both;
+}
+
+.l-mvp-panel__encabezado {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-2) var(--space-3) var(--space-4);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.l-mvp-panel__sobre {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-success);
+}
+
+.l-mvp-panel__titulo {
+  margin: 0;
+  font-size: var(--text-xl);
+  line-height: 1.2;
+}
+
+.l-mvp-panel__cerrar {
+  display: grid;
+  place-items: center;
+  min-width: var(--hit-min);
+  min-height: var(--hit-min);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.l-mvp-panel__cerrar:hover {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+.l-mvp-panel__cuerpo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 0;
+  padding: var(--space-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.l-mvp-panel__resumen {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* Cuántos puntos hay de cada estado */
+.l-mvp-panel__conteo {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.l-mvp-panel__cuenta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.l-mvp-panel__cuenta strong {
+  font-size: var(--text-md);
+}
+
+.l-mvp-panel__cuenta--mvp {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.l-mvp-panel__cuenta--expansion {
+  background: var(--color-info-soft);
+  color: var(--color-info);
+}
+
+.l-mvp-panel__cuenta--fuera {
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+}
+
+.l-mvp-panel__senalar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--hit-min);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.l-mvp-panel__senalar input {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  accent-color: var(--color-success);
+}
+
+.l-mvp-panel__grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.l-mvp-panel__grupo-titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.l-mvp-panel__grupo-titulo--mvp {
+  color: var(--color-success);
+}
+
+.l-mvp-panel__grupo-titulo--expansion {
+  color: var(--color-info);
+}
+
+.l-mvp-panel__grupo-titulo--fuera {
+  color: var(--color-text-muted);
+}
+
+.l-mvp-panel__puntos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Un punto: número (o ícono, si no está a la vista), título, explicación y las historias */
+.l-mvp-punto__boton {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+button.l-mvp-punto__boton {
+  cursor: pointer;
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+
+button.l-mvp-punto__boton:hover {
+  background: var(--color-surface-2);
+}
+
+button.l-mvp-punto__boton:active {
+  transform: scale(var(--press-scale));
+}
+
+.l-mvp-punto__boton--quieto {
+  border-style: dashed;
+}
+
+.l-mvp-punto__indicador {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--icon-xl);
+  height: var(--icon-xl);
+  border-radius: var(--radius-full);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.l-mvp-punto--mvp .l-mvp-punto__indicador {
+  background: var(--color-success);
+  color: var(--color-primary-contrast);
+}
+
+.l-mvp-punto--expansion .l-mvp-punto__indicador {
+  background: var(--color-info);
+  color: var(--color-primary-contrast);
+}
+
+.l-mvp-punto--fuera .l-mvp-punto__indicador {
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+}
+
+.l-mvp-punto__boton--quieto .l-mvp-punto__indicador {
+  background: transparent;
+}
+
+.l-mvp-punto--mvp .l-mvp-punto__boton--quieto .l-mvp-punto__indicador {
+  color: var(--color-success);
+}
+
+.l-mvp-punto--expansion .l-mvp-punto__boton--quieto .l-mvp-punto__indicador {
+  color: var(--color-info);
+}
+
+.l-mvp-punto__cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.l-mvp-punto__titulo {
+  font-weight: var(--weight-semibold);
+}
+
+.l-mvp-punto__texto {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.l-mvp-punto__pie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--text-xs);
+}
+
+.l-mvp-punto__historias {
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.l-mvp-punto__pista {
+  color: var(--color-info);
+}
+
+.l-mvp-panel__pie {
+  padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.l-mvp-panel__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--hit-min);
+  color: var(--color-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+/* Las señales sobre la pantalla: un borde del color del estado y el número en la esquina */
+.l-mvp-marca {
+  outline: var(--border-width-strong) dashed var(--color-success);
+  outline-offset: var(--space-1);
+  border-radius: var(--radius-md);
+  scroll-margin-top: calc(var(--header-height) + var(--space-6));
+}
+
+.l-mvp-marca--relativa {
+  position: relative;
+}
+
+.l-mvp-marca::after {
+  content: attr(data-mvp-numero);
+  position: absolute;
+  top: calc(-1 * var(--space-4));
+  left: var(--space-2);
+  z-index: var(--z-dropdown);
+  display: grid;
+  place-items: center;
+  min-width: var(--icon-lg);
+  height: var(--icon-lg);
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-success);
+  color: var(--color-primary-contrast);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  box-shadow: var(--shadow-2);
+  pointer-events: none;
+}
+
+/* Un elemento que recorta (control segmentado, plegable) deja de hacerlo mientras está numerado, para que el
+   número no quede cortado. Doble clase para ganarle al componente sin !important. */
+.l-mvp-marca.l-mvp-marca--sin-recorte {
+  overflow: visible;
+}
+
+.l-mvp-marca--expansion {
+  outline-color: var(--color-info);
+}
+
+.l-mvp-marca--expansion::after {
+  background: var(--color-info);
+}
+
+.l-mvp-marca--fuera {
+  outline-color: var(--color-text-muted);
+}
+
+.l-mvp-marca--fuera::after {
+  background: var(--color-text-muted);
+}
+
+/* El punto elegido en el panel late una vez */
+.l-mvp-marca--foco::after {
+  animation: m-latido var(--dur-page) var(--ease-out) 2;
+}
+
+.l-mvp-marca--foco {
+  outline-style: solid;
 }
 
 /* ---------- Breakpoints ---------- */
@@ -452,21 +823,52 @@
     display: none;
   }
 
-  /* Abajo queda lugar para que el botón del tutorial no tape el final de la pantalla */
+  /* Abajo queda lugar para que los botones de ayuda no tapen el final de la pantalla */
   .l-main {
     padding: var(--space-6) var(--space-6) calc(var(--hit-min) + var(--space-7));
   }
 
-  .l-tutorial {
+  .l-flotantes {
     right: var(--space-5);
     bottom: var(--space-5);
+    flex-direction: row;
+    align-items: center;
   }
 
-  .l-tutorial__boton {
+  .l-flotantes__boton {
     padding-inline: var(--space-3) var(--space-4);
   }
 
-  .l-tutorial__texto {
+  .l-flotantes__texto {
     display: inline;
+  }
+
+  /* El panel del MVP va a la derecha, a todo lo alto, y la app se corre para dejarle lugar */
+  .l-mvp-panel {
+    inset: 0 0 0 auto;
+    width: var(--panel-ancho);
+    height: 100dvh;
+    border-top: 0;
+    border-left: var(--border-width) solid var(--color-border);
+    border-radius: 0;
+    animation-name: m-panel-entrar;
+  }
+
+  .l-mvp-panel--saliendo {
+    animation-name: m-panel-salir;
+  }
+
+}
+
+/* Con espacio de sobra, la app se corre para que el panel del MVP no tape nada; más angosto, el panel va encima */
+@media (min-width: 1200px) {
+  .l-con-panel-mvp .l-app,
+  .l-con-panel-mvp .l-publico,
+  .l-con-panel-mvp .f-login {
+    margin-right: var(--panel-ancho);
+  }
+
+  .l-con-panel-mvp .l-flotantes {
+    right: calc(var(--panel-ancho) + var(--space-5));
   }
 }

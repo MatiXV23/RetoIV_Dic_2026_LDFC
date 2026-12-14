@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1256 972" width="1256" height="972" font-family="Montserrat, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<title>F-19. Consultar el estatuto y el reglamento</title>
+<style>
+  .carril { fill: #FFFFFF; stroke: #D6D9EA; stroke-width: 1.6; }
+  .carril-sis { fill: #EEF0FC; stroke: #B9BBD3; stroke-width: 1.6; }
+  .carril-etq { fill: #FF6600; font-size: 15px; font-weight: 700; letter-spacing: 0.12em; text-anchor: middle; }
+  .paso { fill: #FFFFFF; stroke: #B9BBD3; stroke-width: 1.6; }
+  .sistema { fill: #FFFFFF; stroke: #1717B0; stroke-width: 1.6; }
+  .sub { fill: #FFFFFF; stroke: #0B0B6E; stroke-width: 1.8; }
+  .fuera { fill: #FFF2E8; stroke-dasharray: 7 5; }
+  .decision { fill: #FFFFFF; stroke: #0B0B6E; stroke-width: 1.8; stroke-linejoin: round; }
+  .extremo { fill: #0B0B6E; }
+  .t { fill: #2B2D42; font-size: 15px; text-anchor: middle; }
+  .t-dec { fill: #0B0B6E; font-size: 14.5px; font-weight: 700; text-anchor: middle; }
+  .t-ext { fill: #FFFFFF; font-size: 15px; font-weight: 700; text-anchor: middle; }
+  .t-sub { fill: #0B0B6E; font-size: 15px; font-weight: 600; text-anchor: middle; }
+  .linea { fill: none; stroke: #4F5B73; stroke-width: 1.8; stroke-linejoin: round; }
+  .punteada { stroke-dasharray: 7 5; }
+  .etq { fill: #0B0B6E; font-size: 14px; font-weight: 700; }
+  .etq-fondo { fill: #FFFFFF; }
+  .titulo { fill: #0B0B6E; font-size: 24px; font-weight: 700; }
+  .id { fill: #FF6600; font-size: 13px; font-weight: 700; letter-spacing: 0.3em; }
+</style>
+<defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4F5B73"/></marker></defs>
+<rect width="1256" height="972" fill="#FFFFFF"/>
+<text class="id" x="24" y="38">F-19</text>
+<text class="titulo" x="24" y="70">Consultar el estatuto y el reglamento</text>
+<rect class="carril" x="24" y="92" width="600" height="856" rx="14"/>
+<text class="carril-etq" x="324" y="126">CUERPO NEUTRAL O DELEGADO</text>
+<rect class="carril-sis" x="632" y="92" width="600" height="856" rx="14"/>
+<text class="carril-etq" x="932" y="126">SISTEMA</text>
+<path class="linea" d="M324 236 L324 304" marker-end="url(#flecha)"/>
+<path class="linea" d="M324 388 L324 396 L782 396 L782 422" marker-end="url(#flecha)"/>
+<path class="linea" d="M782 534 L782 568" marker-end="url(#flecha)"/>
+<path class="linea" d="M900 478 L964 478" marker-end="url(#flecha)"/>
+<path class="linea" d="M782 652 L782 674 L324 674 L324 700" marker-end="url(#flecha)"/>
+<path class="linea" d="M324 784 L324 852" marker-end="url(#flecha)"/>
+<path class="linea" d="M1082 520 L1082 826 L324 826 L324 852" marker-end="url(#flecha)"/>
+<rect class="extremo" x="249" y="192" width="150" height="44" rx="22"/>
+<text class="t-ext" x="324" y="219">Inicio</text>
+<rect class="paso fuera" x="206" y="304" width="236" height="84" rx="8"/>
+<text class="t" x="324" y="351">Abre «Documentos»</text>
+<polygon class="decision fuera" points="782,422 900,478 782,534 664,478"/>
+<text class="t-dec" x="782" y="474">¿El PDF está</text>
+<text class="t-dec" x="782" y="493">cargado?</text>
+<rect class="sistema fuera" x="964" y="436" width="236" height="84" rx="8"/>
+<text class="t" x="1082" y="474">«Todavía no está</text>
+<text class="t" x="1082" y="493">disponible»</text>
+<rect class="sistema fuera" x="664" y="568" width="236" height="84" rx="8"/>
+<text class="t" x="782" y="606">Muestra estatuto y</text>
+<text class="t" x="782" y="625">reglamento con su vigencia</text>
+<rect class="paso fuera" x="206" y="700" width="236" height="84" rx="8"/>
+<text class="t" x="324" y="747">«Abrir PDF» o «Descargar»</text>
+<rect class="extremo" x="249" y="852" width="150" height="44" rx="22"/>
+<text class="t-ext" x="324" y="879">Fin</text>
+<text class="etq" x="790" y="552" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">Sí</text>
+<text class="etq" x="908" y="470" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">No</text>
+</svg>

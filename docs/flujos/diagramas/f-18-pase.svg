@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1264 1236" width="1264" height="1236" font-family="Montserrat, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<title>F-18. Registrar un pase</title>
+<style>
+  .carril { fill: #FFFFFF; stroke: #D6D9EA; stroke-width: 1.6; }
+  .carril-sis { fill: #EEF0FC; stroke: #B9BBD3; stroke-width: 1.6; }
+  .carril-etq { fill: #FF6600; font-size: 15px; font-weight: 700; letter-spacing: 0.12em; text-anchor: middle; }
+  .paso { fill: #FFFFFF; stroke: #B9BBD3; stroke-width: 1.6; }
+  .sistema { fill: #FFFFFF; stroke: #1717B0; stroke-width: 1.6; }
+  .sub { fill: #FFFFFF; stroke: #0B0B6E; stroke-width: 1.8; }
+  .fuera { fill: #FFF2E8; stroke-dasharray: 7 5; }
+  .decision { fill: #FFFFFF; stroke: #0B0B6E; stroke-width: 1.8; stroke-linejoin: round; }
+  .extremo { fill: #0B0B6E; }
+  .t { fill: #2B2D42; font-size: 15px; text-anchor: middle; }
+  .t-dec { fill: #0B0B6E; font-size: 14.5px; font-weight: 700; text-anchor: middle; }
+  .t-ext { fill: #FFFFFF; font-size: 15px; font-weight: 700; text-anchor: middle; }
+  .t-sub { fill: #0B0B6E; font-size: 15px; font-weight: 600; text-anchor: middle; }
+  .linea { fill: none; stroke: #4F5B73; stroke-width: 1.8; stroke-linejoin: round; }
+  .punteada { stroke-dasharray: 7 5; }
+  .etq { fill: #0B0B6E; font-size: 14px; font-weight: 700; }
+  .etq-fondo { fill: #FFFFFF; }
+  .titulo { fill: #0B0B6E; font-size: 24px; font-weight: 700; }
+  .id { fill: #FF6600; font-size: 13px; font-weight: 700; letter-spacing: 0.3em; }
+</style>
+<defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4F5B73"/></marker></defs>
+<rect width="1264" height="1236" fill="#FFFFFF"/>
+<text class="id" x="24" y="38">F-18</text>
+<text class="titulo" x="24" y="70">Registrar un pase</text>
+<rect class="carril" x="24" y="92" width="300" height="1120" rx="14"/>
+<text class="carril-etq" x="174" y="126">DELEGADO</text>
+<rect class="carril" x="332" y="92" width="300" height="1120" rx="14"/>
+<text class="carril-etq" x="482" y="126">CUERPO NEUTRAL</text>
+<rect class="carril-sis" x="640" y="92" width="600" height="1120" rx="14"/>
+<text class="carril-etq" x="940" y="126">SISTEMA</text>
+<path class="linea" d="M174 236 L174 304" marker-end="url(#flecha)"/>
+<path class="linea" d="M482 236 L482 304" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 388 L174 396 L790 396 L790 422" marker-end="url(#flecha)"/>
+<path class="linea" d="M482 388 L482 396 L790 396 L790 422" marker-end="url(#flecha)"/>
+<path class="linea" d="M908 478 L972 478" marker-end="url(#flecha)"/>
+<path class="linea" d="M1090 520 L1090 588" marker-end="url(#flecha)"/>
+<path class="linea" d="M790 534 L790 568" marker-end="url(#flecha)"/>
+<path class="linea" d="M790 652 L790 700" marker-end="url(#flecha)"/>
+<path class="linea" d="M790 784 L790 832" marker-end="url(#flecha)"/>
+<path class="linea" d="M790 916 L790 924 L482 924 L482 950" marker-end="url(#flecha)"/>
+<path class="linea" d="M482 1062 L482 1096" marker-end="url(#flecha)"/>
+<path class="linea" d="M364 1006 L174 1006 L174 1116" marker-end="url(#flecha)"/>
+<path class="linea" d="M364 1138 L249 1138" marker-end="url(#flecha)"/>
+<rect class="extremo" x="99" y="192" width="150" height="44" rx="22"/>
+<text class="t-ext" x="174" y="219">Inicio</text>
+<rect class="extremo" x="407" y="192" width="150" height="44" rx="22"/>
+<text class="t-ext" x="482" y="219">Inicio</text>
+<rect class="paso fuera" x="56" y="304" width="236" height="84" rx="8"/>
+<text class="t" x="174" y="342">«Solicitar pase»: a su</text>
+<text class="t" x="174" y="361">equipo, con fecha de hoy</text>
+<rect class="paso fuera" x="364" y="304" width="236" height="84" rx="8"/>
+<text class="t" x="482" y="342">«Registrar pase»: fecha,</text>
+<text class="t" x="482" y="361">jugador, destino y montos</text>
+<polygon class="decision fuera" points="790,422 908,478 790,534 672,478"/>
+<text class="t-dec" x="790" y="474">¿Se puede hacer</text>
+<text class="t-dec" x="790" y="493">el pase?</text>
+<rect class="sistema fuera" x="972" y="436" width="236" height="84" rx="8"/>
+<text class="t" x="1090" y="474">Muestra la regla que no</text>
+<text class="t" x="1090" y="493">cumple</text>
+<rect class="extremo" x="1015" y="588" width="150" height="44" rx="22"/>
+<text class="t-ext" x="1090" y="615">No hay pase</text>
+<rect class="sistema fuera" x="672" y="568" width="236" height="84" rx="8"/>
+<text class="t" x="790" y="606">Inscribe en el destino;</text>
+<text class="t" x="790" y="625">pide de nuevo la firma</text>
+<rect class="sub fuera" x="672" y="700" width="236" height="84" rx="4"/>
+<path class="sub" d="M684 700 V784 M896 700 V784"/>
+<text class="t-sub" x="790" y="747">S-04 Generar un cargo</text>
+<rect class="sistema fuera" x="672" y="832" width="236" height="84" rx="8"/>
+<text class="t" x="790" y="870">La inscripción de origen</text>
+<text class="t" x="790" y="889">queda «Baja por pase»</text>
+<polygon class="decision fuera" points="482,950 600,1006 482,1062 364,1006"/>
+<text class="t-dec" x="482" y="1002">¿Hay que</text>
+<text class="t-dec" x="482" y="1021">anularlo?</text>
+<rect class="sub fuera" x="364" y="1096" width="236" height="84" rx="4"/>
+<path class="sub" d="M376 1096 V1180 M588 1096 V1180"/>
+<text class="t-sub" x="482" y="1134">S-11 Anular un</text>
+<text class="t-sub" x="482" y="1153">registro</text>
+<rect class="extremo" x="99" y="1116" width="150" height="44" rx="22"/>
+<text class="t-ext" x="174" y="1143">Fin</text>
+<text class="etq" x="916" y="470" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">No</text>
+<text class="etq" x="798" y="552" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">Sí</text>
+<text class="etq" x="490" y="1080" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">Sí</text>
+<text class="etq" x="356" y="998" text-anchor="end" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">No</text>
+</svg>

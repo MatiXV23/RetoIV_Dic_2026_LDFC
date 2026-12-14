@@ -19,8 +19,9 @@ Menú implementado en la demo (acordado con la Liga el 04/12/2026):
 | Sanciones | Cuerpo neutral | Historial de solo consulta de todas las temporadas: cada sanción, el total por equipo y el total por jugador, con filtros. |
 | Temporada, Equipos y canchas, Usuarios | Cuerpo neutral | Temporada que se está viendo, con sus ruedas, fechas, partidos y parámetros. Alta, edición y baja de equipos (con sus multas y sanciones al cuerpo técnico). Cuentas. |
 | Documentos | Todos | Estatuto y reglamento en PDF, para ver y descargar. |
+| Noticias | Todos | Las mismas noticias del sitio público. El cuerpo neutral publica nuevas. No entran en el MVP. |
 | Sitio público: Partidos | Cualquiera, sin sesión | Próxima fecha, últimos resultados y todas las fechas por rueda. No abre el legajo. |
-| Sitio público: Noticias | Cualquiera, sin sesión | Noticias de ejemplo. No entran en el MVP. |
+| Sitio público: Noticias | Cualquiera, sin sesión | Las de ejemplo y las que publica el cuerpo neutral. No entran en el MVP. |
 
 Las sanciones de jugadores y el fallo del Tribunal se cargan en la ficha del jugador. Pases queda oculto por ahora.
 
@@ -114,15 +115,15 @@ La tabla sigue las [convenciones visuales de la Liga](../AGENTS.md#identidad-vis
 
 ## Flujos y respuesta de la interfaz
 
-Estas rutas describen la interacción en pantalla. El [catálogo de casos de uso](04-modelado-del-sistema.md#casos-de-uso) contiene los actores y pasos del proceso.
+Estas rutas resumen la interacción en pantalla. Cada flujo, con sus pasos, sus errores y su diagrama, está en [flujos de la app](flujos-de-la-app.md). El [catálogo de casos de uso](04-modelado-del-sistema.md#casos-de-uso) contiene los actores y pasos del proceso.
 
 | Tarea | Recorrido | Resultado y recuperación |
 | --- | --- | --- |
-| Inscribir y consultar | Jugadores → Inscribir jugador → estado en lista de buena fe. | Mostrar qué control falta y quién puede resolverlo. Conservar la carga al corregir un campo inválido o si falla el guardado. |
-| Cargar una planilla | Fixture → Legajo → Planilla de mi equipo. | Mantener visible la fecha del encuentro al seleccionar firmantes. Ordenar los avisos debajo de la selección. |
-| Registrar tarjetas y resultado | Fixture → Legajo → Formulario arbitral. | Confirmar el registro, señalar los cambios derivados y permitir volver al legajo. Si existe una discrepancia, indicar que debe revisarse antes de usar el resultado como oficial. |
-| Consultar deuda propia | Más → Deuda de mi equipo. | Mostrar cargos y pagos autorizados con su fecha. Usar un mensaje específico si falta información para calcular el saldo. |
-| Reprogramar | Fixture → Partido → Cambiar programación. | Mostrar la fecha anterior y la nueva, los datos que faltan y el resultado del guardado antes de volver al fixture. |
+| Inscribir y consultar ([F-03](flujos-de-la-app.md#f-03-inscribir-un-jugador)) | Mi equipo o Listas de buena fe → Inscribir jugador → estado en la lista de buena fe. | Mostrar qué control falta y quién puede resolverlo. Conservar la carga al corregir un campo inválido o si falla el guardado. |
+| Cargar una planilla ([F-08](flujos-de-la-app.md#f-08-cargar-la-planilla-de-jugadores)) | Inicio → partido (legajo) → Cargar planilla de jugadores. | Mantener visible la fecha del encuentro al seleccionar firmantes. Ordenar los avisos debajo de la selección. |
+| Registrar tarjetas y resultado ([F-09](flujos-de-la-app.md#f-09-cargar-el-formulario-arbitral)) | Inicio → partido (legajo) → Cargar formulario arbitral. | Confirmar el registro, señalar los cambios derivados y permitir volver al legajo. Si existe una discrepancia, indicar que debe revisarse antes de usar el resultado como oficial. |
+| Consultar deuda propia ([F-12](flujos-de-la-app.md#f-12-consultar-las-cuentas-del-equipo)) | Mi equipo → Cuentas del equipo. | Mostrar cargos y pagos autorizados con su fecha. Usar un mensaje específico si falta información para calcular el saldo. |
+| Reprogramar ([F-06](flujos-de-la-app.md#f-06-programar-o-suspender-un-partido)) | Inicio → tres puntos del partido → Programar. | Mostrar la fecha anterior y la nueva, los datos que faltan y el resultado del guardado antes de volver al fixture. |
 
 El estado vacío distingue ausencia de registros de un error de lectura. En un fallo de guardado se preserva lo ingresado y se ofrece reintentar. Al abrir una pantalla restringida se muestra el motivo permitido y un camino para volver. Los textos de confirmación nombran la acción completa.
 

@@ -237,6 +237,7 @@
  * @property {EventoPartido[]} eventos
  * @property {string} cargado_por
  * @property {string} cargado_el  ISO
+ * @property {Omit<FormularioArbitral, 'id' | 'versiones'>[]} [versiones]  las anteriores, si se corrigió (nada se borra)
  */
 
 /**
@@ -326,6 +327,20 @@
  * @property {Rol} rol
  * @property {string | null} cargo  presidente, tesorero… (solo cuerpo neutral)
  * @property {string | null} equipo_id  Equipo del delegado
+ */
+
+/**
+ * Noticia del sitio público. Fuera del MVP (PUB-03): la demo trae algunas de ejemplo y el cuerpo neutral puede publicar más.
+ * @typedef {Object} Noticia
+ * @property {string} id
+ * @property {string} fecha  `aaaa-mm-dd`, el día en que se publicó
+ * @property {string} categoria  una de `CATEGORIAS_NOTICIA` (core/domain/noticias.js)
+ * @property {string} titulo
+ * @property {string} resumen  la bajada que se ve en la lista
+ * @property {string[]} parrafos
+ * @property {{ src: string, alt: string }} [imagen]  opcional: solo las de ejemplo traen una ilustración
+ * @property {string | null} usuario_id  quién la publicó; null en las de ejemplo
+ * @property {boolean} [ejemplo]  viene con la demo, con texto inventado
  */
 
 /**

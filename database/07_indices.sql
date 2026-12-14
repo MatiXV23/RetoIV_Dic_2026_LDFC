@@ -1,0 +1,20 @@
+CREATE UNIQUE INDEX partido_cancha_horario_unico ON partido (cancha_id, dia, hora_inicio) WHERE estado <> 'suspendido';
+CREATE UNIQUE INDEX equipo_temporada_baja_vigente_unica ON equipo_temporada_baja (equipo_temporada_id) WHERE vigente;
+
+CREATE INDEX delegado_equipo_idx ON delegado (equipo_id);
+CREATE INDEX equipo_temporada_temporada_idx ON equipo_temporada (temporada_id);
+CREATE INDEX jugador_apellido_nombre_idx ON jugador (lower(apellido), lower(nombre));
+CREATE INDEX pase_destino_idx ON pase (equipo_temporada_destino_id);
+CREATE INDEX partido_fecha_idx ON partido (fecha_id);
+CREATE INDEX partido_local_idx ON partido (local_id);
+CREATE INDEX partido_visitante_idx ON partido (visitante_id);
+CREATE INDEX partido_dia_idx ON partido (dia);
+CREATE INDEX planilla_firma_inscripcion_idx ON planilla_firma (jugador_id, equipo_temporada_id);
+CREATE INDEX evento_partido_inscripcion_idx ON evento_partido (jugador_id, equipo_temporada_id);
+CREATE INDEX sancion_equipo_temporada_idx ON sancion (equipo_temporada_id);
+CREATE INDEX sancion_partido_idx ON sancion (partido_id);
+CREATE INDEX suspension_inscripcion_idx ON suspension (jugador_id, equipo_temporada_id);
+CREATE INDEX cargo_equipo_temporada_idx ON cargo (equipo_temporada_id);
+CREATE INDEX cargo_inscripcion_idx ON cargo (jugador_id, equipo_temporada_id);
+CREATE INDEX movimiento_cargo_idx ON movimiento (cargo_id);
+CREATE INDEX movimiento_fecha_idx ON movimiento (fecha);

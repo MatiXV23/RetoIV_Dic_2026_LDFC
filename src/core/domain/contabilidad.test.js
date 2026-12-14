@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { resumenMovimientos, validarCargo, validarMovimiento } from "./contabilidad.js";
+import { resumenMovimientos, resumenPorRubro, rubroDeCobro, validarCargo, validarMovimiento } from "./contabilidad.js";
 
 const cargo = { id: "c", unidad: "UYU", monto: 450, fecha: "2026-04-01", anulacion: null };
 const cotizaciones = [{ id: "um", unidad: "UM", vigente_desde: "2026-03-01", valor: 1800, cargada_por: "u" }];
@@ -52,4 +52,28 @@ test("un cargo a mano necesita equipo, concepto, unidad, monto positivo y fecha"
   assert.ok(validarCargo({ ...nuevo, unidad: "USD" }).some((e) => e.codigo === "unidad"));
   for (const monto of [0, -1, NaN]) assert.ok(validarCargo({ ...nuevo, monto }).some((e) => e.codigo === "monto"));
   assert.ok(validarCargo({ ...nuevo, fecha: "11/12/2026" }).some((e) => e.codigo === "fecha"));
+});
+
+test("el rubro de un cobro sale del origen del cargo", () => {
+  assert.equal(rubroDeCobro({ ...cargo, origen: "multa" }), "Multas");
+  assert.equal(rubroDeCobro({ ...cargo, origen: "inscripcion" }), "Inscripciones");
+  assert.equal(rubroDeCobro(null), "Otros cobros");
+});
+
+test("el resumen por rubro suma solo los asientos vigentes del período, de mayor a menor", () => {
+  const m = (tipo, rubro, monto, fecha, anulacion = null) => ({ tipo, rubro, monto, fecha, anulacion });
+  const r = resumenPorRubro(
+    [
+      m("ingreso", "Inscripciones", 450, "2026-04-02"),
+      m("ingreso", "Multas", 1800, "2026-05-10"),
+      m("ingreso", "Inscripciones", 450, "2026-05-11"),
+      m("ingreso", "Multas", 900, "2026-05-12", { motivo: "x" }),
+      m("egreso", "Arbitrajes", 2200, "2026-05-10"),
+      m("egreso", "Canchas", 1200, "2026-06-01"),
+    ],
+    { desde: "2026-04-01", hasta: "2026-05-31" },
+  );
+  assert.deepEqual(r.ingresos, [{ rubro: "Multas", total: 1800 }, { rubro: "Inscripciones", total: 900 }]);
+  assert.deepEqual(r.egresos, [{ rubro: "Arbitrajes", total: 2200 }]);
+  assert.equal(r.saldo, 500);
 });

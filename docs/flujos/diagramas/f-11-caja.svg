@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1556 1236" width="1556" height="1236" font-family="Montserrat, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<title>F-11. Llevar la caja</title>
+<style>
+  .carril { fill: #FFFFFF; stroke: #D6D9EA; stroke-width: 1.6; }
+  .carril-sis { fill: #EEF0FC; stroke: #B9BBD3; stroke-width: 1.6; }
+  .carril-etq { fill: #FF6600; font-size: 15px; font-weight: 700; letter-spacing: 0.12em; text-anchor: middle; }
+  .paso { fill: #FFFFFF; stroke: #B9BBD3; stroke-width: 1.6; }
+  .sistema { fill: #FFFFFF; stroke: #1717B0; stroke-width: 1.6; }
+  .sub { fill: #FFFFFF; stroke: #0B0B6E; stroke-width: 1.8; }
+  .fuera { fill: #FFF2E8; stroke-dasharray: 7 5; }
+  .decision { fill: #FFFFFF; stroke: #0B0B6E; stroke-width: 1.8; stroke-linejoin: round; }
+  .extremo { fill: #0B0B6E; }
+  .t { fill: #2B2D42; font-size: 15px; text-anchor: middle; }
+  .t-dec { fill: #0B0B6E; font-size: 14.5px; font-weight: 700; text-anchor: middle; }
+  .t-ext { fill: #FFFFFF; font-size: 15px; font-weight: 700; text-anchor: middle; }
+  .t-sub { fill: #0B0B6E; font-size: 15px; font-weight: 600; text-anchor: middle; }
+  .linea { fill: none; stroke: #4F5B73; stroke-width: 1.8; stroke-linejoin: round; }
+  .punteada { stroke-dasharray: 7 5; }
+  .etq { fill: #0B0B6E; font-size: 14px; font-weight: 700; }
+  .etq-fondo { fill: #FFFFFF; }
+  .titulo { fill: #0B0B6E; font-size: 24px; font-weight: 700; }
+  .id { fill: #FF6600; font-size: 13px; font-weight: 700; letter-spacing: 0.3em; }
+</style>
+<defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4F5B73"/></marker></defs>
+<rect width="1556" height="1236" fill="#FFFFFF"/>
+<text class="id" x="24" y="38">F-11</text>
+<text class="titulo" x="24" y="70">Llevar la caja</text>
+<rect class="carril" x="24" y="92" width="900" height="1120" rx="14"/>
+<text class="carril-etq" x="474" y="126">CUERPO NEUTRAL</text>
+<rect class="carril-sis" x="932" y="92" width="600" height="1120" rx="14"/>
+<text class="carril-etq" x="1232" y="126">SISTEMA</text>
+<path class="linea" d="M474 236 L474 304" marker-end="url(#flecha)"/>
+<path class="linea" d="M474 388 L474 422" marker-end="url(#flecha)"/>
+<path class="linea" d="M356 478 L174 478 L174 568" marker-end="url(#flecha)"/>
+<path class="linea" d="M474 534 L474 568" marker-end="url(#flecha)"/>
+<path class="linea" d="M592 478 L774 478 L774 568" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 652 L174 686" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 798 L174 832" marker-end="url(#flecha)"/>
+<path class="linea" d="M292 742 L964 742" marker-end="url(#flecha)"/>
+<path class="linea" d="M474 652 L474 674 L1082 674 L1082 700" marker-end="url(#flecha)"/>
+<path class="linea" d="M892 610 L1264 610" marker-end="url(#flecha)"/>
+<path class="linea" d="M292 874 L964 874" marker-end="url(#flecha)"/>
+<path class="linea" d="M1082 784 L1082 832" marker-end="url(#flecha)"/>
+<path class="linea" d="M1382 652 L1382 806 L1082 806 L1082 832" marker-end="url(#flecha)"/>
+<path class="linea" d="M1082 916 L1082 924 L474 924 L474 950" marker-end="url(#flecha)"/>
+<path class="linea" d="M592 1006 L656 1006" marker-end="url(#flecha)"/>
+<path class="linea" d="M474 1062 L474 1116" marker-end="url(#flecha)"/>
+<path class="linea" d="M774 1048 L774 1138 L549 1138" marker-end="url(#flecha)"/>
+<rect class="extremo" x="399" y="192" width="150" height="44" rx="22"/>
+<text class="t-ext" x="474" y="219">Inicio</text>
+<rect class="paso" x="356" y="304" width="236" height="84" rx="8"/>
+<text class="t" x="474" y="351">Abre «Pagos»</text>
+<polygon class="decision" points="474,422 592,478 474,534 356,478"/>
+<text class="t-dec" x="474" y="483">¿Qué registra?</text>
+<rect class="paso" x="56" y="568" width="236" height="84" rx="8"/>
+<text class="t" x="174" y="606">«Registrar cobro»: equipo</text>
+<text class="t" x="174" y="625">y «Qué paga»</text>
+<rect class="paso" x="356" y="568" width="236" height="84" rx="8"/>
+<text class="t" x="474" y="596">«Registrar pago»:</text>
+<text class="t" x="474" y="615">concepto, rubro, monto y</text>
+<text class="t" x="474" y="634">fecha</text>
+<rect class="paso" x="656" y="568" width="236" height="84" rx="8"/>
+<text class="t" x="774" y="606">«Nuevo cargo»: equipo,</text>
+<text class="t" x="774" y="625">concepto, unidad y monto</text>
+<polygon class="decision" points="174,686 292,742 174,798 56,742"/>
+<text class="t-dec" x="174" y="738">¿Paga algo que</text>
+<text class="t-dec" x="174" y="757">debe?</text>
+<rect class="sub" x="56" y="832" width="236" height="84" rx="4"/>
+<path class="sub" d="M68 832 V916 M280 832 V916"/>
+<text class="t-sub" x="174" y="879">S-10 Cobrar un cargo</text>
+<rect class="sistema" x="964" y="700" width="236" height="84" rx="8"/>
+<text class="t" x="1082" y="738">Guarda el movimiento con</text>
+<text class="t" x="1082" y="757">su rubro</text>
+<rect class="sub" x="1264" y="568" width="236" height="84" rx="4"/>
+<path class="sub" d="M1276 568 V652 M1488 568 V652"/>
+<text class="t-sub" x="1382" y="615">S-04 Generar un cargo</text>
+<rect class="sistema" x="964" y="832" width="236" height="84" rx="8"/>
+<text class="t" x="1082" y="870">Actualiza cobros, pagos,</text>
+<text class="t" x="1082" y="889">saldo y por cobrar</text>
+<polygon class="decision" points="474,950 592,1006 474,1062 356,1006"/>
+<text class="t-dec" x="474" y="1011">¿Se equivocó?</text>
+<rect class="sub" x="656" y="964" width="236" height="84" rx="4"/>
+<path class="sub" d="M668 964 V1048 M880 964 V1048"/>
+<text class="t-sub" x="774" y="1002">S-11 Anular un</text>
+<text class="t-sub" x="774" y="1021">registro</text>
+<rect class="extremo" x="399" y="1116" width="150" height="44" rx="22"/>
+<text class="t-ext" x="474" y="1143">Fin</text>
+<text class="etq" x="348" y="470" text-anchor="end" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">Cobro</text>
+<text class="etq" x="482" y="552" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">Pago</text>
+<text class="etq" x="600" y="470" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">Cargo</text>
+<text class="etq" x="182" y="816" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">Sí</text>
+<text class="etq" x="300" y="734" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">No</text>
+<text class="etq" x="600" y="998" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">Sí</text>
+<text class="etq" x="482" y="1080" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">No</text>
+</svg>
