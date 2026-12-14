@@ -30,6 +30,7 @@ import { campo } from "../../shared/ui/campo.js";
 import { chips, marcarChip } from "../../shared/ui/chips.js";
 import { abrirDialogo, confirmar } from "../../shared/ui/dialogo.js";
 import { escudo } from "../../shared/ui/escudo.js";
+import { icono } from "../../shared/ui/icono.js";
 import { estado as estadoUi } from "../../shared/ui/estado.js";
 import { conectarInputCedula, inputCedula } from "../../shared/ui/input-cedula.js";
 import { inputMonto } from "../../shared/ui/input-monto.js";
@@ -166,7 +167,14 @@ export async function render(contenedor, _params) {
     });
 
     const todosPueden = (/** @type {string} */ accion) => elegidos.every((e) => puede(usuario, accion, { equipo_id: e.equipo_id }));
+    // Lo que debe hoy el equipo del delegado, sumando la deuda del equipo y la de sus jugadores (PAG-06).
+    const esMiEquipo = !esRivales && !!et && et.equipo_id === miEquipo;
+    const cargosDelEquipo = esMiEquipo && et ? [...(ctx.cargosPorEquipo.get(et.id) ?? []), ...filas.flatMap((f) => ctx.cargosPorInscripcion.get(f.ins.id) ?? [])] : [];
+    const deudaEquipo = esMiEquipo
+      ? deudaTotal(cargosDelEquipo, cargosDelEquipo.flatMap((c) => ctx.movimientosPorCargo.get(c.id) ?? []), hoy, ctx.cotizaciones)
+      : null;
     return {
+      deudaEquipo,
       et,
       fecha,
       esProximo: !!proximo,
@@ -186,7 +194,7 @@ export async function render(contenedor, _params) {
   // ---------- Pintado ----------
 
   function pintarPantalla() {
-    const { et, fecha, esProximo, rival, filas, verDatos, puedeInscribir, puedeDescargar, puedeValidarLista: puedeValidar } = datos;
+    const { et, fecha, esProximo, rival, filas, verDatos, puedeInscribir, puedeDescargar, puedeValidarLista: puedeValidar, deudaEquipo } = datos;
     const activos = filas.filter((f) => !f.deBaja);
     const pendientes = documentosParaValidar(filas.map((f) => f.ins), hoy);
     const listaValidada = activos.length > 0 && activos.every((f) => !f.faltan.length);
@@ -235,6 +243,17 @@ export async function render(contenedor, _params) {
                 })}
               </div>
             </div>`
+          : ""}
+
+        ${deudaEquipo !== null && puede(usuario, "ver:cuentas")
+          ? html`<a class="f-lista-buena-fe__cuentas" href="${enlace("cuentas")}">
+              ${icono("dinero", { tamano: "lg" })}
+              <span class="f-lista-buena-fe__cuentas-texto">
+                <strong>Cuentas del equipo</strong>
+                <span>${deudaEquipo > 0 ? `Debe ${formatearMonto(deudaEquipo)} hoy` : "No debe nada"} · lo pagado y los gastos de la liga</span>
+              </span>
+              ${icono("derecha")}
+            </a>`
           : ""}
 
         ${verDatos && et

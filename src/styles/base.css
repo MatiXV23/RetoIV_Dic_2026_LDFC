@@ -52,8 +52,10 @@ h4 {
   text-wrap: balance;
 }
 
+/* El título de cada pantalla, en el azul marino de los documentos (uso mínimo: solo títulos) */
 h1 {
   font-size: var(--text-2xl);
+  color: var(--color-brand-2);
 }
 
 h2 {

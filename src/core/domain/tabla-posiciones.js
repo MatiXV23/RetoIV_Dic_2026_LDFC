@@ -95,3 +95,23 @@ export function calcularGoleadores(eventos) {
   }
   return [...porJugador.values()].sort((a, b) => b.goles - a.goles || a.jugador_id.localeCompare(b.jugador_id));
 }
+
+/**
+ * Tarjetas de cada equipo (fair play, TAB-04), a partir de los eventos de los formularios arbitrales.
+ * TODO(C-27): el reglamento no define un puntaje de fair play; el orden es provisorio: menos rojas y, después, menos
+ * amarillas.
+ * @param {string[]} equiposTemporadaIds  los que aparecen aunque no tengan tarjetas
+ * @param {EventoPartido[]} eventos
+ * @returns {{ equipo_temporada_id: string, amarillas: number, rojas: number }[]}
+ */
+export function calcularFairPlay(equiposTemporadaIds, eventos) {
+  const porEquipo = new Map(equiposTemporadaIds.map((id) => [id, { equipo_temporada_id: id, amarillas: 0, rojas: 0 }]));
+  for (const e of eventos) {
+    if (e.tipo !== "amarilla" && e.tipo !== "roja") continue;
+    const fila = porEquipo.get(e.equipo_temporada_id) ?? { equipo_temporada_id: e.equipo_temporada_id, amarillas: 0, rojas: 0 };
+    if (e.tipo === "amarilla") fila.amarillas++;
+    else fila.rojas++;
+    porEquipo.set(e.equipo_temporada_id, fila);
+  }
+  return [...porEquipo.values()].sort((a, b) => a.rojas - b.rojas || a.amarillas - b.amarillas || a.equipo_temporada_id.localeCompare(b.equipo_temporada_id));
+}

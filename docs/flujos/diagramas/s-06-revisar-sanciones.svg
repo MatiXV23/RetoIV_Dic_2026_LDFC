@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1256 1500" width="1256" height="1500" font-family="Montserrat, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<title>S-06. Revisar las sanciones sugeridas</title>
+<style>
+  .carril { fill: #FFFFFF; stroke: #D6D9EA; stroke-width: 1.6; }
+  .carril-sis { fill: #EEF0FC; stroke: #B9BBD3; stroke-width: 1.6; }
+  .carril-etq { fill: #FF6600; font-size: 15px; font-weight: 700; letter-spacing: 0.12em; text-anchor: middle; }
+  .paso { fill: #FFFFFF; stroke: #B9BBD3; stroke-width: 1.6; }
+  .sistema { fill: #FFFFFF; stroke: #1717B0; stroke-width: 1.6; }
+  .sub { fill: #FFFFFF; stroke: #0B0B6E; stroke-width: 1.8; }
+  .fuera { fill: #FFF2E8; stroke-dasharray: 7 5; }
+  .decision { fill: #FFFFFF; stroke: #0B0B6E; stroke-width: 1.8; stroke-linejoin: round; }
+  .extremo { fill: #0B0B6E; }
+  .t { fill: #2B2D42; font-size: 15px; text-anchor: middle; }
+  .t-dec { fill: #0B0B6E; font-size: 14.5px; font-weight: 700; text-anchor: middle; }
+  .t-ext { fill: #FFFFFF; font-size: 15px; font-weight: 700; text-anchor: middle; }
+  .t-sub { fill: #0B0B6E; font-size: 15px; font-weight: 600; text-anchor: middle; }
+  .linea { fill: none; stroke: #4F5B73; stroke-width: 1.8; stroke-linejoin: round; }
+  .punteada { stroke-dasharray: 7 5; }
+  .etq { fill: #0B0B6E; font-size: 14px; font-weight: 700; }
+  .etq-fondo { fill: #FFFFFF; }
+  .titulo { fill: #0B0B6E; font-size: 24px; font-weight: 700; }
+  .id { fill: #FF6600; font-size: 13px; font-weight: 700; letter-spacing: 0.3em; }
+</style>
+<defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4F5B73"/></marker></defs>
+<rect width="1256" height="1500" fill="#FFFFFF"/>
+<text class="id" x="24" y="38">S-06</text>
+<text class="titulo" x="24" y="70">Revisar las sanciones sugeridas</text>
+<rect class="carril" x="24" y="92" width="600" height="1384" rx="14"/>
+<text class="carril-etq" x="324" y="126">CUERPO NEUTRAL</text>
+<rect class="carril-sis" x="632" y="92" width="600" height="1384" rx="14"/>
+<text class="carril-etq" x="932" y="126">SISTEMA</text>
+<path class="linea" d="M782 236 L782 304" marker-end="url(#flecha)"/>
+<path class="linea" d="M782 388 L782 436" marker-end="url(#flecha)"/>
+<path class="linea" d="M782 520 L782 542 L174 542 L174 568" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 652 L174 686" marker-end="url(#flecha)"/>
+<path class="linea" d="M292 742 L356 742" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 798 L174 818" marker-end="url(#flecha)"/>
+<path class="linea" d="M292 874 L356 874" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 930 L174 964" marker-end="url(#flecha)"/>
+<path class="linea" d="M474 916 L474 1006 L292 1006" marker-end="url(#flecha)"/>
+<path class="linea" d="M592 742 L614 742 L614 1006 L292 1006" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 1048 L174 1056 L782 1056 L782 1082" marker-end="url(#flecha)"/>
+<path class="linea" d="M900 1138 L964 1138" marker-end="url(#flecha)"/>
+<path class="linea" d="M1082 1096 L1082 874 L592 874" marker-end="url(#flecha)"/>
+<path class="linea" d="M782 1194 L782 1228" marker-end="url(#flecha)"/>
+<path class="linea" d="M782 1312 L782 1380" marker-end="url(#flecha)"/>
+<rect class="extremo" x="707" y="192" width="150" height="44" rx="22"/>
+<text class="t-ext" x="782" y="219">Formulario</text>
+<rect class="sistema" x="664" y="304" width="236" height="84" rx="8"/>
+<text class="t" x="782" y="342">Cuenta las tarjetas de la</text>
+<text class="t" x="782" y="361">competencia</text>
+<rect class="sistema" x="664" y="436" width="236" height="84" rx="8"/>
+<text class="t" x="782" y="474">Propone: roja, 5 amarillas</text>
+<text class="t" x="782" y="493">o 5 expulsados</text>
+<rect class="paso" x="56" y="568" width="236" height="84" rx="8"/>
+<text class="t" x="174" y="606">Ve «Revisá las sanciones»,</text>
+<text class="t" x="174" y="625">todas tildadas</text>
+<polygon class="decision" points="174,686 292,742 174,798 56,742"/>
+<text class="t-dec" x="174" y="747">¿Cada sanción va?</text>
+<rect class="paso" x="356" y="700" width="236" height="84" rx="8"/>
+<text class="t" x="474" y="747">La destilda: se descarta</text>
+<polygon class="decision" points="174,818 292,874 174,930 56,874"/>
+<text class="t-dec" x="174" y="870">¿Cambia fechas o</text>
+<text class="t-dec" x="174" y="889">monto?</text>
+<rect class="paso" x="356" y="832" width="236" height="84" rx="8"/>
+<text class="t" x="474" y="870">Edita las fechas o el</text>
+<text class="t" x="474" y="889">monto</text>
+<rect class="paso" x="56" y="964" width="236" height="84" rx="8"/>
+<text class="t" x="174" y="1011">Toca «Guardar formulario»</text>
+<polygon class="decision" points="782,1082 900,1138 782,1194 664,1138"/>
+<text class="t-dec" x="782" y="1134">¿Fechas y montos</text>
+<text class="t-dec" x="782" y="1153">válidos?</text>
+<rect class="sistema" x="964" y="1096" width="236" height="84" rx="8"/>
+<text class="t" x="1082" y="1134">Pide revisar las fechas o</text>
+<text class="t" x="1082" y="1153">los montos</text>
+<rect class="sistema" x="664" y="1228" width="236" height="84" rx="8"/>
+<text class="t" x="782" y="1266">Crea las tildadas; cada</text>
+<text class="t" x="782" y="1285">multa genera su cargo</text>
+<rect class="extremo" x="707" y="1380" width="150" height="44" rx="22"/>
+<text class="t-ext" x="782" y="1407">Fin</text>
+<text class="etq" x="300" y="734" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">No</text>
+<text class="etq" x="182" y="816" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">Sí</text>
+<text class="etq" x="300" y="866" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">Sí</text>
+<text class="etq" x="182" y="948" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">No</text>
+<text class="etq" x="908" y="1130" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">No</text>
+<text class="etq" x="790" y="1212" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">Sí</text>
+</svg>

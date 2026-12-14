@@ -10,6 +10,7 @@
 | [Historias de usuario](historias-de-usuario.md) | Complementa la etapa 03: historias por grupo, con prioridad, si entran en el MVP y su estado en la demo. | Propuesta para revisar con la Liga |
 | [04. Modelado del sistema](04-modelado-del-sistema.md) | [Flujo de datos](04-modelado-del-sistema.md#dfd-de-nivel-1), [casos de uso](04-modelado-del-sistema.md#diagrama-de-casos-de-uso), entidades, secuencia y [estados](04-modelado-del-sistema.md#estado-de-una-suspensión-deportiva). | Modelo conceptual |
 | [05. Diseño funcional](05-diseno-funcional.md) | Navegación, flujos y bocetos para celular y escritorio. | Bocetos para revisión |
+| [Flujos de la app](flujos-de-la-app.md) | Complementa la etapa 05: los flujos principales y los subflujos de la demo, con un diagrama de flujo cada uno. | Describe la demo actual |
 | [06. Validación con el cliente](06-validacion-con-el-cliente.md) | Guion, casos, registro de correcciones y acta de alcance. | Aprobación pendiente |
 | [07. Diseño técnico y arquitectura](07-diseno-tecnico-y-arquitectura.md) | Arquitectura de la demo, decisiones de producto, ejecución y migración. | Diseño técnico |
 

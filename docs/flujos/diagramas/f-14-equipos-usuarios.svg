@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1556 1368" width="1556" height="1368" font-family="Montserrat, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<title>F-14. Gestionar equipos, canchas y usuarios</title>
+<style>
+  .carril { fill: #FFFFFF; stroke: #D6D9EA; stroke-width: 1.6; }
+  .carril-sis { fill: #EEF0FC; stroke: #B9BBD3; stroke-width: 1.6; }
+  .carril-etq { fill: #FF6600; font-size: 15px; font-weight: 700; letter-spacing: 0.12em; text-anchor: middle; }
+  .paso { fill: #FFFFFF; stroke: #B9BBD3; stroke-width: 1.6; }
+  .sistema { fill: #FFFFFF; stroke: #1717B0; stroke-width: 1.6; }
+  .sub { fill: #FFFFFF; stroke: #0B0B6E; stroke-width: 1.8; }
+  .fuera { fill: #FFF2E8; stroke-dasharray: 7 5; }
+  .decision { fill: #FFFFFF; stroke: #0B0B6E; stroke-width: 1.8; stroke-linejoin: round; }
+  .extremo { fill: #0B0B6E; }
+  .t { fill: #2B2D42; font-size: 15px; text-anchor: middle; }
+  .t-dec { fill: #0B0B6E; font-size: 14.5px; font-weight: 700; text-anchor: middle; }
+  .t-ext { fill: #FFFFFF; font-size: 15px; font-weight: 700; text-anchor: middle; }
+  .t-sub { fill: #0B0B6E; font-size: 15px; font-weight: 600; text-anchor: middle; }
+  .linea { fill: none; stroke: #4F5B73; stroke-width: 1.8; stroke-linejoin: round; }
+  .punteada { stroke-dasharray: 7 5; }
+  .etq { fill: #0B0B6E; font-size: 14px; font-weight: 700; }
+  .etq-fondo { fill: #FFFFFF; }
+  .titulo { fill: #0B0B6E; font-size: 24px; font-weight: 700; }
+  .id { fill: #FF6600; font-size: 13px; font-weight: 700; letter-spacing: 0.3em; }
+</style>
+<defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4F5B73"/></marker></defs>
+<rect width="1556" height="1368" fill="#FFFFFF"/>
+<text class="id" x="24" y="38">F-14</text>
+<text class="titulo" x="24" y="70">Gestionar equipos, canchas y usuarios</text>
+<rect class="carril" x="24" y="92" width="900" height="1252" rx="14"/>
+<text class="carril-etq" x="474" y="126">CUERPO NEUTRAL</text>
+<rect class="carril-sis" x="932" y="92" width="600" height="1252" rx="14"/>
+<text class="carril-etq" x="1232" y="126">SISTEMA</text>
+<path class="linea" d="M474 236 L474 290" marker-end="url(#flecha)"/>
+<path class="linea" d="M356 346 L174 346 L174 436" marker-end="url(#flecha)"/>
+<path class="linea" d="M474 402 L474 436" marker-end="url(#flecha)"/>
+<path class="linea" d="M592 346 L774 346 L774 436" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 520 L174 528 L1082 528 L1082 554" marker-end="url(#flecha)"/>
+<path class="linea" d="M474 520 L474 528 L1082 528 L1082 554" marker-end="url(#flecha)"/>
+<path class="linea" d="M774 520 L774 528 L1082 528 L1082 554" marker-end="url(#flecha)"/>
+<path class="linea" d="M1200 610 L1264 610" marker-end="url(#flecha)"/>
+<path class="linea" d="M1382 568 L1382 264 L474 264 L474 290" marker-end="url(#flecha)"/>
+<path class="linea" d="M1082 666 L1082 700" marker-end="url(#flecha)"/>
+<path class="linea" d="M1082 784 L1082 792 L174 792 L174 818" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 930 L174 964" marker-end="url(#flecha)"/>
+<path class="linea" d="M56 874 L34 874 L34 1270 L99 1270" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 1048 L174 1070 L1082 1070 L1082 1096" marker-end="url(#flecha)"/>
+<path class="linea" d="M1082 1180 L1082 1270 L249 1270" marker-end="url(#flecha)"/>
+<rect class="extremo" x="399" y="192" width="150" height="44" rx="22"/>
+<text class="t-ext" x="474" y="219">Inicio</text>
+<polygon class="decision" points="474,290 592,346 474,402 356,346"/>
+<text class="t-dec" x="474" y="351">¿Qué gestiona?</text>
+<rect class="paso" x="56" y="436" width="236" height="84" rx="8"/>
+<text class="t" x="174" y="474">«Agregar equipo»: nuevo o</text>
+<text class="t" x="174" y="493">de otra temporada</text>
+<rect class="paso" x="356" y="436" width="236" height="84" rx="8"/>
+<text class="t" x="474" y="474">«Agregar cancha» o</text>
+<text class="t" x="474" y="493">«Renombrar»</text>
+<rect class="paso" x="656" y="436" width="236" height="84" rx="8"/>
+<text class="t" x="774" y="474">«Crear usuario»: nombre,</text>
+<text class="t" x="774" y="493">rol y equipo o cargo</text>
+<polygon class="decision" points="1082,554 1200,610 1082,666 964,610"/>
+<text class="t-dec" x="1082" y="606">¿Falta o se</text>
+<text class="t-dec" x="1082" y="625">repite algo?</text>
+<rect class="sistema" x="1264" y="568" width="236" height="84" rx="8"/>
+<text class="t" x="1382" y="606">«Ya hay un equipo que se</text>
+<text class="t" x="1382" y="625">llama…»</text>
+<rect class="sistema" x="964" y="700" width="236" height="84" rx="8"/>
+<text class="t" x="1082" y="738">Guarda y avisa lo que</text>
+<text class="t" x="1082" y="757">agregó</text>
+<polygon class="decision" points="174,818 292,874 174,930 56,874"/>
+<text class="t-dec" x="174" y="870">¿Da de baja un</text>
+<text class="t-dec" x="174" y="889">equipo?</text>
+<rect class="paso" x="56" y="964" width="236" height="84" rx="8"/>
+<text class="t" x="174" y="1002">Tres puntos → «Dar de</text>
+<text class="t" x="174" y="1021">baja» con motivo</text>
+<rect class="sistema" x="964" y="1096" width="236" height="84" rx="8"/>
+<text class="t" x="1082" y="1124">No inscribe ni recibe</text>
+<text class="t" x="1082" y="1143">pases; conserva su</text>
+<text class="t" x="1082" y="1162">historia</text>
+<rect class="extremo" x="99" y="1248" width="150" height="44" rx="22"/>
+<text class="t-ext" x="174" y="1275">Fin</text>
+<text class="etq" x="348" y="338" text-anchor="end" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">Equipos</text>
+<text class="etq" x="482" y="420" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">Canchas</text>
+<text class="etq" x="600" y="338" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">Usuarios</text>
+<text class="etq" x="1208" y="602" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">Sí</text>
+<text class="etq" x="1090" y="684" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">No</text>
+<text class="etq" x="182" y="948" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">Sí</text>
+<text class="etq" x="48" y="866" text-anchor="end" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">No</text>
+</svg>

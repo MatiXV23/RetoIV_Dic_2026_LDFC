@@ -1,6 +1,6 @@
 /** Repositorio de contabilidad: cargos (lo que se debe) y movimientos (ingresos y egresos). */
 
-import { validarCargo, validarMovimiento } from "../domain/contabilidad.js";
+import { resumenPorRubro, rubroDeCobro, validarCargo, validarMovimiento } from "../domain/contabilidad.js";
 import { validarCotizacion } from "../domain/cotizaciones.js";
 import { aplicarPago, montoRestante, saldoCargo } from "../domain/deuda.js";
 import { actualizar, anular, crear, listar, obtener } from "./almacen.js";
@@ -99,7 +99,8 @@ export async function registrarMovimiento(movimiento) {
 
   const pago = aplicarPago(cargo, movimiento.monto, saldoCargo(cargo, movimientos, "9999-12-31"), cotizaciones, movimiento.fecha);
   if (!pago) throw new Error("No hay cotización para la fecha del pago.");
-  const creado = await crear("movimientos", { ...movimiento, ...pago, anulacion: null });
+  // El rubro de un cobro sale de lo que cancela (inscripción, pase, multa…).
+  const creado = await crear("movimientos", { ...movimiento, rubro: rubroDeCobro(cargo), ...pago, anulacion: null });
   await actualizarRestante(cargo.id);
   return creado;
 }
@@ -124,4 +125,25 @@ export async function anularMovimiento(id, anulacion) {
  */
 export function anularCargo(id, anulacion) {
   return anular("cargos", id, anulacion);
+}
+
+/**
+ * Lo que ve el delegado de la caja de la liga: totales por rubro en un período, sin el detalle de cada asiento ni qué
+ * equipo pagó cada cosa (PAG-07). TODO(C-21): falta que la Liga confirme el nivel de detalle.
+ * @param {{ desde: string, hasta: string }} periodo
+ */
+export async function resumenDeLaLiga(periodo) {
+  return resumenPorRubro(await listar("movimientos"), periodo);
+}
+
+/**
+ * Los cobros de los cargos de un equipo (y de sus jugadores), para que el delegado vea lo que ya pagó (PAG-06).
+ * @param {string} equipoTemporadaId
+ * @returns {Promise<{ cargos: Cargo[], pagos: Movimiento[] }>}
+ */
+export async function cuentasDeEquipo(equipoTemporadaId) {
+  const cargos = await cargosDeEquipo(equipoTemporadaId);
+  const ids = new Set(cargos.map((c) => c.id));
+  const pagos = (await listar("movimientos")).filter((m) => m.cargo_id && ids.has(m.cargo_id));
+  return { cargos, pagos };
 }

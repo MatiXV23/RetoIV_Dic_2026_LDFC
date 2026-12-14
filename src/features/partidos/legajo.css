@@ -131,6 +131,11 @@
   color: var(--color-text-muted);
 }
 
+.f-partidos__acciones-formulario {
+  display: flex;
+  justify-content: flex-end;
+}
+
 .f-partidos__sin-datos {
   color: var(--color-text-muted);
 }

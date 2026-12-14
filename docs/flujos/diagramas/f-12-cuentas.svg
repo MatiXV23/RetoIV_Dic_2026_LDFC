@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1256 1104" width="1256" height="1104" font-family="Montserrat, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<title>F-12. Consultar las cuentas del equipo</title>
+<style>
+  .carril { fill: #FFFFFF; stroke: #D6D9EA; stroke-width: 1.6; }
+  .carril-sis { fill: #EEF0FC; stroke: #B9BBD3; stroke-width: 1.6; }
+  .carril-etq { fill: #FF6600; font-size: 15px; font-weight: 700; letter-spacing: 0.12em; text-anchor: middle; }
+  .paso { fill: #FFFFFF; stroke: #B9BBD3; stroke-width: 1.6; }
+  .sistema { fill: #FFFFFF; stroke: #1717B0; stroke-width: 1.6; }
+  .sub { fill: #FFFFFF; stroke: #0B0B6E; stroke-width: 1.8; }
+  .fuera { fill: #FFF2E8; stroke-dasharray: 7 5; }
+  .decision { fill: #FFFFFF; stroke: #0B0B6E; stroke-width: 1.8; stroke-linejoin: round; }
+  .extremo { fill: #0B0B6E; }
+  .t { fill: #2B2D42; font-size: 15px; text-anchor: middle; }
+  .t-dec { fill: #0B0B6E; font-size: 14.5px; font-weight: 700; text-anchor: middle; }
+  .t-ext { fill: #FFFFFF; font-size: 15px; font-weight: 700; text-anchor: middle; }
+  .t-sub { fill: #0B0B6E; font-size: 15px; font-weight: 600; text-anchor: middle; }
+  .linea { fill: none; stroke: #4F5B73; stroke-width: 1.8; stroke-linejoin: round; }
+  .punteada { stroke-dasharray: 7 5; }
+  .etq { fill: #0B0B6E; font-size: 14px; font-weight: 700; }
+  .etq-fondo { fill: #FFFFFF; }
+  .titulo { fill: #0B0B6E; font-size: 24px; font-weight: 700; }
+  .id { fill: #FF6600; font-size: 13px; font-weight: 700; letter-spacing: 0.3em; }
+</style>
+<defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4F5B73"/></marker></defs>
+<rect width="1256" height="1104" fill="#FFFFFF"/>
+<text class="id" x="24" y="38">F-12</text>
+<text class="titulo" x="24" y="70">Consultar las cuentas del equipo</text>
+<rect class="carril" x="24" y="92" width="600" height="988" rx="14"/>
+<text class="carril-etq" x="324" y="126">DELEGADO</text>
+<rect class="carril-sis" x="632" y="92" width="600" height="988" rx="14"/>
+<text class="carril-etq" x="932" y="126">SISTEMA</text>
+<path class="linea" d="M174 236 L174 304" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 388 L174 396 L782 396 L782 422" marker-end="url(#flecha)"/>
+<path class="linea" d="M782 534 L782 568" marker-end="url(#flecha)"/>
+<path class="linea" d="M900 478 L964 478" marker-end="url(#flecha)"/>
+<path class="linea" d="M782 652 L782 660 L174 660 L174 686" marker-end="url(#flecha)"/>
+<path class="linea" d="M1082 520 L1082 660 L174 660 L174 686" marker-end="url(#flecha)"/>
+<path class="linea" d="M292 742 L356 742" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 798 L174 984" marker-end="url(#flecha)"/>
+<path class="linea" d="M474 784 L474 806 L782 806 L782 832" marker-end="url(#flecha)"/>
+<path class="linea" d="M782 916 L782 958 L174 958 L174 984" marker-end="url(#flecha)"/>
+<rect class="extremo" x="99" y="192" width="150" height="44" rx="22"/>
+<text class="t-ext" x="174" y="219">Inicio</text>
+<rect class="paso" x="56" y="304" width="236" height="84" rx="8"/>
+<text class="t" x="174" y="342">«Mi equipo» → «Cuentas del</text>
+<text class="t" x="174" y="361">equipo»</text>
+<polygon class="decision" points="782,422 900,478 782,534 664,478"/>
+<text class="t-dec" x="782" y="474">¿El equipo debe</text>
+<text class="t-dec" x="782" y="493">algo?</text>
+<rect class="sistema" x="964" y="436" width="236" height="84" rx="8"/>
+<text class="t" x="1082" y="483">«Tu equipo no debe nada»</text>
+<rect class="sistema" x="664" y="568" width="236" height="84" rx="8"/>
+<text class="t" x="782" y="596">Debe hoy, ya pagó y</text>
+<text class="t" x="782" y="615">pendientes: cuenta para la</text>
+<text class="t" x="782" y="634">habilitación</text>
+<polygon class="decision" points="174,686 292,742 174,798 56,742"/>
+<text class="t-dec" x="174" y="738">¿Mira la caja de</text>
+<text class="t-dec" x="174" y="757">la liga?</text>
+<rect class="paso" x="356" y="700" width="236" height="84" rx="8"/>
+<text class="t" x="474" y="738">«La liga»: elige el</text>
+<text class="t" x="474" y="757">período</text>
+<rect class="sistema" x="664" y="832" width="236" height="84" rx="8"/>
+<text class="t" x="782" y="870">Totales por rubro, sin el</text>
+<text class="t" x="782" y="889">detalle de cada equipo</text>
+<rect class="extremo" x="99" y="984" width="150" height="44" rx="22"/>
+<text class="t-ext" x="174" y="1011">Fin</text>
+<text class="etq" x="790" y="552" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">Sí</text>
+<text class="etq" x="908" y="470" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">No</text>
+<text class="etq" x="300" y="734" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">Sí</text>
+<text class="etq" x="182" y="816" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">No</text>
+</svg>

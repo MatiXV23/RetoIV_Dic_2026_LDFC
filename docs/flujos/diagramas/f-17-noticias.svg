@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1256 1368" width="1256" height="1368" font-family="Montserrat, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<title>F-17. Leer y publicar noticias</title>
+<style>
+  .carril { fill: #FFFFFF; stroke: #D6D9EA; stroke-width: 1.6; }
+  .carril-sis { fill: #EEF0FC; stroke: #B9BBD3; stroke-width: 1.6; }
+  .carril-etq { fill: #FF6600; font-size: 15px; font-weight: 700; letter-spacing: 0.12em; text-anchor: middle; }
+  .paso { fill: #FFFFFF; stroke: #B9BBD3; stroke-width: 1.6; }
+  .sistema { fill: #FFFFFF; stroke: #1717B0; stroke-width: 1.6; }
+  .sub { fill: #FFFFFF; stroke: #0B0B6E; stroke-width: 1.8; }
+  .fuera { fill: #FFF2E8; stroke-dasharray: 7 5; }
+  .decision { fill: #FFFFFF; stroke: #0B0B6E; stroke-width: 1.8; stroke-linejoin: round; }
+  .extremo { fill: #0B0B6E; }
+  .t { fill: #2B2D42; font-size: 15px; text-anchor: middle; }
+  .t-dec { fill: #0B0B6E; font-size: 14.5px; font-weight: 700; text-anchor: middle; }
+  .t-ext { fill: #FFFFFF; font-size: 15px; font-weight: 700; text-anchor: middle; }
+  .t-sub { fill: #0B0B6E; font-size: 15px; font-weight: 600; text-anchor: middle; }
+  .linea { fill: none; stroke: #4F5B73; stroke-width: 1.8; stroke-linejoin: round; }
+  .punteada { stroke-dasharray: 7 5; }
+  .etq { fill: #0B0B6E; font-size: 14px; font-weight: 700; }
+  .etq-fondo { fill: #FFFFFF; }
+  .titulo { fill: #0B0B6E; font-size: 24px; font-weight: 700; }
+  .id { fill: #FF6600; font-size: 13px; font-weight: 700; letter-spacing: 0.3em; }
+</style>
+<defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4F5B73"/></marker></defs>
+<rect width="1256" height="1368" fill="#FFFFFF"/>
+<text class="id" x="24" y="38">F-17</text>
+<text class="titulo" x="24" y="70">Leer y publicar noticias</text>
+<rect class="carril" x="24" y="92" width="600" height="1252" rx="14"/>
+<text class="carril-etq" x="324" y="126">CUALQUIERA</text>
+<rect class="carril-sis" x="632" y="92" width="600" height="1252" rx="14"/>
+<text class="carril-etq" x="932" y="126">SISTEMA</text>
+<path class="linea" d="M174 236 L174 304" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 388 L174 410 L782 410 L782 436" marker-end="url(#flecha)"/>
+<path class="linea" d="M782 520 L782 528 L174 528 L174 554" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 666 L174 700" marker-end="url(#flecha)"/>
+<path class="linea" d="M292 610 L356 610" marker-end="url(#flecha)"/>
+<path class="linea" d="M474 652 L474 792 L782 792 L782 818" marker-end="url(#flecha)"/>
+<path class="linea" d="M900 874 L964 874" marker-end="url(#flecha)"/>
+<path class="linea" d="M1082 832 L1082 610 L592 610" marker-end="url(#flecha)"/>
+<path class="linea" d="M782 930 L782 964" marker-end="url(#flecha)"/>
+<path class="linea" d="M782 1048 L782 1096" marker-end="url(#flecha)"/>
+<path class="linea" d="M782 1180 L782 1222 L174 1222 L174 1248" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 784 L174 1248" marker-end="url(#flecha)"/>
+<rect class="extremo" x="99" y="192" width="150" height="44" rx="22"/>
+<text class="t-ext" x="174" y="219">Inicio</text>
+<rect class="paso fuera" x="56" y="304" width="236" height="84" rx="8"/>
+<text class="t" x="174" y="351">Abre «Noticias»</text>
+<rect class="sistema fuera" x="664" y="436" width="236" height="84" rx="8"/>
+<text class="t" x="782" y="474">Lista las noticias, la más</text>
+<text class="t" x="782" y="493">nueva primero</text>
+<polygon class="decision fuera" points="174,554 292,610 174,666 56,610"/>
+<text class="t-dec" x="174" y="606">¿Publica (cuerpo</text>
+<text class="t-dec" x="174" y="625">neutral)?</text>
+<rect class="paso fuera" x="56" y="700" width="236" height="84" rx="8"/>
+<text class="t" x="174" y="747">Abre una noticia y la lee</text>
+<rect class="paso fuera" x="356" y="568" width="236" height="84" rx="8"/>
+<text class="t" x="474" y="596">«Publicar noticia»:</text>
+<text class="t" x="474" y="615">título, categoría, resumen</text>
+<text class="t" x="474" y="634">y texto</text>
+<polygon class="decision fuera" points="782,818 900,874 782,930 664,874"/>
+<text class="t-dec" x="782" y="870">¿Falta algo o es</text>
+<text class="t-dec" x="782" y="889">muy largo?</text>
+<rect class="sistema fuera" x="964" y="832" width="236" height="84" rx="8"/>
+<text class="t" x="1082" y="870">Muestra el error y va al</text>
+<text class="t" x="1082" y="889">campo</text>
+<rect class="sistema fuera" x="664" y="964" width="236" height="84" rx="8"/>
+<text class="t" x="782" y="1002">La publica con la fecha de</text>
+<text class="t" x="782" y="1021">hoy, primera en la lista</text>
+<rect class="sistema fuera" x="664" y="1096" width="236" height="84" rx="8"/>
+<text class="t" x="782" y="1134">Se ve en la app y en el</text>
+<text class="t" x="782" y="1153">sitio público</text>
+<rect class="extremo" x="99" y="1248" width="150" height="44" rx="22"/>
+<text class="t-ext" x="174" y="1275">Fin</text>
+<text class="etq" x="182" y="684" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">No</text>
+<text class="etq" x="300" y="602" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">Sí</text>
+<text class="etq" x="908" y="866" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">Sí</text>
+<text class="etq" x="790" y="948" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">No</text>
+</svg>

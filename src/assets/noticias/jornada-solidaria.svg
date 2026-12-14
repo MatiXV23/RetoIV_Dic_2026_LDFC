@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Cajas de regalo y una pelota junto a un corazón">
+  <!-- Ilustración de ejemplo para las noticias de la demo. Hecha para este repositorio. -->
+  <rect width="1600" height="900" fill="#FFF1E6"/>
+  <rect y="700" width="1600" height="200" fill="#FFE0C7"/>
+  <path d="M800 300c-60-90-210-70-210 50c0 110 140 190 210 250c70-60 210-140 210-250c0-120-150-140-210-50z" fill="#FF6600"/>
+  <g transform="translate(330 470)">
+    <rect width="300" height="230" rx="14" fill="#0B2A7A"/>
+    <rect x="-20" y="-50" width="340" height="70" rx="12" fill="#13398F"/>
+    <rect x="125" y="-50" width="50" height="280" fill="#FF6600"/>
+    <path d="M150 -50c-40-70-120-60-110-10c10 30 70 20 110 10zM150 -50c40-70 120-60 110-10c-10 30-70 20-110 10z" fill="#FF6600"/>
+  </g>
+  <g transform="translate(1000 520)">
+    <rect width="240" height="180" rx="14" fill="#2E7D4F"/>
+    <rect x="-16" y="-40" width="272" height="56" rx="10" fill="#3C9A63"/>
+    <rect x="98" y="-40" width="44" height="220" fill="#FFFFFF"/>
+  </g>
+  <g transform="translate(1340 610)">
+    <circle r="90" fill="#FFFFFF" stroke="#1B1F24" stroke-width="8"/>
+    <path d="M0 -36l34 25l-13 40h-42l-13-40z" fill="#1B1F24"/>
+    <path d="M0 -36v-54M34 -11l52-17M21 29l32 44M-21 29l-32 44M-34 -11l-52-17" stroke="#1B1F24" stroke-width="8"/>
+  </g>
+</svg>

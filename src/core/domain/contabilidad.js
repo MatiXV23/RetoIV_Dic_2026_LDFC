@@ -57,3 +57,43 @@ export function resumenMovimientos(movimientos, fecha) {
   const egresos = vigentes.filter((m) => m.tipo === "egreso").reduce((s, m) => s + m.monto, 0);
   return { ingresos, egresos, saldo: ingresos - egresos };
 }
+
+/**
+ * Rubros de los pagos de la liga (egresos). TODO(C-21): la lista la define la Liga; esta sale de los gastos que
+ * contaron en la entrevista.
+ */
+export const RUBROS_DE_PAGO = ["Arbitrajes", "Canchas", "Premios y trofeos", "Administración", "Otros gastos"];
+
+/** @type {Record<import('./modelos.js').OrigenCargo, string>} */
+const RUBRO_POR_ORIGEN = { inscripcion: "Inscripciones", pase: "Pases", confirmacion: "Confirmación de equipos", multa: "Multas", manual: "Otros cobros" };
+
+/**
+ * El rubro de un cobro sale de lo que cancela: una inscripción, un pase, una multa… Sin cargo, "Otros cobros".
+ * @param {import('./modelos.js').Cargo | null | undefined} cargo
+ * @returns {string}
+ */
+export function rubroDeCobro(cargo) {
+  return (cargo && RUBRO_POR_ORIGEN[cargo.origen]) ?? "Otros cobros";
+}
+
+/**
+ * Totales de cobros y pagos por rubro entre dos fechas (incluidas), solo con asientos vigentes. Es lo que ve el
+ * delegado: no dice qué equipo pagó cada cosa. Ordenados de mayor a menor.
+ * @param {import('./modelos.js').Movimiento[]} movimientos
+ * @param {{ desde: string, hasta: string }} periodo  fechas ISO
+ * @returns {{ ingresos: { rubro: string, total: number }[], egresos: { rubro: string, total: number }[], totalIngresos: number, totalEgresos: number, saldo: number }}
+ */
+export function resumenPorRubro(movimientos, { desde, hasta }) {
+  const vigentes = movimientos.filter((m) => !m.anulacion && m.fecha >= desde && m.fecha <= hasta);
+  const agrupar = (/** @type {'ingreso' | 'egreso'} */ tipo) => {
+    /** @type {Map<string, number>} */
+    const totales = new Map();
+    for (const m of vigentes.filter((m) => m.tipo === tipo)) totales.set(m.rubro, (totales.get(m.rubro) ?? 0) + m.monto);
+    return [...totales].map(([rubro, total]) => ({ rubro, total })).sort((a, b) => b.total - a.total || a.rubro.localeCompare(b.rubro, "es"));
+  };
+  const ingresos = agrupar("ingreso");
+  const egresos = agrupar("egreso");
+  const totalIngresos = ingresos.reduce((s, r) => s + r.total, 0);
+  const totalEgresos = egresos.reduce((s, r) => s + r.total, 0);
+  return { ingresos, egresos, totalIngresos, totalEgresos, saldo: totalIngresos - totalEgresos };
+}

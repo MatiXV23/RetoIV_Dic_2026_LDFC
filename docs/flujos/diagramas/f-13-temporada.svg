@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1256 1632" width="1256" height="1632" font-family="Montserrat, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<title>F-13. Armar la temporada</title>
+<style>
+  .carril { fill: #FFFFFF; stroke: #D6D9EA; stroke-width: 1.6; }
+  .carril-sis { fill: #EEF0FC; stroke: #B9BBD3; stroke-width: 1.6; }
+  .carril-etq { fill: #FF6600; font-size: 15px; font-weight: 700; letter-spacing: 0.12em; text-anchor: middle; }
+  .paso { fill: #FFFFFF; stroke: #B9BBD3; stroke-width: 1.6; }
+  .sistema { fill: #FFFFFF; stroke: #1717B0; stroke-width: 1.6; }
+  .sub { fill: #FFFFFF; stroke: #0B0B6E; stroke-width: 1.8; }
+  .fuera { fill: #FFF2E8; stroke-dasharray: 7 5; }
+  .decision { fill: #FFFFFF; stroke: #0B0B6E; stroke-width: 1.8; stroke-linejoin: round; }
+  .extremo { fill: #0B0B6E; }
+  .t { fill: #2B2D42; font-size: 15px; text-anchor: middle; }
+  .t-dec { fill: #0B0B6E; font-size: 14.5px; font-weight: 700; text-anchor: middle; }
+  .t-ext { fill: #FFFFFF; font-size: 15px; font-weight: 700; text-anchor: middle; }
+  .t-sub { fill: #0B0B6E; font-size: 15px; font-weight: 600; text-anchor: middle; }
+  .linea { fill: none; stroke: #4F5B73; stroke-width: 1.8; stroke-linejoin: round; }
+  .punteada { stroke-dasharray: 7 5; }
+  .etq { fill: #0B0B6E; font-size: 14px; font-weight: 700; }
+  .etq-fondo { fill: #FFFFFF; }
+  .titulo { fill: #0B0B6E; font-size: 24px; font-weight: 700; }
+  .id { fill: #FF6600; font-size: 13px; font-weight: 700; letter-spacing: 0.3em; }
+</style>
+<defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4F5B73"/></marker></defs>
+<rect width="1256" height="1632" fill="#FFFFFF"/>
+<text class="id" x="24" y="38">F-13</text>
+<text class="titulo" x="24" y="70">Armar la temporada</text>
+<rect class="carril" x="24" y="92" width="600" height="1516" rx="14"/>
+<text class="carril-etq" x="324" y="126">CUERPO NEUTRAL</text>
+<rect class="carril-sis" x="632" y="92" width="600" height="1516" rx="14"/>
+<text class="carril-etq" x="932" y="126">SISTEMA</text>
+<path class="linea" d="M174 236 L174 290" marker-end="url(#flecha)"/>
+<path class="linea" d="M292 346 L356 346" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 402 L174 436" marker-end="url(#flecha)"/>
+<path class="linea" d="M592 346 L1082 346 L1082 436" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 520 L174 568" marker-end="url(#flecha)"/>
+<path class="linea" d="M1082 520 L1082 542 L174 542 L174 568" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 652 L174 700" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 784 L174 832" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 916 L174 924 L782 924 L782 950" marker-end="url(#flecha)"/>
+<path class="linea" d="M900 1006 L964 1006" marker-end="url(#flecha)"/>
+<path class="linea" d="M1082 964 L1082 874 L292 874" marker-end="url(#flecha)"/>
+<path class="linea" d="M782 1062 L782 1096" marker-end="url(#flecha)"/>
+<path class="linea" d="M782 1180 L782 1188 L174 1188 L174 1214" marker-end="url(#flecha)"/>
+<path class="linea" d="M56 1270 L34 1270 L34 742 L56 742" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 1326 L174 1360" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 1444 L174 1512" marker-end="url(#flecha)"/>
+<rect class="extremo" x="99" y="192" width="150" height="44" rx="22"/>
+<text class="t-ext" x="174" y="219">Inicio</text>
+<polygon class="decision" points="174,290 292,346 174,402 56,346"/>
+<text class="t-dec" x="174" y="342">¿La temporada ya</text>
+<text class="t-dec" x="174" y="361">existe?</text>
+<rect class="paso" x="356" y="304" width="236" height="84" rx="8"/>
+<text class="t" x="474" y="342">«Crear temporada»: año,</text>
+<text class="t" x="474" y="361">fechas y equipos</text>
+<rect class="sub" x="56" y="436" width="236" height="84" rx="4"/>
+<path class="sub" d="M68 436 V520 M280 436 V520"/>
+<text class="t-sub" x="174" y="464">S-12 Elegir la</text>
+<text class="t-sub" x="174" y="483">temporada que se está</text>
+<text class="t-sub" x="174" y="502">viendo</text>
+<rect class="sistema" x="964" y="436" width="236" height="84" rx="8"/>
+<text class="t" x="1082" y="474">Copia parámetros y equipos</text>
+<text class="t" x="1082" y="493">y la deja en vista</text>
+<rect class="paso" x="56" y="568" width="236" height="84" rx="8"/>
+<text class="t" x="174" y="606">«Agregar rueda»: nombre y</text>
+<text class="t" x="174" y="625">cómo cuenta</text>
+<rect class="paso" x="56" y="700" width="236" height="84" rx="8"/>
+<text class="t" x="174" y="738">«Agregar fecha»: número y</text>
+<text class="t" x="174" y="757">día previsto</text>
+<rect class="paso" x="56" y="832" width="236" height="84" rx="8"/>
+<text class="t" x="174" y="860">«Agregar partido»: local,</text>
+<text class="t" x="174" y="879">visitante y, si hay,</text>
+<text class="t" x="174" y="898">cancha</text>
+<polygon class="decision" points="782,950 900,1006 782,1062 664,1006"/>
+<text class="t-dec" x="782" y="1002">¿Equipos libres</text>
+<text class="t-dec" x="782" y="1021">esa fecha?</text>
+<rect class="sistema" x="964" y="964" width="236" height="84" rx="8"/>
+<text class="t" x="1082" y="1002">«… ya tiene un partido en</text>
+<text class="t" x="1082" y="1021">esta fecha»</text>
+<rect class="sub" x="664" y="1096" width="236" height="84" rx="4"/>
+<path class="sub" d="M676 1096 V1180 M888 1096 V1180"/>
+<text class="t-sub" x="782" y="1134">S-05 Validar la</text>
+<text class="t-sub" x="782" y="1153">programación</text>
+<polygon class="decision" points="174,1214 292,1270 174,1326 56,1270"/>
+<text class="t-dec" x="174" y="1266">¿Faltan fechas o</text>
+<text class="t-dec" x="174" y="1285">partidos?</text>
+<rect class="paso" x="56" y="1360" width="236" height="84" rx="8"/>
+<text class="t" x="174" y="1398">«Editar fechas» y «Cambiar</text>
+<text class="t" x="174" y="1417">UM y UR», si hace falta</text>
+<rect class="extremo" x="99" y="1512" width="150" height="44" rx="22"/>
+<text class="t-ext" x="174" y="1539">Fin</text>
+<text class="etq" x="300" y="338" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">No</text>
+<text class="etq" x="182" y="420" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">Sí</text>
+<text class="etq" x="908" y="998" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">No</text>
+<text class="etq" x="790" y="1080" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">Sí</text>
+<text class="etq" x="48" y="1262" text-anchor="end" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">Sí</text>
+<text class="etq" x="182" y="1344" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">No</text>
+</svg>

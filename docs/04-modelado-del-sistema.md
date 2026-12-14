@@ -417,7 +417,7 @@ flowchart LR
 
 **Estado de alcance:** capacidad propuesta para una etapa posterior a la demo, sujeta a acuerdo con la Liga.
 
-**En la demo:** el sitio público muestra el fixture y los resultados ya cargados. Las noticias son de ejemplo y están fijas: no hay carga ni publicación.
+**En la demo:** el sitio público muestra el fixture y los resultados ya cargados. Trae noticias de ejemplo, y el cuerpo neutral puede publicar más desde la app (título, categoría, resumen y texto, sin imagen). Todos los que entran las ven en el menú **Noticias**. No entra en el MVP.
 
 **Objetivo:** poner información autorizada de la Liga a disposición del público.
 

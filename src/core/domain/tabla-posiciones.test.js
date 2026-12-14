@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { calcularGoleadores, calcularTabla } from "./tabla-posiciones.js";
+import { calcularFairPlay, calcularGoleadores, calcularTabla } from "./tabla-posiciones.js";
 
 const parametros = { puntos_victoria: 3, puntos_empate: 1 };
 
@@ -58,4 +58,14 @@ test("goleadores ordenados por goles", () => {
   const gol = (jugadorId) => ({ tipo: "gol", jugador_id: jugadorId, inscripcion_id: "i", equipo_temporada_id: "et", minuto: null });
   const goleadores = calcularGoleadores([gol("j1"), gol("j2"), gol("j2"), { ...gol("j1"), tipo: "amarilla" }]);
   assert.deepEqual(goleadores.map((g) => [g.jugador_id, g.goles]), [["j2", 2], ["j1", 1]]);
+});
+
+test("fair play: cuenta amarillas y rojas por equipo, con menos rojas primero", () => {
+  const ev = (tipo, et) => ({ tipo, equipo_temporada_id: et, jugador_id: "j", inscripcion_id: "i", minuto: null });
+  const filas = calcularFairPlay(["a", "b", "c"], [ev("amarilla", "a"), ev("amarilla", "a"), ev("roja", "b"), ev("gol", "c"), ev("amarilla", "c")]);
+  assert.deepEqual(filas, [
+    { equipo_temporada_id: "c", amarillas: 1, rojas: 0 },
+    { equipo_temporada_id: "a", amarillas: 2, rojas: 0 },
+    { equipo_temporada_id: "b", amarillas: 0, rojas: 1 },
+  ]);
 });

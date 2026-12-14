@@ -21,6 +21,7 @@ import { confirmar } from "./shared/ui/dialogo.js";
 import { skeleton } from "./shared/ui/skeleton.js";
 import { mostrarToast } from "./shared/ui/toast.js";
 import { vacio } from "./shared/ui/vacio.js";
+import { montarBotonMvp } from "./mvp.js";
 import { montarBotonTutorial } from "./tutorial.js";
 
 const raiz = /** @type {HTMLElement} */ (document.getElementById("app"));
@@ -140,7 +141,8 @@ async function mostrarPublico({ ruta, params }) {
 /** Decide qué se ve según la dirección y la sesión. */
 async function mostrar() {
   // Un diálogo abierto es de la pantalla que se deja (por ejemplo, al volver atrás): no queda encima de la siguiente.
-  document.querySelectorAll("dialog").forEach((d) => d.remove());
+  // El panel del MVP no es de una pantalla: sigue abierto y se actualiza con la nueva.
+  document.querySelectorAll("dialog:not(.l-mvp-panel)").forEach((d) => d.remove());
   const usuario = usuarioActual();
   const sinDireccion = !location.hash.replace(/^#\/?/, "");
   if (usuario) return marco === "app" ? navegar() : montarApp();
@@ -209,6 +211,7 @@ async function arrancar() {
   pintar(raiz, html`<div class="l-main">${skeleton()}</div>`);
   await restaurarSesion();
   montarBotonTutorial();
+  montarBotonMvp();
   escuchar(mostrar);
 }
 

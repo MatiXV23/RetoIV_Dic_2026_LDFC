@@ -12,6 +12,7 @@
  * - Algunos jugadores deben la inscripción y no están habilitados.
  */
 
+import { rubroDeCobro } from "../../domain/contabilidad.js";
 import { aPesos } from "../../domain/cotizaciones.js";
 import { calcularHabilitacion } from "../../domain/habilitacion.js";
 import { sancionesAutomaticas } from "../../domain/sanciones.js";
@@ -68,7 +69,7 @@ function registrarPago(cargo, fecha) {
     fecha,
     responsable: TESORERA,
     concepto: `Pago: ${cargo.concepto.toLowerCase()}`,
-    rubro: "Ingresos",
+    rubro: rubroDeCobro(cargo),
     observaciones: "",
     comprobante: `R-${pad(++recibos, 4)}`,
     monto: /** @type {number} */ (aPesos(cargo.monto, cargo.unidad, cotizaciones, fecha)),
@@ -332,9 +333,9 @@ for (const partido of jugados) {
 
 for (const dia of [...new Set(jugados.map((p) => p.dia))]) {
   const cantidad = jugados.filter((p) => p.dia === dia).length;
-  for (const [concepto, porPartido] of [
-    ["Arbitrajes de la fecha", 2200],
-    ["Alquiler de canchas", 1200],
+  for (const [concepto, rubro, porPartido] of [
+    ["Arbitrajes de la fecha", "Arbitrajes", 2200],
+    ["Alquiler de canchas", "Canchas", 1200],
   ]) {
     movimientos.push({
       id: `mov-${pad(movimientos.length + 1, 4)}`,
@@ -342,7 +343,7 @@ for (const dia of [...new Set(jugados.map((p) => p.dia))]) {
       fecha: /** @type {string} */ (dia),
       responsable: TESORERA,
       concepto: /** @type {string} */ (concepto),
-      rubro: "Egresos",
+      rubro: /** @type {string} */ (rubro),
       observaciones: "Monto ficticio.",
       comprobante: `E-${pad(++egresos, 4)}`,
       monto: cantidad * /** @type {number} */ (porPartido),

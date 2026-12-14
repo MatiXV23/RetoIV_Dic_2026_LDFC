@@ -38,6 +38,43 @@
   color: var(--color-text-muted);
 }
 
+/* Acceso a las cuentas del equipo (solo el delegado, en "Mi equipo") */
+.f-lista-buena-fe__cuentas {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--hit-min);
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text);
+  text-decoration: none;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+
+.f-lista-buena-fe__cuentas:hover {
+  border-color: var(--color-text-muted);
+}
+
+.f-lista-buena-fe__cuentas:active {
+  transform: scale(0.97);
+}
+
+.f-lista-buena-fe__cuentas-texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.f-lista-buena-fe__cuentas-texto strong {
+  font-size: var(--text-md);
+  color: var(--color-text);
+}
+
 .f-lista-buena-fe__validacion {
   display: flex;
   flex-direction: column;

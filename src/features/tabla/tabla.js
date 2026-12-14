@@ -5,7 +5,7 @@
 
 import { equipoDelUsuario } from "../../core/auth/permisos.js";
 import { usuarioActual } from "../../core/auth/sesion.js";
-import { calcularGoleadores, calcularTabla } from "../../core/domain/tabla-posiciones.js";
+import { calcularFairPlay, calcularGoleadores, calcularTabla } from "../../core/domain/tabla-posiciones.js";
 import { equiposDeTemporada } from "../../core/data/equipos.js";
 import { contextoTemporada } from "../../core/data/habilitaciones.js";
 import { listarFechas, partidosDeFechas } from "../../core/data/partidos.js";
@@ -69,6 +69,7 @@ export async function render(contenedor, _params) {
     const jugadosIds = new Set(delFiltro.filter((p) => p.estado === "jugado").map((p) => p.id));
     const eventos = ctx.eventosTemporada.filter((e) => jugadosIds.has(e.partido_id));
     const goleadores = calcularGoleadores(eventos);
+    const fairPlay = calcularFairPlay(tabla.map((f) => f.equipo_temporada_id), eventos);
     const jugados = jugadosIds.size;
 
     pintar(
@@ -156,6 +157,33 @@ export async function render(contenedor, _params) {
             total: goleadores.length,
             vacio: vacio({ icono: "tabla", titulo: "Todavía no hay goles", texto: "Aparecen cuando se cargan los formularios arbitrales." }),
           })}
+        </section>
+
+        <section class="l-pagina__seccion f-tabla__fair-play">
+          <h2 class="l-pagina__seccion-titulo">Fair play</h2>
+          ${listaTabla({
+            etiqueta: "Tarjetas por equipo",
+            compacta: true,
+            columnas: [
+              { clave: "equipo", titulo: "Equipo", principal: true },
+              { clave: "amarillas", titulo: "Amarillas", numerica: true },
+              { clave: "rojas", titulo: "Rojas", numerica: true },
+            ],
+            filas: fairPlay.map((f) => {
+              const equipo = equipoPorEt.get(f.equipo_temporada_id);
+              const esMio = !!equipo && equipo.id === miEquipoId;
+              return {
+                id: f.equipo_temporada_id,
+                celdas: {
+                  equipo: html`<span class="f-tabla__equipo${esMio ? " f-tabla__equipo--mio" : ""}">${equipo ? escudo(equipo) : ""}<span class="f-tabla__nombre">${equipo?.nombre ?? "—"}</span></span>`,
+                  amarillas: f.amarillas,
+                  rojas: f.rojas,
+                },
+              };
+            }),
+            vacio: vacio({ icono: "tarjeta", titulo: "Todavía no hay tarjetas" }),
+          })}
+          <p class="f-tabla__nota">Primero el que tiene menos rojas y, después, menos amarillas. Es un orden provisorio: el reglamento no define un puntaje de fair play.</p>
         </section>
       </section>`,
     );

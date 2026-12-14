@@ -10,7 +10,7 @@ import { equipoDelUsuario, puede } from "../../core/auth/permisos.js";
 import { usuarioActual } from "../../core/auth/sesion.js";
 import { listarCanchas } from "../../core/data/canchas.js";
 import { contextoTemporada, habilitacionDeEquipoEnContexto, habilitacionEnContexto } from "../../core/data/habilitaciones.js";
-import { guardarFormulario, guardarPlanilla, sancionesSugeridas } from "../../core/data/legajo.js";
+import { corregirFormulario, guardarFormulario, guardarPlanilla, sancionesSugeridas } from "../../core/data/legajo.js";
 import { formularioDePartido, listarFechas, obtenerPartido, planillasDePartido } from "../../core/data/partidos.js";
 import { listarTemporadas, listarTorneos, temporadaActual } from "../../core/data/temporadas.js";
 import { listarUsuarios } from "../../core/data/usuarios.js";
@@ -454,7 +454,8 @@ function seccionFormulario(datos, puedeCargar) {
         })}
       </div>
       ${formulario.observaciones ? html`<p><strong>Observaciones:</strong> ${formulario.observaciones}</p>` : ""}
-      <p class="f-partidos__meta">Cargado por ${datos.nombreUsuario.get(formulario.cargado_por) ?? "—"} el ${momento(formulario.cargado_el)}</p>
+      <p class="f-partidos__meta">${formulario.versiones?.length ? "Corregido" : "Cargado"} por ${datos.nombreUsuario.get(formulario.cargado_por) ?? "—"} el ${momento(formulario.cargado_el)}</p>
+      ${puedeCargar ? html`<div class="f-partidos__acciones-formulario">${boton({ texto: "Corregir formulario arbitral", variante: "secundario", accion: "corregir-formulario" })}</div>` : ""}
     </div>
   </section>`;
 }
@@ -670,6 +671,7 @@ function abrirPlanilla(datos, lado, alGuardar) {
  */
 
 /**
+ * Carga el formulario arbitral o, si el partido ya lo tiene, lo corrige (LEG-04).
  * @param {Datos} datos
  * @param {() => Promise<void>} alGuardar
  */
@@ -677,6 +679,8 @@ function abrirFormulario(datos, alGuardar) {
   const usuario = usuarioActual();
   if (!usuario) return;
   const [local, visitante] = datos.lados;
+  const anterior = datos.formulario;
+  const corrigiendo = !!anterior;
 
   /** Jugadores elegibles por equipo: los que firmaron la planilla, o la lista de buena fe si no hay planilla. */
   const jugadoresDe = new Map(
@@ -693,9 +697,12 @@ function abrirFormulario(datos, alGuardar) {
   );
 
   /** @type {EventoEnEdicion[]} */
-  const eventos = [];
+  const eventos = (anterior?.eventos ?? []).map((e) => ({ tipo: e.tipo, etId: e.equipo_temporada_id, inscripcion_id: e.inscripcion_id, minuto: e.minuto ? String(e.minuto) : "" }));
 
   const contenido = html`<form class="ui-dialogo__form f-partidos__form" novalidate>
+    ${corrigiendo
+      ? alerta({ tono: "info", titulo: "Estás corrigiendo un formulario ya guardado", contenido: "Al guardar se recalculan el resultado, la tabla y los goleadores. Si cambian las tarjetas, vas a revisar de nuevo las sanciones. La versión anterior queda guardada." })
+      : ""}
     <fieldset class="f-partidos__fieldset">
       <legend class="f-partidos__legend">Terna</legend>
       <div class="f-partidos__campos">
@@ -703,7 +710,7 @@ function abrirFormulario(datos, alGuardar) {
           campo({
             id: `terna-${n}`,
             etiqueta: `Integrante ${n} de la terna`,
-            control: html`<input class="ui-campo__control" id="terna-${n}" name="terna-${n}" required autocomplete="off">`,
+            control: html`<input class="ui-campo__control" id="terna-${n}" name="terna-${n}" required autocomplete="off" value="${anterior?.terna[n - 1] ?? ""}">`,
           }),
         )}
       </div>
@@ -723,17 +730,17 @@ function abrirFormulario(datos, alGuardar) {
     ${campo({
       id: "formulario-observaciones",
       etiqueta: "Observaciones",
-      control: html`<textarea class="ui-campo__control f-partidos__textarea" id="formulario-observaciones" name="observaciones" rows="3"></textarea>`,
+      control: html`<textarea class="ui-campo__control f-partidos__textarea" id="formulario-observaciones" name="observaciones" rows="3">${anterior?.observaciones ?? ""}</textarea>`,
     })}
     <div class="f-partidos__errores" aria-live="assertive"></div>
     <div class="ui-dialogo__acciones">
       ${boton({ texto: "Cancelar", variante: "secundario", accion: "cerrar-dialogo" })}
-      ${boton({ texto: "Guardar formulario arbitral", variante: "primario", tipo: "submit" })}
+      ${boton({ texto: corrigiendo ? "Guardar corrección" : "Guardar formulario arbitral", variante: "primario", tipo: "submit" })}
     </div>
   </form>`;
 
   const { dialogo, cerrar } = abrirDialogo({
-    titulo: `Formulario arbitral: ${local.equipo.nombre} vs ${visitante.equipo.nombre}`,
+    titulo: `${corrigiendo ? "Corregir el formulario arbitral" : "Formulario arbitral"}: ${local.equipo.nombre} vs ${visitante.equipo.nombre}`,
     contenido,
     ancho: true,
   });
@@ -844,7 +851,7 @@ function abrirFormulario(datos, alGuardar) {
     }));
 
     // Antes de guardar, el cuerpo neutral revisa las sanciones que sugiere el estatuto: fija las fechas y los montos.
-    const sugeridas = await sancionesSugeridas(datos.partido.id, eventosFormulario);
+    const sugeridas = await sancionesSugeridas(datos.partido.id, eventosFormulario, { corrigiendo });
     if (!sugeridas.ok) {
       pintar(errores, html`<div class="m-shake">${alerta({ tono: "peligro", titulo: sugeridas.error })}</div>`);
       return;
@@ -852,16 +859,29 @@ function abrirFormulario(datos, alGuardar) {
     const sanciones = sugeridas.sanciones.length ? await revisarSanciones(sugeridas.sanciones, (s) => describirSancion(datos, s)) : [];
     if (!sanciones) return;
 
-    const respuesta = await guardarFormulario(
-      {
-        partido_id: datos.partido.id,
-        terna,
-        observaciones: String(fd.get("observaciones") ?? "").trim(),
-        eventos: eventosFormulario,
-        sanciones,
-      },
-      usuario.id,
-    );
+    const guardado = {
+      partido_id: datos.partido.id,
+      terna,
+      observaciones: String(fd.get("observaciones") ?? "").trim(),
+      eventos: eventosFormulario,
+      sanciones,
+    };
+    if (corrigiendo) {
+      const respuesta = await corregirFormulario(guardado, usuario.id);
+      if (!respuesta.ok) {
+        pintar(errores, html`<div class="m-shake">${alerta({ tono: "peligro", titulo: respuesta.error })}</div>`);
+        return;
+      }
+      cerrar();
+      const partes = [];
+      if (respuesta.creadas.length) partes.push(`nuevas: ${respuesta.creadas.map((s) => describirSancion(datos, s)).join(", ")}`);
+      if (respuesta.anuladas.length) partes.push(`anuladas: ${respuesta.anuladas.map((s) => describirSancion(datos, s)).join(", ")}`);
+      mostrarToast(partes.length ? `Corregiste el formulario. Sanciones ${partes.join("; ")}.` : "Corregiste el formulario arbitral.");
+      await alGuardar();
+      return;
+    }
+
+    const respuesta = await guardarFormulario(guardado, usuario.id);
     if (!respuesta.ok) {
       pintar(errores, html`<div class="m-shake">${alerta({ tono: "peligro", titulo: respuesta.error })}</div>`);
       return;
@@ -1001,7 +1021,7 @@ export async function render(contenedor, { id }) {
       if (lado) abrirPlanilla(datos, lado, pintarTodo);
     }
     if (accion === "descargar-formularios") descargarFormularios(datos);
-    if (accion === "cargar-formulario") abrirFormulario(datos, pintarTodo);
+    if (accion === "cargar-formulario" || accion === "corregir-formulario") abrirFormulario(datos, pintarTodo);
   });
 
   await pintarTodo();

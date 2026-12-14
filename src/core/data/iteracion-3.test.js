@@ -171,3 +171,30 @@ test("el formulario arbitral guarda las sanciones que revisó el cuerpo neutral"
   assert.equal(r.ok, true);
   assert.deepEqual(r.sanciones.map((s) => [s.origen, s.fechas]), [["roja", 3]]);
 });
+
+test("corregir el formulario arbitral recalcula el resultado, guarda la versión anterior y reemplaza las sanciones que cambian", async () => {
+  await reiniciarDemo();
+  const { guardarFormulario, corregirFormulario } = await import("./legajo.js");
+  const formularios = await listar("formularios");
+  const partido = (await listar("partidos")).find((p) => p.dia && !p.anulacion && !formularios.some((f) => f.partido_id === p.id));
+  const [a, b] = (await listar("inscripciones")).filter((i) => i.equipo_temporada_id === partido.local_id && !i.baja && !i.anulacion);
+  const evento = (tipo, ins) => ({ tipo, inscripcion_id: ins.id, jugador_id: ins.jugador_id, equipo_temporada_id: partido.local_id, minuto: null });
+  const roja = (ins, fechas) => ({ temporada_id: "tem-2026", tipo: "suspension", origen: "roja", jugador_id: ins.jugador_id, inscripcion_id: ins.id, equipo_temporada_id: partido.local_id, fechas, monto: 0, partido_id: partido.id, fecha: partido.dia, observaciones: "", anulacion: null });
+  const sinCorregir = await corregirFormulario({ partido_id: partido.id, terna: ["A", "B", "C"], observaciones: "", eventos: [] }, responsable);
+  assert.equal(sinCorregir.ok, false);
+
+  await guardarFormulario({ partido_id: partido.id, terna: ["A", "B", "C"], observaciones: "", eventos: [evento("roja", a), evento("gol", b)], sanciones: [roja(a, 2)] }, responsable);
+  // La roja era de otro jugador y faltaba un gol.
+  const r = await corregirFormulario({ partido_id: partido.id, terna: ["A", "B", "D"], observaciones: "Corregido", eventos: [evento("roja", b), evento("gol", b), evento("gol", b)], sanciones: [roja(b, 1)] }, responsable);
+  assert.equal(r.ok, true);
+  assert.equal(r.formulario.versiones.length, 1);
+  assert.deepEqual(r.formulario.versiones[0].terna, ["A", "B", "C"]);
+  assert.equal((await obtener("partidos", partido.id)).goles_local, 2);
+  assert.deepEqual(r.anuladas.map((s) => s.jugador_id), [a.jugador_id]);
+  assert.deepEqual(r.creadas.map((s) => [s.jugador_id, s.fechas]), [[b.jugador_id, 1]]);
+
+  // Si la sanción no cambia, se conserva la misma.
+  const otra = await corregirFormulario({ partido_id: partido.id, terna: ["A", "B", "D"], observaciones: "", eventos: [evento("roja", b)], sanciones: [roja(b, 1)] }, responsable);
+  assert.deepEqual(otra.conservadas.map((s) => s.id), r.creadas.map((s) => s.id));
+  assert.equal(otra.creadas.length + otra.anuladas.length, 0);
+});

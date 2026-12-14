@@ -4,22 +4,23 @@
  * Si falta un token, se agrega acá (en una PR aparte).
  */
 :root {
-  /* Marca. TODO(C-24): provisorios hasta tener los códigos oficiales. */
+  /* Marca. TODO(C-24): provisorios hasta tener los códigos oficiales.
+   * Paleta de los documentos del equipo (backlog de historias): naranja, marino, azul, lila y durazno. */
   --color-brand: #FF6600;            /* naranja del logo: solo decorativo (2,9:1 contra blanco) */
   --color-primary: #B84700;          /* botones y links: 5,3:1 con texto blanco */
   --color-primary-hover: #9A3B00;
-  --color-primary-soft: #FFF1E8;
+  --color-primary-soft: #FFF2E8;     /* durazno de los documentos */
   --color-primary-contrast: #FFFFFF;
-  --color-brand-2: #0B2A7A;          /* azul profundo: uso mínimo (títulos de sección) */
+  --color-brand-2: #0B0B6E;          /* azul marino de los documentos: uso mínimo (títulos de sección) */
 
-  /* Neutros (grises fríos) */
-  --color-bg: #F5F6F8;
+  /* Neutros: grises azulados, de la misma familia que los documentos */
+  --color-bg: #F6F7FB;
   --color-surface: #FFFFFF;
-  --color-surface-2: #EEF0F3;
-  --color-border: #DDE1E6;
-  --color-border-strong: #C3C9D1;
-  --color-text: #1B1F24;
-  --color-text-muted: #5B6470;
+  --color-surface-2: #EDEEF5;
+  --color-border: #D6D9EA;           /* línea de los documentos */
+  --color-border-strong: #B9BBD3;
+  --color-text: #2B2D42;             /* texto de los documentos */
+  --color-text-muted: #5E6283;       /* el gris de los documentos (#8A8FAB) oscurecido: 5,9:1 contra blanco */
   --color-overlay: rgb(15 20 25 / 0.45);
 
   /* Estado: siempre acompañado de ícono y texto */
@@ -29,8 +30,8 @@
   --color-warning-soft: #FFF4D6;
   --color-danger: #B42318;
   --color-danger-soft: #FDECEA;
-  --color-info: #1D5FA8;
-  --color-info-soft: #E8F1FB;
+  --color-info: #1717B0;             /* azul de los documentos */
+  --color-info-soft: #EEF0FC;        /* lila de los documentos */
 
   /* Espacio: escala de 4 px */
   --space-0: 2px;
@@ -91,6 +92,7 @@
   --overlay-scale: 0.96;
   --shake-distance: 6px;
   --enter-distance: 8px;
+  --panel-distancia: 24px;           /* desplazamiento corto del panel lateral al entrar */
 
   /* Tamaños. Breakpoints: 600, 900 y 1200 px (en @media se escriben literales: CSS no acepta variables ahí). */
   --hit-min: 44px;
@@ -103,6 +105,8 @@
   --search-max: 480px;
   --dialog-max: 480px;
   --dialog-max-ancho: 760px;
+  --panel-ancho: 400px;              /* panel lateral (qué entra en el MVP) */
+  --hoja-alto: 62dvh;                /* el mismo panel como hoja inferior en mobile */
   --menu-min: 220px;
   --toast-max: 420px;
   --icon-sm: 16px;

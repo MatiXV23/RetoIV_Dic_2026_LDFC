@@ -8,15 +8,15 @@
  * Nada se borra: no hay `eliminar`. Los registros se anulan con `anular`.
  */
 
-// v10: la temporada ya no tiene cierre de la lista de buena fe.
+// v11: los movimientos tienen rubro (de qué es el cobro o el pago), para el resumen por rubro.
 // Cambiar la versión regenera los datos de la demo.
 const PREFIJO = "lsfc-demo:datos:";
-const CLAVE = `${PREFIJO}v10`;
+const CLAVE = `${PREFIJO}v11`;
 
 /**
  * @typedef {'temporadas' | 'torneos' | 'fechas' | 'canchas' | 'equipos' | 'equiposTemporada' | 'usuarios'
  *   | 'jugadores' | 'inscripciones' | 'pases' | 'partidos' | 'planillas' | 'formularios' | 'sanciones'
- *   | 'cargos' | 'movimientos' | 'cotizaciones'} Coleccion
+ *   | 'cargos' | 'movimientos' | 'cotizaciones' | 'noticias'} Coleccion
  */
 
 /** @type {Record<string, any[]> | null} */

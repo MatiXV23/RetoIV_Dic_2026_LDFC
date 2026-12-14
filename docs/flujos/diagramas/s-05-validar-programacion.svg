@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 648 972" width="648" height="972" font-family="Montserrat, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<title>S-05. Validar la programación</title>
+<style>
+  .carril { fill: #FFFFFF; stroke: #D6D9EA; stroke-width: 1.6; }
+  .carril-sis { fill: #EEF0FC; stroke: #B9BBD3; stroke-width: 1.6; }
+  .carril-etq { fill: #FF6600; font-size: 15px; font-weight: 700; letter-spacing: 0.12em; text-anchor: middle; }
+  .paso { fill: #FFFFFF; stroke: #B9BBD3; stroke-width: 1.6; }
+  .sistema { fill: #FFFFFF; stroke: #1717B0; stroke-width: 1.6; }
+  .sub { fill: #FFFFFF; stroke: #0B0B6E; stroke-width: 1.8; }
+  .fuera { fill: #FFF2E8; stroke-dasharray: 7 5; }
+  .decision { fill: #FFFFFF; stroke: #0B0B6E; stroke-width: 1.8; stroke-linejoin: round; }
+  .extremo { fill: #0B0B6E; }
+  .t { fill: #2B2D42; font-size: 15px; text-anchor: middle; }
+  .t-dec { fill: #0B0B6E; font-size: 14.5px; font-weight: 700; text-anchor: middle; }
+  .t-ext { fill: #FFFFFF; font-size: 15px; font-weight: 700; text-anchor: middle; }
+  .t-sub { fill: #0B0B6E; font-size: 15px; font-weight: 600; text-anchor: middle; }
+  .linea { fill: none; stroke: #4F5B73; stroke-width: 1.8; stroke-linejoin: round; }
+  .punteada { stroke-dasharray: 7 5; }
+  .etq { fill: #0B0B6E; font-size: 14px; font-weight: 700; }
+  .etq-fondo { fill: #FFFFFF; }
+  .titulo { fill: #0B0B6E; font-size: 24px; font-weight: 700; }
+  .id { fill: #FF6600; font-size: 13px; font-weight: 700; letter-spacing: 0.3em; }
+</style>
+<defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4F5B73"/></marker></defs>
+<rect width="648" height="972" fill="#FFFFFF"/>
+<text class="id" x="24" y="38">S-05</text>
+<text class="titulo" x="24" y="70">Validar la programación</text>
+<rect class="carril-sis" x="24" y="92" width="600" height="856" rx="14"/>
+<text class="carril-etq" x="324" y="126">SISTEMA</text>
+<path class="linea" d="M174 236 L174 290" marker-end="url(#flecha)"/>
+<path class="linea" d="M292 346 L356 346" marker-end="url(#flecha)"/>
+<path class="linea" d="M592 346 L614 346 L614 874 L549 874" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 402 L174 422" marker-end="url(#flecha)"/>
+<path class="linea" d="M292 478 L356 478" marker-end="url(#flecha)"/>
+<path class="linea" d="M592 478 L614 478 L614 874 L549 874" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 534 L174 554" marker-end="url(#flecha)"/>
+<path class="linea" d="M292 610 L356 610" marker-end="url(#flecha)"/>
+<path class="linea" d="M592 610 L614 610 L614 874 L549 874" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 666 L174 686" marker-end="url(#flecha)"/>
+<path class="linea" d="M292 742 L356 742" marker-end="url(#flecha)"/>
+<path class="linea" d="M592 742 L614 742 L614 874 L549 874" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 798 L174 852" marker-end="url(#flecha)"/>
+<rect class="extremo" x="99" y="192" width="150" height="44" rx="22"/>
+<text class="t-ext" x="174" y="219">Programación</text>
+<polygon class="decision" points="174,290 292,346 174,402 56,346"/>
+<text class="t-dec" x="174" y="342">¿Todavía no se</text>
+<text class="t-dec" x="174" y="361">jugó?</text>
+<rect class="sistema" x="356" y="304" width="236" height="84" rx="8"/>
+<text class="t" x="474" y="351">«El partido ya se jugó…»</text>
+<polygon class="decision" points="174,422 292,478 174,534 56,478"/>
+<text class="t-dec" x="174" y="474">¿Están cancha,</text>
+<text class="t-dec" x="174" y="493">día y hora?</text>
+<rect class="sistema" x="356" y="436" width="236" height="84" rx="8"/>
+<text class="t" x="474" y="474">«Elegí una cancha.» /</text>
+<text class="t" x="474" y="493">«Elegí el día.»</text>
+<polygon class="decision" points="174,554 292,610 174,666 56,610"/>
+<text class="t-dec" x="174" y="606">¿Entre las 14:00</text>
+<text class="t-dec" x="174" y="625">y las 18:00?</text>
+<rect class="sistema" x="356" y="568" width="236" height="84" rx="8"/>
+<text class="t" x="474" y="596">«Los partidos se juegan</text>
+<text class="t" x="474" y="615">entre las 14:00 y las</text>
+<text class="t" x="474" y="634">18:00.»</text>
+<polygon class="decision" points="174,686 292,742 174,798 56,742"/>
+<text class="t-dec" x="174" y="738">¿La cancha está</text>
+<text class="t-dec" x="174" y="757">libre a esa hora?</text>
+<rect class="sistema" x="356" y="700" width="236" height="84" rx="8"/>
+<text class="t" x="474" y="738">«… ya tiene un partido a</text>
+<text class="t" x="474" y="757">las HH:MM ese día.»</text>
+<rect class="extremo" x="99" y="852" width="150" height="44" rx="22"/>
+<text class="t-ext" x="174" y="879">Se puede guardar</text>
+<rect class="extremo" x="399" y="852" width="150" height="44" rx="22"/>
+<text class="t-ext" x="474" y="879">Revisá los datos</text>
+<text class="etq" x="300" y="338" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">No</text>
+<text class="etq" x="182" y="420" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">Sí</text>
+<text class="etq" x="300" y="470" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">No</text>
+<text class="etq" x="182" y="552" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">Sí</text>
+<text class="etq" x="300" y="602" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">No</text>
+<text class="etq" x="182" y="684" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">Sí</text>
+<text class="etq" x="300" y="734" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">No</text>
+<text class="etq" x="182" y="816" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">Sí</text>
+</svg>

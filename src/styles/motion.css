@@ -65,6 +65,29 @@
   }
 }
 
+/* Panel lateral (qué entra en el MVP): entra desde la derecha */
+@keyframes m-panel-entrar {
+  from {
+    opacity: 0;
+    transform: translateX(var(--panel-distancia));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes m-panel-salir {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(var(--panel-distancia));
+  }
+}
+
 /* Feedback de error: shake corto y único */
 @keyframes m-shake {
   0%,

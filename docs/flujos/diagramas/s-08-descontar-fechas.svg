@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 648 1236" width="648" height="1236" font-family="Montserrat, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<title>S-08. Descontar las fechas de una suspensión</title>
+<style>
+  .carril { fill: #FFFFFF; stroke: #D6D9EA; stroke-width: 1.6; }
+  .carril-sis { fill: #EEF0FC; stroke: #B9BBD3; stroke-width: 1.6; }
+  .carril-etq { fill: #FF6600; font-size: 15px; font-weight: 700; letter-spacing: 0.12em; text-anchor: middle; }
+  .paso { fill: #FFFFFF; stroke: #B9BBD3; stroke-width: 1.6; }
+  .sistema { fill: #FFFFFF; stroke: #1717B0; stroke-width: 1.6; }
+  .sub { fill: #FFFFFF; stroke: #0B0B6E; stroke-width: 1.8; }
+  .fuera { fill: #FFF2E8; stroke-dasharray: 7 5; }
+  .decision { fill: #FFFFFF; stroke: #0B0B6E; stroke-width: 1.8; stroke-linejoin: round; }
+  .extremo { fill: #0B0B6E; }
+  .t { fill: #2B2D42; font-size: 15px; text-anchor: middle; }
+  .t-dec { fill: #0B0B6E; font-size: 14.5px; font-weight: 700; text-anchor: middle; }
+  .t-ext { fill: #FFFFFF; font-size: 15px; font-weight: 700; text-anchor: middle; }
+  .t-sub { fill: #0B0B6E; font-size: 15px; font-weight: 600; text-anchor: middle; }
+  .linea { fill: none; stroke: #4F5B73; stroke-width: 1.8; stroke-linejoin: round; }
+  .punteada { stroke-dasharray: 7 5; }
+  .etq { fill: #0B0B6E; font-size: 14px; font-weight: 700; }
+  .etq-fondo { fill: #FFFFFF; }
+  .titulo { fill: #0B0B6E; font-size: 24px; font-weight: 700; }
+  .id { fill: #FF6600; font-size: 13px; font-weight: 700; letter-spacing: 0.3em; }
+</style>
+<defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4F5B73"/></marker></defs>
+<rect width="648" height="1236" fill="#FFFFFF"/>
+<text class="id" x="24" y="38">S-08</text>
+<text class="titulo" x="24" y="70">Descontar las fechas de una suspensión</text>
+<rect class="carril-sis" x="24" y="92" width="600" height="1120" rx="14"/>
+<text class="carril-etq" x="324" y="126">SISTEMA</text>
+<path class="linea" d="M174 236 L174 304" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 388 L174 422" marker-end="url(#flecha)"/>
+<path class="linea" d="M292 478 L356 478" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 534 L174 568" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 652 L174 686" marker-end="url(#flecha)"/>
+<path class="linea" d="M474 520 L474 660 L174 660 L174 686" marker-end="url(#flecha)"/>
+<path class="linea" d="M56 742 L34 742 L34 478 L56 478" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 798 L174 818" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 930 L174 964" marker-end="url(#flecha)"/>
+<path class="linea" d="M292 874 L356 874" marker-end="url(#flecha)"/>
+<path class="linea" d="M174 1048 L174 1116" marker-end="url(#flecha)"/>
+<path class="linea" d="M474 916 L474 1090 L174 1090 L174 1116" marker-end="url(#flecha)"/>
+<rect class="extremo" x="99" y="192" width="150" height="44" rx="22"/>
+<text class="t-ext" x="174" y="219">Suspensión y día</text>
+<rect class="sistema" x="56" y="304" width="236" height="84" rx="8"/>
+<text class="t" x="174" y="332">Toma los partidos del</text>
+<text class="t" x="174" y="351">equipo entre la sanción y</text>
+<text class="t" x="174" y="370">el día</text>
+<polygon class="decision" points="174,422 292,478 174,534 56,478"/>
+<text class="t-dec" x="174" y="474">¿El partido se</text>
+<text class="t-dec" x="174" y="493">jugó?</text>
+<rect class="sistema" x="356" y="436" width="236" height="84" rx="8"/>
+<text class="t" x="474" y="474">Suspendido o libre: no</text>
+<text class="t" x="474" y="493">cuenta</text>
+<rect class="sistema" x="56" y="568" width="236" height="84" rx="8"/>
+<text class="t" x="174" y="615">Descuenta una fecha</text>
+<polygon class="decision" points="174,686 292,742 174,798 56,742"/>
+<text class="t-dec" x="174" y="747">¿Quedan partidos?</text>
+<polygon class="decision" points="174,818 292,874 174,930 56,874"/>
+<text class="t-dec" x="174" y="870">¿Le quedan</text>
+<text class="t-dec" x="174" y="889">fechas?</text>
+<rect class="sistema" x="356" y="832" width="236" height="84" rx="8"/>
+<text class="t" x="474" y="879">Cumplida</text>
+<rect class="sistema" x="56" y="964" width="236" height="84" rx="8"/>
+<text class="t" x="174" y="1002">Vigente: «le quedan N</text>
+<text class="t" x="174" y="1021">fechas»</text>
+<rect class="extremo" x="99" y="1116" width="150" height="44" rx="22"/>
+<text class="t-ext" x="174" y="1143">Lo que queda</text>
+<text class="etq" x="300" y="470" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">No</text>
+<text class="etq" x="182" y="552" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">Sí</text>
+<text class="etq" x="48" y="734" text-anchor="end" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">Sí</text>
+<text class="etq" x="182" y="816" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">No</text>
+<text class="etq" x="182" y="948" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">Sí</text>
+<text class="etq" x="300" y="866" text-anchor="start" paint-order="stroke" stroke="#EEF0FC" stroke-width="5" stroke-linejoin="round">No</text>
+</svg>
