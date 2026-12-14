@@ -15,6 +15,7 @@ Representa lo que la demo guarda hoy, según [`modelos.js`](../../src/core/domai
 - `unidad` dice en qué está expresado el monto de un CARGO o una MULTA: pesos, UM o UR. `monto_restante` es lo que falta pagar, en esa misma unidad.
 - COTIZACIÓN guarda el valor en pesos de la UM y la UR desde cada fecha. No se pisa: cuando cambia se agrega una nueva, y vale la última con `vigente_desde` igual o anterior al día que importa.
 - `cotización` y `monto_cancelado` de un MOVIMIENTO dicen con qué valor de la unidad se pagó y cuánto descontó del cargo. Solo se completan en los pagos a un cargo en UM o UR (`monto_cancelado` también en pesos).
+- `{versiones}` de FORMULARIO_ARBITRAL guarda cómo era antes de cada corrección: terna, observaciones, eventos y quién y cuándo lo cargó.
 - `documento` agrupa la cédula, la foto y la firma de cada inscripción: cuándo y quién las presentó y las validó.
 - `parámetros` de TEMPORADA reúne:
   - **Valores y montos:** monto_inscripcion, monto_pase, monto_pase_especial, monto_confirmacion, monto_derecho_protesta, ur_equipo_nuevo.

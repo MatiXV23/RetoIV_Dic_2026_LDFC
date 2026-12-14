@@ -1,0 +1,939 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3345 1998" width="3345" height="1998" font-family="Montserrat, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<title>Modelo físico de la base de datos (PostgreSQL 17)</title>
+<style>.bg{fill:#FFFFFF}.tab{fill:#FFFFFF;stroke:#03033A;stroke-width:1.6}.cab{fill:#F1F0FF}.sep{stroke:#DADCE9;stroke-width:1}
+.nom{font-size:17px;font-weight:700;fill:#03033A;text-anchor:middle}.col{font-size:15px;fill:#03033A}.col.pk{font-weight:700}.col.nulo{font-style:italic;fill:#5B6072}
+.tipo{font-size:14px;fill:#5B6072;text-anchor:end}.mk{font-size:11.5px;font-weight:700}.mk.pk{fill:#FF6600}.mk.fk{fill:#03033A}.mk.uq{fill:#5B6072}
+.pie{font-size:13px;fill:#5B6072}.caja{fill:#F8F8FD;stroke:#DADCE9;stroke-width:1.6}.cab-caja{fill:#FF6600;font-size:16px;font-weight:700;text-anchor:middle}
+.en{font-size:14px;font-weight:700;fill:#03033A}.ev{font-size:13px;fill:#5B6072}.ley{font-size:14px;fill:#03033A}
+.lin{fill:none;stroke:#4F5B73;stroke-width:1.6;stroke-linejoin:round}.halo{fill:none;stroke:#FFFFFF;stroke-width:7;stroke-linejoin:round}.marca{fill:none;stroke:#4F5B73;stroke-width:1.6}.marca-o{fill:#FFFFFF;stroke:#4F5B73;stroke-width:1.6}
+.h1{font-size:30px;font-weight:700;fill:#03033A}.h2{font-size:17px;fill:#5B6072}</style>
+<rect class="bg" width="3345" height="1998"/>
+<text class="h1" x="108" y="62">Modelo físico de la base de datos</text>
+<text class="h2" x="108" y="94">PostgreSQL 17 · 26 tablas · según database/00_tipos.sql a 09_triggers.sql al 14/12/2026</text>
+<path class="halo" d="M108.0 421.0L68.0 421.0L68.0 187.0L108.0 187.0"/><path class="lin" d="M108.0 421.0L68.0 421.0L68.0 187.0L108.0 187.0"/>
+<path class="halo" d="M108.0 563.0L54.0 563.0L54.0 203.0L108.0 203.0"/><path class="lin" d="M108.0 563.0L54.0 563.0L54.0 203.0L108.0 203.0"/>
+<path class="halo" d="M438.0 783.0L478.0 783.0L478.0 203.0L528.0 203.0"/><path class="lin" d="M438.0 783.0L478.0 783.0L478.0 203.0L528.0 203.0"/>
+<path class="halo" d="M108.0 731.0L40.0 731.0L40.0 219.0L108.0 219.0"/><path class="lin" d="M108.0 731.0L40.0 731.0L40.0 219.0L108.0 219.0"/>
+<path class="halo" d="M1540.0 473.0L1636.0 473.0L1636.0 180.0L1540.0 180.0"/><path class="lin" d="M1540.0 473.0L1636.0 473.0L1636.0 180.0L1540.0 180.0"/>
+<path class="halo" d="M933.0 783.0L987.0 783.0L987.0 1009.0L933.0 1009.0"/><path class="lin" d="M933.0 783.0L987.0 783.0L987.0 1009.0L933.0 1009.0"/>
+<path class="halo" d="M933.0 565.0L973.0 565.0L973.0 757.0L933.0 757.0"/><path class="lin" d="M933.0 565.0L973.0 565.0L973.0 757.0L933.0 757.0"/>
+<path class="halo" d="M1083.0 229.0L1001.0 229.0L1001.0 203.0L933.0 203.0"/><path class="lin" d="M1083.0 229.0L1001.0 229.0L1001.0 203.0L933.0 203.0"/>
+<path class="halo" d="M1083.0 255.0L1015.0 255.0L1015.0 993.0L933.0 993.0"/><path class="lin" d="M1083.0 255.0L1015.0 255.0L1015.0 993.0L933.0 993.0"/>
+<path class="halo" d="M2076.0 423.0L2172.0 423.0L2172.0 203.0L2076.0 203.0"/><path class="lin" d="M2076.0 423.0L2172.0 423.0L2172.0 203.0L2076.0 203.0"/>
+<path class="halo" d="M1746.0 449.0L1692.0 449.0L1692.0 164.0L1540.0 164.0"/><path class="lin" d="M1746.0 449.0L1692.0 449.0L1692.0 164.0L1540.0 164.0"/>
+<path class="halo" d="M2324.0 255.0L2158.0 255.0L2158.0 384.0L2076.0 384.0"/><path class="lin" d="M2324.0 255.0L2158.0 255.0L2158.0 384.0L2076.0 384.0"/>
+<path class="halo" d="M2324.0 281.0L2186.0 281.0L2186.0 400.0L2076.0 400.0"/><path class="lin" d="M2324.0 281.0L2186.0 281.0L2186.0 400.0L2076.0 400.0"/>
+<path class="halo" d="M1083.0 717.0L1043.0 717.0L1043.0 539.0L933.0 539.0"/><path class="lin" d="M1083.0 717.0L1043.0 717.0L1043.0 539.0L933.0 539.0"/>
+<path class="halo" d="M1540.0 743.0L1650.0 743.0L1650.0 196.0L1540.0 196.0"/><path class="lin" d="M1540.0 743.0L1650.0 743.0L1650.0 196.0L1540.0 196.0"/>
+<path class="halo" d="M1540.0 769.0L1664.0 769.0L1664.0 212.0L1540.0 212.0"/><path class="lin" d="M1540.0 769.0L1664.0 769.0L1664.0 212.0L1540.0 212.0"/>
+<path class="halo" d="M1083.0 795.0L1029.0 795.0L1029.0 397.0L933.0 397.0"/><path class="lin" d="M1083.0 795.0L1029.0 795.0L1029.0 397.0L933.0 397.0"/>
+<path class="halo" d="M1746.0 849.0L1706.0 849.0L1706.0 675.0L1540.0 675.0"/><path class="lin" d="M1746.0 849.0L1706.0 849.0L1706.0 675.0L1540.0 675.0"/>
+<path class="halo" d="M1746.0 875.0L1678.0 875.0L1678.0 228.0L1540.0 228.0"/><path class="lin" d="M1746.0 875.0L1678.0 875.0L1678.0 228.0L1540.0 228.0"/>
+<path class="halo" d="M2324.0 493.0L2214.0 493.0L2214.0 823.0L2076.0 823.0"/><path class="lin" d="M2324.0 493.0L2214.0 493.0L2214.0 823.0L2076.0 823.0"/>
+<path class="halo" d="M2324.0 545.0L2200.0 545.0L2200.0 416.0L2076.0 416.0"/><path class="lin" d="M2324.0 545.0L2200.0 545.0L2200.0 416.0L2076.0 416.0"/>
+<path class="halo" d="M1746.0 1139.0L1608.0 1139.0L1608.0 691.0L1540.0 691.0"/><path class="lin" d="M1746.0 1139.0L1608.0 1139.0L1608.0 691.0L1540.0 691.0"/>
+<path class="halo" d="M2324.0 907.0L2242.0 907.0L2242.0 1121.0L2076.0 1121.0"/><path class="lin" d="M2324.0 907.0L2242.0 907.0L2242.0 1121.0L2076.0 1121.0"/>
+<path class="halo" d="M2324.0 661.0L2228.0 661.0L2228.0 1105.0L2076.0 1105.0"/><path class="lin" d="M2324.0 661.0L2228.0 661.0L2228.0 1105.0L2076.0 1105.0"/>
+<path class="halo" d="M2324.0 739.0L2144.0 739.0L2144.0 432.0L2076.0 432.0"/><path class="lin" d="M2324.0 739.0L2144.0 739.0L2144.0 432.0L2076.0 432.0"/>
+<path class="halo" d="M1746.0 1359.0L1622.0 1359.0L1622.0 244.0L1540.0 244.0"/><path class="lin" d="M1746.0 1359.0L1622.0 1359.0L1622.0 244.0L1540.0 244.0"/>
+<path class="halo" d="M1746.0 1385.0L1580.0 1385.0L1580.0 707.0L1540.0 707.0"/><path class="lin" d="M1746.0 1385.0L1580.0 1385.0L1580.0 707.0L1540.0 707.0"/>
+<path class="halo" d="M2324.0 1075.0L2256.0 1075.0L2256.0 1273.0L2076.0 1273.0"/><path class="lin" d="M2324.0 1075.0L2256.0 1075.0L2256.0 1273.0L2076.0 1273.0"/>
+<path class="halo" d="M2324.0 1205.0L2130.0 1205.0L2130.0 448.0L2076.0 448.0"/><path class="lin" d="M2324.0 1205.0L2130.0 1205.0L2130.0 448.0L2076.0 448.0"/>
+<path class="halo" d="M2324.0 1373.0L2270.0 1373.0L2270.0 1289.0L2076.0 1289.0"/><path class="lin" d="M2324.0 1373.0L2270.0 1373.0L2270.0 1289.0L2076.0 1289.0"/>
+<path class="halo" d="M2324.0 1593.0L2284.0 1593.0L2284.0 1948.0L1594.0 1948.0L1594.0 260.0L1540.0 260.0"/><path class="lin" d="M2324.0 1593.0L2284.0 1593.0L2284.0 1948.0L1594.0 1948.0L1594.0 260.0L1540.0 260.0"/>
+<path class="halo" d="M2712.0 1645.0L2752.0 1645.0L2752.0 1373.0L2712.0 1373.0"/><path class="lin" d="M2712.0 1645.0L2752.0 1645.0L2752.0 1373.0L2712.0 1373.0"/>
+<path class="halo" d="M2712.0 1671.0L2766.0 1671.0L2766.0 203.0L2712.0 203.0"/><path class="lin" d="M2712.0 1671.0L2766.0 1671.0L2766.0 203.0L2712.0 203.0"/>
+<path class="halo" d="M2324.0 1619.0L2116.0 1619.0L2116.0 464.0L2076.0 464.0"/><path class="lin" d="M2324.0 1619.0L2116.0 1619.0L2116.0 464.0L2076.0 464.0"/>
+<path class="halo" d="M2820.0 411.0L2780.0 411.0L2780.0 1567.0L2712.0 1567.0"/><path class="lin" d="M2820.0 411.0L2780.0 411.0L2780.0 1567.0L2712.0 1567.0"/>
+<g><rect class="tab" x="108" y="150" width="330" height="174" rx="8"/>
+<path class="cab" d="M108.8 158Q108.8 150.8 116 150.8L430 150.8Q437.2 150.8 437.2 158L437.2 190L108.8 190Z"/>
+<path class="sep" d="M108 190L438 190" style="stroke:#03033A;stroke-width:1.2"/>
+<text class="nom" x="273.0" y="176">usuario</text>
+<text class="mk pk" x="118" y="207.0">PK</text>
+<text class="col pk" x="152" y="208.0">id</text>
+<text class="tipo" x="426" y="208.0">serial</text>
+<path class="sep" d="M118 216L428 216"/>
+<text class="mk uq" x="118" y="233.0">UQ</text>
+<text class="col" x="152" y="234.0">username</text>
+<text class="tipo" x="426" y="234.0">text</text>
+<path class="sep" d="M118 242L428 242"/>
+<text class="col" x="152" y="260.0">nombre</text>
+<text class="tipo" x="426" y="260.0">text</text>
+<path class="sep" d="M118 268L428 268"/>
+<text class="col" x="152" y="286.0">rol</text>
+<text class="tipo" x="426" y="286.0">rol_usuario</text>
+<path class="sep" d="M108 294L438 294"/>
+<text class="pie" x="120" y="314">UQ (id, rol)</text>
+</g>
+<g><rect class="tab" x="108" y="368" width="330" height="98" rx="8"/>
+<path class="cab" d="M108.8 376Q108.8 368.8 116 368.8L430 368.8Q437.2 368.8 437.2 376L437.2 408L108.8 408Z"/>
+<path class="sep" d="M108 408L438 408" style="stroke:#03033A;stroke-width:1.2"/>
+<text class="nom" x="273.0" y="394">usuario_contrasena</text>
+<text class="mk pk" x="118" y="425.0">PK</text>
+<text class="mk fk" x="138" y="425.0">FK</text>
+<text class="col pk" x="162" y="426.0">usuario_id</text>
+<text class="tipo" x="426" y="426.0">integer</text>
+<path class="sep" d="M118 434L428 434"/>
+<text class="col" x="152" y="452.0">hash</text>
+<text class="tipo" x="426" y="452.0">text</text>
+</g>
+<g><rect class="tab" x="108" y="510" width="330" height="124" rx="8"/>
+<path class="cab" d="M108.8 518Q108.8 510.8 116 510.8L430 510.8Q437.2 510.8 437.2 518L437.2 550L108.8 550Z"/>
+<path class="sep" d="M108 550L438 550" style="stroke:#03033A;stroke-width:1.2"/>
+<text class="nom" x="273.0" y="536">cuerpo_neutral</text>
+<text class="mk pk" x="118" y="567.0">PK</text>
+<text class="mk fk" x="138" y="567.0">FK</text>
+<text class="col pk" x="162" y="568.0">usuario_id</text>
+<text class="tipo" x="426" y="568.0">integer</text>
+<path class="sep" d="M118 576L428 576"/>
+<text class="mk fk" x="118" y="593.0">FK</text>
+<text class="col" x="152" y="594.0">rol</text>
+<text class="tipo" x="426" y="594.0">rol_usuario</text>
+<path class="sep" d="M118 602L428 602"/>
+<text class="col nulo" x="152" y="620.0">cargo</text>
+<text class="tipo" x="426" y="620.0">text</text>
+</g>
+<g><rect class="tab" x="108" y="678" width="330" height="124" rx="8"/>
+<path class="cab" d="M108.8 686Q108.8 678.8 116 678.8L430 678.8Q437.2 678.8 437.2 686L437.2 718L108.8 718Z"/>
+<path class="sep" d="M108 718L438 718" style="stroke:#03033A;stroke-width:1.2"/>
+<text class="nom" x="273.0" y="704">delegado</text>
+<text class="mk pk" x="118" y="735.0">PK</text>
+<text class="mk fk" x="138" y="735.0">FK</text>
+<text class="col pk" x="162" y="736.0">usuario_id</text>
+<text class="tipo" x="426" y="736.0">integer</text>
+<path class="sep" d="M118 744L428 744"/>
+<text class="mk fk" x="118" y="761.0">FK</text>
+<text class="col" x="152" y="762.0">rol</text>
+<text class="tipo" x="426" y="762.0">rol_usuario</text>
+<path class="sep" d="M118 770L428 770"/>
+<text class="mk fk" x="118" y="787.0">FK</text>
+<text class="col" x="152" y="788.0">equipo_id</text>
+<text class="tipo" x="426" y="788.0">integer</text>
+</g>
+<rect class="caja" x="108" y="846" width="330" height="218" rx="10"/>
+<text class="cab-caja" x="273.0" y="872">REFERENCIAS</text>
+<text class="mk pk" x="126" y="902">PK</text>
+<text class="ley" x="194" y="903">Clave primaria</text>
+<text class="mk fk" x="126" y="926">FK</text>
+<text class="ley" x="194" y="927">Clave foránea</text>
+<text class="mk uq" x="126" y="950">UQ</text>
+<text class="ley" x="194" y="951">Valor único</text>
+<text class="col nulo" x="126" y="975">dia</text>
+<text class="ley" x="194" y="975">Admite NULL</text>
+<path class="lin" d="M124 994L178 994"/>
+<path class="marca" d="M138.0 994.0L124.0 988.0M138.0 994.0L124.0 994.0M138.0 994.0L124.0 1000.0"/>
+<path class="marca" d="M169.0 988.5L169.0 999.5"/>
+<path class="marca" d="M164.0 988.5L164.0 999.5"/>
+<text class="ley" x="194" y="999">Muchas filas apuntan a una</text>
+<path class="lin" d="M124 1018L178 1018"/>
+<path class="marca" d="M136.0 1012.5L136.0 1023.5"/>
+<path class="marca" d="M169.0 1012.5L169.0 1023.5"/>
+<path class="marca" d="M164.0 1012.5L164.0 1023.5"/>
+<text class="ley" x="194" y="1023">Una fila apunta a una (1 a 1)</text>
+<path class="lin" d="M124 1042L178 1042"/>
+<path class="marca" d="M138.0 1042.0L124.0 1036.0M138.0 1042.0L124.0 1042.0M138.0 1042.0L124.0 1048.0"/>
+<path class="marca" d="M169.0 1036.5L169.0 1047.5"/>
+<circle class="marca-o" cx="157.0" cy="1042.0" r="4.5"/>
+<text class="ley" x="194" y="1047">La FK admite NULL</text>
+<rect class="caja" x="108" y="1108" width="330" height="716" rx="10"/>
+<text class="cab-caja" x="273.0" y="1134">TIPOS ENUM</text>
+<text class="en" x="126" y="1163">rol_usuario</text>
+<text class="ev" x="126" y="1181">cuerpo-neutral, delegado</text>
+<text class="en" x="126" y="1207">tipo_torneo</text>
+<text class="ev" x="126" y="1225">rueda, liguilla</text>
+<text class="en" x="126" y="1251">estado_equipo_temporada</text>
+<text class="ev" x="126" y="1269">activo, pendiente-asamblea</text>
+<text class="en" x="126" y="1295">cupo</text>
+<text class="ev" x="126" y="1313">primera, oriundo, juvenil</text>
+<text class="en" x="126" y="1339">motivo_baja</text>
+<text class="ev" x="126" y="1357">pase, otro</text>
+<text class="en" x="126" y="1383">tipo_pase</text>
+<text class="ev" x="126" y="1401">entre-temporadas, dia-de-pases</text>
+<text class="en" x="126" y="1427">estado_partido</text>
+<text class="ev" x="126" y="1445">sin-programar, programado, jugado,</text>
+<text class="ev" x="126" y="1463">suspendido</text>
+<text class="en" x="126" y="1489">tipo_evento</text>
+<text class="ev" x="126" y="1507">gol, amarilla, roja</text>
+<text class="en" x="126" y="1533">tipo_sancion</text>
+<text class="ev" x="126" y="1551">suspension, multa</text>
+<text class="en" x="126" y="1577">origen_sancion</text>
+<text class="ev" x="126" y="1595">roja, acumulacion, multa-rojas,</text>
+<text class="ev" x="126" y="1613">manual</text>
+<text class="en" x="126" y="1639">rol_persona_sancionada</text>
+<text class="ev" x="126" y="1657">tecnico, ayudante, delegado</text>
+<text class="en" x="126" y="1683">unidad</text>
+<text class="ev" x="126" y="1701">UYU, UM, UR</text>
+<text class="en" x="126" y="1727">origen_cargo</text>
+<text class="ev" x="126" y="1745">inscripcion, pase, confirmacion,</text>
+<text class="ev" x="126" y="1763">multa, manual</text>
+<text class="en" x="126" y="1789">tipo_movimiento</text>
+<text class="ev" x="126" y="1807">ingreso, egreso</text>
+<g><rect class="tab" x="528" y="150" width="405" height="150" rx="8"/>
+<path class="cab" d="M528.8 158Q528.8 150.8 536 150.8L925 150.8Q932.2 150.8 932.2 158L932.2 190L528.8 190Z"/>
+<path class="sep" d="M528 190L933 190" style="stroke:#03033A;stroke-width:1.2"/>
+<text class="nom" x="730.5" y="176">equipo</text>
+<text class="mk pk" x="538" y="207.0">PK</text>
+<text class="col pk" x="572" y="208.0">id</text>
+<text class="tipo" x="921" y="208.0">serial</text>
+<path class="sep" d="M538 216L923 216"/>
+<text class="mk uq" x="538" y="233.0">UQ</text>
+<text class="col" x="572" y="234.0">nombre</text>
+<text class="tipo" x="921" y="234.0">text</text>
+<path class="sep" d="M538 242L923 242"/>
+<text class="col" x="572" y="260.0">iniciales</text>
+<text class="tipo" x="921" y="260.0">text</text>
+<path class="sep" d="M538 268L923 268"/>
+<text class="col nulo" x="572" y="286.0">escudo</text>
+<text class="tipo" x="921" y="286.0">text</text>
+</g>
+<g><rect class="tab" x="528" y="344" width="405" height="98" rx="8"/>
+<path class="cab" d="M528.8 352Q528.8 344.8 536 344.8L925 344.8Q932.2 344.8 932.2 352L932.2 384L528.8 384Z"/>
+<path class="sep" d="M528 384L933 384" style="stroke:#03033A;stroke-width:1.2"/>
+<text class="nom" x="730.5" y="370">cancha</text>
+<text class="mk pk" x="538" y="401.0">PK</text>
+<text class="col pk" x="572" y="402.0">id</text>
+<text class="tipo" x="921" y="402.0">serial</text>
+<path class="sep" d="M538 410L923 410"/>
+<text class="mk uq" x="538" y="427.0">UQ</text>
+<text class="col" x="572" y="428.0">nombre</text>
+<text class="tipo" x="921" y="428.0">text</text>
+</g>
+<g><rect class="tab" x="528" y="486" width="405" height="174" rx="8"/>
+<path class="cab" d="M528.8 494Q528.8 486.8 536 486.8L925 486.8Q932.2 486.8 932.2 494L932.2 526L528.8 526Z"/>
+<path class="sep" d="M528 526L933 526" style="stroke:#03033A;stroke-width:1.2"/>
+<text class="nom" x="730.5" y="512">fecha</text>
+<text class="mk pk" x="538" y="543.0">PK</text>
+<text class="col pk" x="572" y="544.0">id</text>
+<text class="tipo" x="921" y="544.0">serial</text>
+<path class="sep" d="M538 552L923 552"/>
+<text class="mk fk" x="538" y="569.0">FK</text>
+<text class="col" x="572" y="570.0">torneo_id</text>
+<text class="tipo" x="921" y="570.0">integer</text>
+<path class="sep" d="M538 578L923 578"/>
+<text class="col" x="572" y="596.0">numero</text>
+<text class="tipo" x="921" y="596.0">smallint</text>
+<path class="sep" d="M538 604L923 604"/>
+<text class="col nulo" x="572" y="622.0">dia</text>
+<text class="tipo" x="921" y="622.0">date</text>
+<path class="sep" d="M528 630L933 630"/>
+<text class="pie" x="540" y="650">UQ (torneo_id, numero)</text>
+</g>
+<g><rect class="tab" x="528" y="704" width="405" height="200" rx="8"/>
+<path class="cab" d="M528.8 712Q528.8 704.8 536 704.8L925 704.8Q932.2 704.8 932.2 712L932.2 744L528.8 744Z"/>
+<path class="sep" d="M528 744L933 744" style="stroke:#03033A;stroke-width:1.2"/>
+<text class="nom" x="730.5" y="730">torneo</text>
+<text class="mk pk" x="538" y="761.0">PK</text>
+<text class="col pk" x="572" y="762.0">id</text>
+<text class="tipo" x="921" y="762.0">serial</text>
+<path class="sep" d="M538 770L923 770"/>
+<text class="mk fk" x="538" y="787.0">FK</text>
+<text class="col" x="572" y="788.0">temporada_id</text>
+<text class="tipo" x="921" y="788.0">integer</text>
+<path class="sep" d="M538 796L923 796"/>
+<text class="col" x="572" y="814.0">nombre</text>
+<text class="tipo" x="921" y="814.0">text</text>
+<path class="sep" d="M538 822L923 822"/>
+<text class="col" x="572" y="840.0">tipo</text>
+<text class="tipo" x="921" y="840.0">tipo_torneo</text>
+<path class="sep" d="M538 848L923 848"/>
+<text class="col" x="572" y="866.0">orden</text>
+<text class="tipo" x="921" y="866.0">smallint</text>
+<path class="sep" d="M528 874L933 874"/>
+<text class="pie" x="540" y="894">UQ (temporada_id, nombre)</text>
+</g>
+<g><rect class="tab" x="528" y="948" width="405" height="644" rx="8"/>
+<path class="cab" d="M528.8 956Q528.8 948.8 536 948.8L925 948.8Q932.2 948.8 932.2 956L932.2 988L528.8 988Z"/>
+<path class="sep" d="M528 988L933 988" style="stroke:#03033A;stroke-width:1.2"/>
+<text class="nom" x="730.5" y="974">temporada</text>
+<text class="mk pk" x="538" y="1005.0">PK</text>
+<text class="col pk" x="572" y="1006.0">id</text>
+<text class="tipo" x="921" y="1006.0">serial</text>
+<path class="sep" d="M538 1014L923 1014"/>
+<text class="mk uq" x="538" y="1031.0">UQ</text>
+<text class="col" x="572" y="1032.0">anio</text>
+<text class="tipo" x="921" y="1032.0">smallint</text>
+<path class="sep" d="M538 1040L923 1040"/>
+<text class="col" x="572" y="1058.0">nombre</text>
+<text class="tipo" x="921" y="1058.0">text</text>
+<path class="sep" d="M538 1066L923 1066"/>
+<text class="col" x="572" y="1084.0">inicio</text>
+<text class="tipo" x="921" y="1084.0">date</text>
+<path class="sep" d="M538 1092L923 1092"/>
+<text class="col" x="572" y="1110.0">fin</text>
+<text class="tipo" x="921" y="1110.0">date</text>
+<path class="sep" d="M538 1118L923 1118"/>
+<text class="col" x="572" y="1136.0">dia_pases</text>
+<text class="tipo" x="921" y="1136.0">date</text>
+<path class="sep" d="M538 1144L923 1144"/>
+<text class="col" x="572" y="1162.0">inicio_liguilla</text>
+<text class="tipo" x="921" y="1162.0">date</text>
+<path class="sep" d="M538 1170L923 1170"/>
+<text class="col" x="572" y="1188.0">monto_inscripcion</text>
+<text class="tipo" x="921" y="1188.0">numeric(12,2)</text>
+<path class="sep" d="M538 1196L923 1196"/>
+<text class="col" x="572" y="1214.0">monto_pase</text>
+<text class="tipo" x="921" y="1214.0">numeric(12,2)</text>
+<path class="sep" d="M538 1222L923 1222"/>
+<text class="col" x="572" y="1240.0">monto_pase_especial</text>
+<text class="tipo" x="921" y="1240.0">numeric(12,2)</text>
+<path class="sep" d="M538 1248L923 1248"/>
+<text class="col nulo" x="572" y="1266.0">monto_confirmacion</text>
+<text class="tipo" x="921" y="1266.0">numeric(12,2)</text>
+<path class="sep" d="M538 1274L923 1274"/>
+<text class="col nulo" x="572" y="1292.0">monto_derecho_protesta</text>
+<text class="tipo" x="921" y="1292.0">numeric(12,2)</text>
+<path class="sep" d="M538 1300L923 1300"/>
+<text class="col" x="572" y="1318.0">ur_equipo_nuevo</text>
+<text class="tipo" x="921" y="1318.0">numeric(8,2)</text>
+<path class="sep" d="M538 1326L923 1326"/>
+<text class="col" x="572" y="1344.0">amarillas_por_fecha</text>
+<text class="tipo" x="921" y="1344.0">smallint</text>
+<path class="sep" d="M538 1352L923 1352"/>
+<text class="col" x="572" y="1370.0">amarillas_por_fecha_liguilla</text>
+<text class="tipo" x="921" y="1370.0">smallint</text>
+<path class="sep" d="M538 1378L923 1378"/>
+<text class="col" x="572" y="1396.0">roja_reinicia_amarillas</text>
+<text class="tipo" x="921" y="1396.0">boolean</text>
+<path class="sep" d="M538 1404L923 1404"/>
+<text class="col" x="572" y="1422.0">fechas_por_roja</text>
+<text class="tipo" x="921" y="1422.0">smallint</text>
+<path class="sep" d="M538 1430L923 1430"/>
+<text class="col" x="572" y="1448.0">rojas_por_multa</text>
+<text class="tipo" x="921" y="1448.0">smallint</text>
+<path class="sep" d="M538 1456L923 1456"/>
+<text class="col" x="572" y="1474.0">rojas_por_multa_liguilla</text>
+<text class="tipo" x="921" y="1474.0">smallint</text>
+<path class="sep" d="M538 1482L923 1482"/>
+<text class="col" x="572" y="1500.0">um_multa_rojas</text>
+<text class="tipo" x="921" y="1500.0">numeric(8,2)</text>
+<path class="sep" d="M538 1508L923 1508"/>
+<text class="col" x="572" y="1526.0">expulsados_para_observacion</text>
+<text class="tipo" x="921" y="1526.0">smallint</text>
+<path class="sep" d="M538 1534L923 1534"/>
+<text class="col" x="572" y="1552.0">puntos_victoria</text>
+<text class="tipo" x="921" y="1552.0">smallint</text>
+<path class="sep" d="M538 1560L923 1560"/>
+<text class="col" x="572" y="1578.0">puntos_empate</text>
+<text class="tipo" x="921" y="1578.0">smallint</text>
+</g>
+<g><rect class="tab" x="1083" y="150" width="457" height="200" rx="8"/>
+<path class="cab" d="M1083.8 158Q1083.8 150.8 1091 150.8L1532 150.8Q1539.2 150.8 1539.2 158L1539.2 190L1083.8 190Z"/>
+<path class="sep" d="M1083 190L1540 190" style="stroke:#03033A;stroke-width:1.2"/>
+<text class="nom" x="1311.5" y="176">equipo_temporada</text>
+<text class="mk pk" x="1093" y="207.0">PK</text>
+<text class="col pk" x="1127" y="208.0">id</text>
+<text class="tipo" x="1528" y="208.0">serial</text>
+<path class="sep" d="M1093 216L1530 216"/>
+<text class="mk fk" x="1093" y="233.0">FK</text>
+<text class="col" x="1127" y="234.0">equipo_id</text>
+<text class="tipo" x="1528" y="234.0">integer</text>
+<path class="sep" d="M1093 242L1530 242"/>
+<text class="mk fk" x="1093" y="259.0">FK</text>
+<text class="col" x="1127" y="260.0">temporada_id</text>
+<text class="tipo" x="1528" y="260.0">integer</text>
+<path class="sep" d="M1093 268L1530 268"/>
+<text class="col" x="1127" y="286.0">confirmado</text>
+<text class="tipo" x="1528" y="286.0">boolean</text>
+<path class="sep" d="M1093 294L1530 294"/>
+<text class="col" x="1127" y="312.0">estado</text>
+<text class="tipo" x="1528" y="312.0">estado_equipo_temporada</text>
+<path class="sep" d="M1083 320L1540 320"/>
+<text class="pie" x="1095" y="340">UQ (equipo_id, temporada_id)</text>
+</g>
+<g><rect class="tab" x="1083" y="394" width="457" height="200" rx="8"/>
+<path class="cab" d="M1083.8 402Q1083.8 394.8 1091 394.8L1532 394.8Q1539.2 394.8 1539.2 402L1539.2 434L1083.8 434Z"/>
+<path class="sep" d="M1083 434L1540 434" style="stroke:#03033A;stroke-width:1.2"/>
+<text class="nom" x="1311.5" y="420">equipo_temporada_baja</text>
+<text class="mk pk" x="1093" y="451.0">PK</text>
+<text class="col pk" x="1127" y="452.0">id</text>
+<text class="tipo" x="1528" y="452.0">serial</text>
+<path class="sep" d="M1093 460L1530 460"/>
+<text class="mk fk" x="1093" y="477.0">FK</text>
+<text class="col" x="1127" y="478.0">equipo_temporada_id</text>
+<text class="tipo" x="1528" y="478.0">integer</text>
+<path class="sep" d="M1093 486L1530 486"/>
+<text class="col" x="1127" y="504.0">motivo</text>
+<text class="tipo" x="1528" y="504.0">text</text>
+<path class="sep" d="M1093 512L1530 512"/>
+<text class="col" x="1127" y="530.0">fecha</text>
+<text class="tipo" x="1528" y="530.0">date</text>
+<path class="sep" d="M1093 538L1530 538"/>
+<text class="col" x="1127" y="556.0">vigente</text>
+<text class="tipo" x="1528" y="556.0">boolean</text>
+<path class="sep" d="M1083 564L1540 564"/>
+<text class="pie" x="1095" y="584">UQ (equipo_temporada_id) si vigente</text>
+</g>
+<g><rect class="tab" x="1083" y="638" width="457" height="330" rx="8"/>
+<path class="cab" d="M1083.8 646Q1083.8 638.8 1091 638.8L1532 638.8Q1539.2 638.8 1539.2 646L1539.2 678L1083.8 678Z"/>
+<path class="sep" d="M1083 678L1540 678" style="stroke:#03033A;stroke-width:1.2"/>
+<text class="nom" x="1311.5" y="664">partido</text>
+<text class="mk pk" x="1093" y="695.0">PK</text>
+<text class="col pk" x="1127" y="696.0">id</text>
+<text class="tipo" x="1528" y="696.0">serial</text>
+<path class="sep" d="M1093 704L1530 704"/>
+<text class="mk fk" x="1093" y="721.0">FK</text>
+<text class="col" x="1127" y="722.0">fecha_id</text>
+<text class="tipo" x="1528" y="722.0">integer</text>
+<path class="sep" d="M1093 730L1530 730"/>
+<text class="mk fk" x="1093" y="747.0">FK</text>
+<text class="col" x="1127" y="748.0">local_id</text>
+<text class="tipo" x="1528" y="748.0">integer</text>
+<path class="sep" d="M1093 756L1530 756"/>
+<text class="mk fk" x="1093" y="773.0">FK</text>
+<text class="col" x="1127" y="774.0">visitante_id</text>
+<text class="tipo" x="1528" y="774.0">integer</text>
+<path class="sep" d="M1093 782L1530 782"/>
+<text class="mk fk" x="1093" y="799.0">FK</text>
+<text class="col nulo" x="1127" y="800.0">cancha_id</text>
+<text class="tipo" x="1528" y="800.0">integer</text>
+<path class="sep" d="M1093 808L1530 808"/>
+<text class="col nulo" x="1127" y="826.0">dia</text>
+<text class="tipo" x="1528" y="826.0">date</text>
+<path class="sep" d="M1093 834L1530 834"/>
+<text class="col nulo" x="1127" y="852.0">hora_inicio</text>
+<text class="tipo" x="1528" y="852.0">time</text>
+<path class="sep" d="M1093 860L1530 860"/>
+<text class="col nulo" x="1127" y="878.0">goles_local</text>
+<text class="tipo" x="1528" y="878.0">smallint</text>
+<path class="sep" d="M1093 886L1530 886"/>
+<text class="col nulo" x="1127" y="904.0">goles_visitante</text>
+<text class="tipo" x="1528" y="904.0">smallint</text>
+<path class="sep" d="M1093 912L1530 912"/>
+<text class="col" x="1127" y="930.0">estado</text>
+<text class="tipo" x="1528" y="930.0">estado_partido</text>
+<path class="sep" d="M1083 938L1540 938"/>
+<text class="pie" x="1095" y="958">UQ (cancha_id, dia, hora_inicio) si estado ≠ suspendido</text>
+</g>
+<g><rect class="tab" x="1746" y="150" width="330" height="176" rx="8"/>
+<path class="cab" d="M1746.8 158Q1746.8 150.8 1754 150.8L2068 150.8Q2075.2 150.8 2075.2 158L2075.2 190L1746.8 190Z"/>
+<path class="sep" d="M1746 190L2076 190" style="stroke:#03033A;stroke-width:1.2"/>
+<text class="nom" x="1911.0" y="176">jugador</text>
+<text class="mk pk" x="1756" y="207.0">PK</text>
+<text class="col pk" x="1790" y="208.0">id</text>
+<text class="tipo" x="2064" y="208.0">serial</text>
+<path class="sep" d="M1756 216L2066 216"/>
+<text class="mk uq" x="1756" y="233.0">UQ</text>
+<text class="col" x="1790" y="234.0">cedula</text>
+<text class="tipo" x="2064" y="234.0">text</text>
+<path class="sep" d="M1756 242L2066 242"/>
+<text class="col" x="1790" y="260.0">nombre</text>
+<text class="tipo" x="2064" y="260.0">text</text>
+<path class="sep" d="M1756 268L2066 268"/>
+<text class="col" x="1790" y="286.0">apellido</text>
+<text class="tipo" x="2064" y="286.0">text</text>
+<path class="sep" d="M1756 294L2066 294"/>
+<text class="col nulo" x="1790" y="312.0">fecha_nacimiento</text>
+<text class="tipo" x="2064" y="312.0">date</text>
+</g>
+<g><rect class="tab" x="1746" y="370" width="330" height="356" rx="8"/>
+<path class="cab" d="M1746.8 378Q1746.8 370.8 1754 370.8L2068 370.8Q2075.2 370.8 2075.2 378L2075.2 410L1746.8 410Z"/>
+<path class="sep" d="M1746 410L2076 410" style="stroke:#03033A;stroke-width:1.2"/>
+<text class="nom" x="1911.0" y="396">inscripcion</text>
+<text class="mk pk" x="1756" y="427.0">PK</text>
+<text class="mk fk" x="1776" y="427.0">FK</text>
+<text class="col pk" x="1800" y="428.0">jugador_id</text>
+<text class="tipo" x="2064" y="428.0">integer</text>
+<path class="sep" d="M1756 436L2066 436"/>
+<text class="mk pk" x="1756" y="453.0">PK</text>
+<text class="mk fk" x="1776" y="453.0">FK</text>
+<text class="col pk" x="1800" y="454.0">equipo_temporada_id</text>
+<text class="tipo" x="2064" y="454.0">integer</text>
+<path class="sep" d="M1756 462L2066 462"/>
+<text class="col" x="1790" y="480.0">numero_lbf</text>
+<text class="tipo" x="2064" y="480.0">smallint</text>
+<path class="sep" d="M1756 488L2066 488"/>
+<text class="col nulo" x="1790" y="506.0">cupo</text>
+<text class="tipo" x="2064" y="506.0">cupo</text>
+<path class="sep" d="M1756 514L2066 514"/>
+<text class="col nulo" x="1790" y="532.0">procedencia</text>
+<text class="tipo" x="2064" y="532.0">text</text>
+<path class="sep" d="M1756 540L2066 540"/>
+<text class="col" x="1790" y="558.0">fecha</text>
+<text class="tipo" x="2064" y="558.0">date</text>
+<path class="sep" d="M1756 566L2066 566"/>
+<text class="col" x="1790" y="584.0">pena_ofi</text>
+<text class="tipo" x="2064" y="584.0">boolean</text>
+<path class="sep" d="M1756 592L2066 592"/>
+<text class="col" x="1790" y="610.0">firma_registrada</text>
+<text class="tipo" x="2064" y="610.0">boolean</text>
+<path class="sep" d="M1756 618L2066 618"/>
+<text class="col nulo" x="1790" y="636.0">descartado_desde</text>
+<text class="tipo" x="2064" y="636.0">date</text>
+<path class="sep" d="M1756 644L2066 644"/>
+<text class="col nulo" x="1790" y="662.0">baja_fecha</text>
+<text class="tipo" x="2064" y="662.0">date</text>
+<path class="sep" d="M1756 670L2066 670"/>
+<text class="col nulo" x="1790" y="688.0">baja_motivo</text>
+<text class="tipo" x="2064" y="688.0">motivo_baja</text>
+<path class="sep" d="M1746 696L2076 696"/>
+<text class="pie" x="1758" y="716">UQ (equipo_temporada_id, numero_lbf)</text>
+</g>
+<g><rect class="tab" x="1746" y="770" width="330" height="246" rx="8"/>
+<path class="cab" d="M1746.8 778Q1746.8 770.8 1754 770.8L2068 770.8Q2075.2 770.8 2075.2 778L2075.2 810L1746.8 810Z"/>
+<path class="sep" d="M1746 810L2076 810" style="stroke:#03033A;stroke-width:1.2"/>
+<text class="nom" x="1911.0" y="796">planilla_partido</text>
+<text class="mk pk" x="1756" y="827.0">PK</text>
+<text class="col pk" x="1790" y="828.0">id</text>
+<text class="tipo" x="2064" y="828.0">serial</text>
+<path class="sep" d="M1756 836L2066 836"/>
+<text class="mk fk" x="1756" y="853.0">FK</text>
+<text class="col" x="1790" y="854.0">partido_id</text>
+<text class="tipo" x="2064" y="854.0">integer</text>
+<path class="sep" d="M1756 862L2066 862"/>
+<text class="mk fk" x="1756" y="879.0">FK</text>
+<text class="col" x="1790" y="880.0">equipo_temporada_id</text>
+<text class="tipo" x="2064" y="880.0">integer</text>
+<path class="sep" d="M1756 888L2066 888"/>
+<text class="col" x="1790" y="906.0">tecnico</text>
+<text class="tipo" x="2064" y="906.0">text</text>
+<path class="sep" d="M1756 914L2066 914"/>
+<text class="col" x="1790" y="932.0">ayudante</text>
+<text class="tipo" x="2064" y="932.0">text</text>
+<path class="sep" d="M1756 940L2066 940"/>
+<text class="col" x="1790" y="958.0">delegado</text>
+<text class="tipo" x="2064" y="958.0">text</text>
+<path class="sep" d="M1746 966L2076 966"/>
+<text class="pie" x="1758" y="986">UQ (partido_id, equipo_temporada_id)</text>
+<text class="pie" x="1758" y="1006">UQ (id, equipo_temporada_id)</text>
+</g>
+<g><rect class="tab" x="1746" y="1060" width="330" height="124" rx="8"/>
+<path class="cab" d="M1746.8 1068Q1746.8 1060.8 1754 1060.8L2068 1060.8Q2075.2 1060.8 2075.2 1068L2075.2 1100L1746.8 1100Z"/>
+<path class="sep" d="M1746 1100L2076 1100" style="stroke:#03033A;stroke-width:1.2"/>
+<text class="nom" x="1911.0" y="1086">formulario_arbitral</text>
+<text class="mk pk" x="1756" y="1117.0">PK</text>
+<text class="col pk" x="1790" y="1118.0">id</text>
+<text class="tipo" x="2064" y="1118.0">serial</text>
+<path class="sep" d="M1756 1126L2066 1126"/>
+<text class="mk fk" x="1756" y="1143.0">FK</text>
+<text class="mk uq" x="1776" y="1143.0">UQ</text>
+<text class="col" x="1800" y="1144.0">partido_id</text>
+<text class="tipo" x="2064" y="1144.0">integer</text>
+<path class="sep" d="M1756 1152L2066 1152"/>
+<text class="col" x="1790" y="1170.0">observaciones</text>
+<text class="tipo" x="2064" y="1170.0">text</text>
+</g>
+<g><rect class="tab" x="1746" y="1228" width="330" height="324" rx="8"/>
+<path class="cab" d="M1746.8 1236Q1746.8 1228.8 1754 1228.8L2068 1228.8Q2075.2 1228.8 2075.2 1236L2075.2 1268L1746.8 1268Z"/>
+<path class="sep" d="M1746 1268L2076 1268" style="stroke:#03033A;stroke-width:1.2"/>
+<text class="nom" x="1911.0" y="1254">sancion</text>
+<text class="mk pk" x="1756" y="1285.0">PK</text>
+<text class="col pk" x="1790" y="1286.0">id</text>
+<text class="tipo" x="2064" y="1286.0">serial</text>
+<path class="sep" d="M1756 1294L2066 1294"/>
+<text class="col" x="1790" y="1312.0">tipo</text>
+<text class="tipo" x="2064" y="1312.0">tipo_sancion</text>
+<path class="sep" d="M1756 1320L2066 1320"/>
+<text class="col" x="1790" y="1338.0">origen</text>
+<text class="tipo" x="2064" y="1338.0">origen_sancion</text>
+<path class="sep" d="M1756 1346L2066 1346"/>
+<text class="mk fk" x="1756" y="1363.0">FK</text>
+<text class="col" x="1790" y="1364.0">equipo_temporada_id</text>
+<text class="tipo" x="2064" y="1364.0">integer</text>
+<path class="sep" d="M1756 1372L2066 1372"/>
+<text class="mk fk" x="1756" y="1389.0">FK</text>
+<text class="col nulo" x="1790" y="1390.0">partido_id</text>
+<text class="tipo" x="2064" y="1390.0">integer</text>
+<path class="sep" d="M1756 1398L2066 1398"/>
+<text class="col" x="1790" y="1416.0">fecha</text>
+<text class="tipo" x="2064" y="1416.0">date</text>
+<path class="sep" d="M1756 1424L2066 1424"/>
+<text class="col nulo" x="1790" y="1442.0">motivo</text>
+<text class="tipo" x="2064" y="1442.0">text</text>
+<path class="sep" d="M1756 1450L2066 1450"/>
+<text class="col nulo" x="1790" y="1468.0">articulo</text>
+<text class="tipo" x="2064" y="1468.0">text</text>
+<path class="sep" d="M1756 1476L2066 1476"/>
+<text class="col" x="1790" y="1494.0">observaciones</text>
+<text class="tipo" x="2064" y="1494.0">text</text>
+<path class="sep" d="M1746 1502L2076 1502"/>
+<text class="pie" x="1758" y="1522">UQ (id, tipo)</text>
+<text class="pie" x="1758" y="1542">UQ (id, equipo_temporada_id)</text>
+</g>
+<g><rect class="tab" x="2324" y="150" width="388" height="246" rx="8"/>
+<path class="cab" d="M2324.8 158Q2324.8 150.8 2332 150.8L2704 150.8Q2711.2 150.8 2711.2 158L2711.2 190L2324.8 190Z"/>
+<path class="sep" d="M2324 190L2712 190" style="stroke:#03033A;stroke-width:1.2"/>
+<text class="nom" x="2518.0" y="176">pase</text>
+<text class="mk pk" x="2334" y="207.0">PK</text>
+<text class="col pk" x="2368" y="208.0">id</text>
+<text class="tipo" x="2700" y="208.0">serial</text>
+<path class="sep" d="M2334 216L2702 216"/>
+<text class="mk fk" x="2334" y="233.0">FK</text>
+<text class="col" x="2368" y="234.0">jugador_id</text>
+<text class="tipo" x="2700" y="234.0">integer</text>
+<path class="sep" d="M2334 242L2702 242"/>
+<text class="mk fk" x="2334" y="259.0">FK</text>
+<text class="col nulo" x="2368" y="260.0">equipo_temporada_origen_id</text>
+<text class="tipo" x="2700" y="260.0">integer</text>
+<path class="sep" d="M2334 268L2702 268"/>
+<text class="mk fk" x="2334" y="285.0">FK</text>
+<text class="col" x="2368" y="286.0">equipo_temporada_destino_id</text>
+<text class="tipo" x="2700" y="286.0">integer</text>
+<path class="sep" d="M2334 294L2702 294"/>
+<text class="col" x="2368" y="312.0">fecha</text>
+<text class="tipo" x="2700" y="312.0">date</text>
+<path class="sep" d="M2334 320L2702 320"/>
+<text class="col" x="2368" y="338.0">tipo</text>
+<text class="tipo" x="2700" y="338.0">tipo_pase</text>
+<path class="sep" d="M2324 346L2712 346"/>
+<text class="pie" x="2336" y="366">UQ (jugador_id, equipo_temporada_origen_id)</text>
+<text class="pie" x="2336" y="386">UQ (jugador_id, equipo_temporada_destino_id)</text>
+</g>
+<g><rect class="tab" x="2324" y="440" width="388" height="124" rx="8"/>
+<path class="cab" d="M2324.8 448Q2324.8 440.8 2332 440.8L2704 440.8Q2711.2 440.8 2711.2 448L2711.2 480L2324.8 480Z"/>
+<path class="sep" d="M2324 480L2712 480" style="stroke:#03033A;stroke-width:1.2"/>
+<text class="nom" x="2518.0" y="466">planilla_firma</text>
+<text class="mk pk" x="2334" y="497.0">PK</text>
+<text class="mk fk" x="2354" y="497.0">FK</text>
+<text class="col pk" x="2378" y="498.0">planilla_partido_id</text>
+<text class="tipo" x="2700" y="498.0">integer</text>
+<path class="sep" d="M2334 506L2702 506"/>
+<text class="mk fk" x="2334" y="523.0">FK</text>
+<text class="col" x="2368" y="524.0">equipo_temporada_id</text>
+<text class="tipo" x="2700" y="524.0">integer</text>
+<path class="sep" d="M2334 532L2702 532"/>
+<text class="mk pk" x="2334" y="549.0">PK</text>
+<text class="mk fk" x="2354" y="549.0">FK</text>
+<text class="col pk" x="2378" y="550.0">jugador_id</text>
+<text class="tipo" x="2700" y="550.0">integer</text>
+</g>
+<g><rect class="tab" x="2324" y="608" width="388" height="202" rx="8"/>
+<path class="cab" d="M2324.8 616Q2324.8 608.8 2332 608.8L2704 608.8Q2711.2 608.8 2711.2 616L2711.2 648L2324.8 648Z"/>
+<path class="sep" d="M2324 648L2712 648" style="stroke:#03033A;stroke-width:1.2"/>
+<text class="nom" x="2518.0" y="634">evento_partido</text>
+<text class="mk pk" x="2334" y="665.0">PK</text>
+<text class="mk fk" x="2354" y="665.0">FK</text>
+<text class="col pk" x="2378" y="666.0">formulario_arbitral_id</text>
+<text class="tipo" x="2700" y="666.0">integer</text>
+<path class="sep" d="M2334 674L2702 674"/>
+<text class="mk pk" x="2334" y="691.0">PK</text>
+<text class="col pk" x="2368" y="692.0">orden</text>
+<text class="tipo" x="2700" y="692.0">smallint</text>
+<path class="sep" d="M2334 700L2702 700"/>
+<text class="col" x="2368" y="718.0">tipo</text>
+<text class="tipo" x="2700" y="718.0">tipo_evento</text>
+<path class="sep" d="M2334 726L2702 726"/>
+<text class="mk fk" x="2334" y="743.0">FK</text>
+<text class="col" x="2368" y="744.0">jugador_id</text>
+<text class="tipo" x="2700" y="744.0">integer</text>
+<path class="sep" d="M2334 752L2702 752"/>
+<text class="mk fk" x="2334" y="769.0">FK</text>
+<text class="col" x="2368" y="770.0">equipo_temporada_id</text>
+<text class="tipo" x="2700" y="770.0">integer</text>
+<path class="sep" d="M2334 778L2702 778"/>
+<text class="col nulo" x="2368" y="796.0">minuto</text>
+<text class="tipo" x="2700" y="796.0">smallint</text>
+</g>
+<g><rect class="tab" x="2324" y="854" width="388" height="124" rx="8"/>
+<path class="cab" d="M2324.8 862Q2324.8 854.8 2332 854.8L2704 854.8Q2711.2 854.8 2711.2 862L2711.2 894L2324.8 894Z"/>
+<path class="sep" d="M2324 894L2712 894" style="stroke:#03033A;stroke-width:1.2"/>
+<text class="nom" x="2518.0" y="880">formulario_arbitral_arbitro</text>
+<text class="mk pk" x="2334" y="911.0">PK</text>
+<text class="mk fk" x="2354" y="911.0">FK</text>
+<text class="col pk" x="2378" y="912.0">formulario_arbitral_id</text>
+<text class="tipo" x="2700" y="912.0">integer</text>
+<path class="sep" d="M2334 920L2702 920"/>
+<text class="mk pk" x="2334" y="937.0">PK</text>
+<text class="col pk" x="2368" y="938.0">orden</text>
+<text class="tipo" x="2700" y="938.0">smallint</text>
+<path class="sep" d="M2334 946L2702 946"/>
+<text class="col" x="2368" y="964.0">nombre</text>
+<text class="tipo" x="2700" y="964.0">text</text>
+</g>
+<g><rect class="tab" x="2324" y="1022" width="388" height="254" rx="8"/>
+<path class="cab" d="M2324.8 1030Q2324.8 1022.8 2332 1022.8L2704 1022.8Q2711.2 1022.8 2711.2 1030L2711.2 1062L2324.8 1062Z"/>
+<path class="sep" d="M2324 1062L2712 1062" style="stroke:#03033A;stroke-width:1.2"/>
+<text class="nom" x="2518.0" y="1048">suspension</text>
+<text class="mk pk" x="2334" y="1079.0">PK</text>
+<text class="mk fk" x="2354" y="1079.0">FK</text>
+<text class="col pk" x="2378" y="1080.0">sancion_id</text>
+<text class="tipo" x="2700" y="1080.0">integer</text>
+<path class="sep" d="M2334 1088L2702 1088"/>
+<text class="mk fk" x="2334" y="1105.0">FK</text>
+<text class="col" x="2368" y="1106.0">tipo</text>
+<text class="tipo" x="2700" y="1106.0">tipo_sancion</text>
+<path class="sep" d="M2334 1114L2702 1114"/>
+<text class="mk fk" x="2334" y="1131.0">FK</text>
+<text class="col" x="2368" y="1132.0">equipo_temporada_id</text>
+<text class="tipo" x="2700" y="1132.0">integer</text>
+<path class="sep" d="M2334 1140L2702 1140"/>
+<text class="col" x="2368" y="1158.0">fechas</text>
+<text class="tipo" x="2700" y="1158.0">smallint</text>
+<path class="sep" d="M2334 1166L2702 1166"/>
+<text class="col nulo" x="2368" y="1184.0">fallo_el</text>
+<text class="tipo" x="2700" y="1184.0">date</text>
+<path class="sep" d="M2334 1192L2702 1192"/>
+<text class="mk fk" x="2334" y="1209.0">FK</text>
+<text class="col nulo" x="2368" y="1210.0">jugador_id</text>
+<text class="tipo" x="2700" y="1210.0">integer</text>
+<path class="sep" d="M2334 1218L2702 1218"/>
+<text class="col nulo" x="2368" y="1236.0">persona_nombre</text>
+<text class="tipo" x="2700" y="1236.0">text</text>
+<path class="sep" d="M2334 1244L2702 1244"/>
+<text class="col nulo" x="2368" y="1262.0">persona_rol</text>
+<text class="tipo" x="2700" y="1262.0">rol_persona_sancionada</text>
+</g>
+<g><rect class="tab" x="2324" y="1320" width="388" height="150" rx="8"/>
+<path class="cab" d="M2324.8 1328Q2324.8 1320.8 2332 1320.8L2704 1320.8Q2711.2 1320.8 2711.2 1328L2711.2 1360L2324.8 1360Z"/>
+<path class="sep" d="M2324 1360L2712 1360" style="stroke:#03033A;stroke-width:1.2"/>
+<text class="nom" x="2518.0" y="1346">multa</text>
+<text class="mk pk" x="2334" y="1377.0">PK</text>
+<text class="mk fk" x="2354" y="1377.0">FK</text>
+<text class="col pk" x="2378" y="1378.0">sancion_id</text>
+<text class="tipo" x="2700" y="1378.0">integer</text>
+<path class="sep" d="M2334 1386L2702 1386"/>
+<text class="mk fk" x="2334" y="1403.0">FK</text>
+<text class="col" x="2368" y="1404.0">tipo</text>
+<text class="tipo" x="2700" y="1404.0">tipo_sancion</text>
+<path class="sep" d="M2334 1412L2702 1412"/>
+<text class="col" x="2368" y="1430.0">unidad</text>
+<text class="tipo" x="2700" y="1430.0">unidad</text>
+<path class="sep" d="M2334 1438L2702 1438"/>
+<text class="col" x="2368" y="1456.0">monto</text>
+<text class="tipo" x="2700" y="1456.0">numeric(14,6)</text>
+</g>
+<g><rect class="tab" x="2324" y="1514" width="388" height="384" rx="8"/>
+<path class="cab" d="M2324.8 1522Q2324.8 1514.8 2332 1514.8L2704 1514.8Q2711.2 1514.8 2711.2 1522L2711.2 1554L2324.8 1554Z"/>
+<path class="sep" d="M2324 1554L2712 1554" style="stroke:#03033A;stroke-width:1.2"/>
+<text class="nom" x="2518.0" y="1540">cargo</text>
+<text class="mk pk" x="2334" y="1571.0">PK</text>
+<text class="col pk" x="2368" y="1572.0">id</text>
+<text class="tipo" x="2700" y="1572.0">serial</text>
+<path class="sep" d="M2334 1580L2702 1580"/>
+<text class="mk fk" x="2334" y="1597.0">FK</text>
+<text class="col" x="2368" y="1598.0">equipo_temporada_id</text>
+<text class="tipo" x="2700" y="1598.0">integer</text>
+<path class="sep" d="M2334 1606L2702 1606"/>
+<text class="mk fk" x="2334" y="1623.0">FK</text>
+<text class="col nulo" x="2368" y="1624.0">jugador_id</text>
+<text class="tipo" x="2700" y="1624.0">integer</text>
+<path class="sep" d="M2334 1632L2702 1632"/>
+<text class="mk fk" x="2334" y="1649.0">FK</text>
+<text class="mk uq" x="2354" y="1649.0">UQ</text>
+<text class="col nulo" x="2378" y="1650.0">multa_id</text>
+<text class="tipo" x="2700" y="1650.0">integer</text>
+<path class="sep" d="M2334 1658L2702 1658"/>
+<text class="mk fk" x="2334" y="1675.0">FK</text>
+<text class="mk uq" x="2354" y="1675.0">UQ</text>
+<text class="col nulo" x="2378" y="1676.0">pase_id</text>
+<text class="tipo" x="2700" y="1676.0">integer</text>
+<path class="sep" d="M2334 1684L2702 1684"/>
+<text class="col" x="2368" y="1702.0">concepto</text>
+<text class="tipo" x="2700" y="1702.0">text</text>
+<path class="sep" d="M2334 1710L2702 1710"/>
+<text class="col" x="2368" y="1728.0">unidad</text>
+<text class="tipo" x="2700" y="1728.0">unidad</text>
+<path class="sep" d="M2334 1736L2702 1736"/>
+<text class="col" x="2368" y="1754.0">monto</text>
+<text class="tipo" x="2700" y="1754.0">numeric(14,6)</text>
+<path class="sep" d="M2334 1762L2702 1762"/>
+<text class="col" x="2368" y="1780.0">monto_restante</text>
+<text class="tipo" x="2700" y="1780.0">numeric(14,6)</text>
+<path class="sep" d="M2334 1788L2702 1788"/>
+<text class="col" x="2368" y="1806.0">origen</text>
+<text class="tipo" x="2700" y="1806.0">origen_cargo</text>
+<path class="sep" d="M2334 1814L2702 1814"/>
+<text class="col" x="2368" y="1832.0">fecha</text>
+<text class="tipo" x="2700" y="1832.0">date</text>
+<path class="sep" d="M2334 1840L2702 1840"/>
+<text class="col nulo" x="2368" y="1858.0">anulacion_motivo</text>
+<text class="tipo" x="2700" y="1858.0">text</text>
+<path class="sep" d="M2334 1866L2702 1866"/>
+<text class="col nulo" x="2368" y="1884.0">anulacion_fecha</text>
+<text class="tipo" x="2700" y="1884.0">timestamptz</text>
+</g>
+<g><rect class="tab" x="2820" y="150" width="485" height="384" rx="8"/>
+<path class="cab" d="M2820.8 158Q2820.8 150.8 2828 150.8L3297 150.8Q3304.2 150.8 3304.2 158L3304.2 190L2820.8 190Z"/>
+<path class="sep" d="M2820 190L3305 190" style="stroke:#03033A;stroke-width:1.2"/>
+<text class="nom" x="3062.5" y="176">movimiento</text>
+<text class="mk pk" x="2830" y="207.0">PK</text>
+<text class="col pk" x="2864" y="208.0">id</text>
+<text class="tipo" x="3293" y="208.0">serial</text>
+<path class="sep" d="M2830 216L3295 216"/>
+<text class="col" x="2864" y="234.0">tipo</text>
+<text class="tipo" x="3293" y="234.0">tipo_movimiento</text>
+<path class="sep" d="M2830 242L3295 242"/>
+<text class="col" x="2864" y="260.0">fecha</text>
+<text class="tipo" x="3293" y="260.0">date</text>
+<path class="sep" d="M2830 268L3295 268"/>
+<text class="col" x="2864" y="286.0">concepto</text>
+<text class="tipo" x="3293" y="286.0">text</text>
+<path class="sep" d="M2830 294L3295 294"/>
+<text class="col" x="2864" y="312.0">rubro</text>
+<text class="tipo" x="3293" y="312.0">text</text>
+<path class="sep" d="M2830 320L3295 320"/>
+<text class="col" x="2864" y="338.0">comprobante</text>
+<text class="tipo" x="3293" y="338.0">text</text>
+<path class="sep" d="M2830 346L3295 346"/>
+<text class="col" x="2864" y="364.0">observaciones</text>
+<text class="tipo" x="3293" y="364.0">text</text>
+<path class="sep" d="M2830 372L3295 372"/>
+<text class="col" x="2864" y="390.0">monto</text>
+<text class="tipo" x="3293" y="390.0">numeric(12,2)</text>
+<path class="sep" d="M2830 398L3295 398"/>
+<text class="mk fk" x="2830" y="415.0">FK</text>
+<text class="col nulo" x="2864" y="416.0">cargo_id</text>
+<text class="tipo" x="3293" y="416.0">integer</text>
+<path class="sep" d="M2830 424L3295 424"/>
+<text class="col nulo" x="2864" y="442.0">cotizacion</text>
+<text class="tipo" x="3293" y="442.0">numeric(12,2)</text>
+<path class="sep" d="M2830 450L3295 450"/>
+<text class="col nulo" x="2864" y="468.0">monto_cancelado</text>
+<text class="tipo" x="3293" y="468.0">numeric(14,6)</text>
+<path class="sep" d="M2830 476L3295 476"/>
+<text class="col nulo" x="2864" y="494.0">anulacion_motivo</text>
+<text class="tipo" x="3293" y="494.0">text</text>
+<path class="sep" d="M2830 502L3295 502"/>
+<text class="col nulo" x="2864" y="520.0">anulacion_fecha</text>
+<text class="tipo" x="3293" y="520.0">timestamptz</text>
+</g>
+<g><rect class="tab" x="2820" y="578" width="485" height="174" rx="8"/>
+<path class="cab" d="M2820.8 586Q2820.8 578.8 2828 578.8L3297 578.8Q3304.2 578.8 3304.2 586L3304.2 618L2820.8 618Z"/>
+<path class="sep" d="M2820 618L3305 618" style="stroke:#03033A;stroke-width:1.2"/>
+<text class="nom" x="3062.5" y="604">cotizacion</text>
+<text class="mk pk" x="2830" y="635.0">PK</text>
+<text class="col pk" x="2864" y="636.0">id</text>
+<text class="tipo" x="3293" y="636.0">serial</text>
+<path class="sep" d="M2830 644L3295 644"/>
+<text class="col" x="2864" y="662.0">unidad</text>
+<text class="tipo" x="3293" y="662.0">unidad</text>
+<path class="sep" d="M2830 670L3295 670"/>
+<text class="col" x="2864" y="688.0">vigente_desde</text>
+<text class="tipo" x="3293" y="688.0">date</text>
+<path class="sep" d="M2830 696L3295 696"/>
+<text class="col" x="2864" y="714.0">valor</text>
+<text class="tipo" x="3293" y="714.0">numeric(12,2)</text>
+<path class="sep" d="M2820 722L3305 722"/>
+<text class="pie" x="2832" y="742">UQ (unidad, vigente_desde)</text>
+</g>
+<rect class="caja" x="2820" y="796" width="485" height="384" rx="10"/>
+<text class="cab-caja" x="3062.5" y="822">TRIGGERS</text>
+<text class="en" x="2838" y="852">cargo</text>
+<text class="ev" x="2838" y="871">cargo_antes_de_actualizar · antes de actualizar</text>
+<text class="ev" x="2838" y="889">cargo_antes_de_insertar · antes de insertar</text>
+<text class="ev" x="2838" y="907">cargo_no_se_borra · antes de borrar</text>
+<text class="en" x="2838" y="934">inscripcion</text>
+<text class="ev" x="2838" y="953">inscripcion_anula_cargos · antes de borrar</text>
+<text class="en" x="2838" y="980">movimiento</text>
+<text class="ev" x="2838" y="999">movimiento_actualiza_cargo · después de insertar o anular</text>
+<text class="ev" x="2838" y="1017">movimiento_antes_de_actualizar · antes de actualizar</text>
+<text class="ev" x="2838" y="1035">movimiento_antes_de_insertar · antes de insertar</text>
+<text class="ev" x="2838" y="1053">movimiento_no_se_borra · antes de borrar</text>
+<text class="en" x="2838" y="1080">multa</text>
+<text class="ev" x="2838" y="1099">multa_anula_cargo · antes de borrar</text>
+<text class="ev" x="2838" y="1117">multa_genera_cargo · después de insertar</text>
+<text class="en" x="2838" y="1144">pase</text>
+<text class="ev" x="2838" y="1163">pase_anula_cargo · antes de borrar</text>
+<path class="marca" d="M96.0 415.5L96.0 426.5"/>
+<path class="marca" d="M99.0 181.5L99.0 192.5"/>
+<path class="marca" d="M94.0 181.5L94.0 192.5"/>
+<path class="marca" d="M96.0 557.5L96.0 568.5"/>
+<path class="marca" d="M99.0 197.5L99.0 208.5"/>
+<path class="marca" d="M94.0 197.5L94.0 208.5"/>
+<path class="marca" d="M452.0 783.0L438.0 777.0M452.0 783.0L438.0 783.0M452.0 783.0L438.0 789.0"/>
+<path class="marca" d="M519.0 197.5L519.0 208.5"/>
+<path class="marca" d="M514.0 197.5L514.0 208.5"/>
+<path class="marca" d="M96.0 725.5L96.0 736.5"/>
+<path class="marca" d="M99.0 213.5L99.0 224.5"/>
+<path class="marca" d="M94.0 213.5L94.0 224.5"/>
+<path class="marca" d="M1554.0 473.0L1540.0 467.0M1554.0 473.0L1540.0 473.0M1554.0 473.0L1540.0 479.0"/>
+<path class="marca" d="M1549.0 174.5L1549.0 185.5"/>
+<path class="marca" d="M1554.0 174.5L1554.0 185.5"/>
+<path class="marca" d="M947.0 783.0L933.0 777.0M947.0 783.0L933.0 783.0M947.0 783.0L933.0 789.0"/>
+<path class="marca" d="M942.0 1003.5L942.0 1014.5"/>
+<path class="marca" d="M947.0 1003.5L947.0 1014.5"/>
+<path class="marca" d="M947.0 565.0L933.0 559.0M947.0 565.0L933.0 565.0M947.0 565.0L933.0 571.0"/>
+<path class="marca" d="M942.0 751.5L942.0 762.5"/>
+<path class="marca" d="M947.0 751.5L947.0 762.5"/>
+<path class="marca" d="M1069.0 229.0L1083.0 223.0M1069.0 229.0L1083.0 229.0M1069.0 229.0L1083.0 235.0"/>
+<path class="marca" d="M942.0 197.5L942.0 208.5"/>
+<path class="marca" d="M947.0 197.5L947.0 208.5"/>
+<path class="marca" d="M1069.0 255.0L1083.0 249.0M1069.0 255.0L1083.0 255.0M1069.0 255.0L1083.0 261.0"/>
+<path class="marca" d="M942.0 987.5L942.0 998.5"/>
+<path class="marca" d="M947.0 987.5L947.0 998.5"/>
+<path class="marca" d="M2090.0 423.0L2076.0 417.0M2090.0 423.0L2076.0 423.0M2090.0 423.0L2076.0 429.0"/>
+<path class="marca" d="M2085.0 197.5L2085.0 208.5"/>
+<path class="marca" d="M2090.0 197.5L2090.0 208.5"/>
+<path class="marca" d="M1732.0 449.0L1746.0 443.0M1732.0 449.0L1746.0 449.0M1732.0 449.0L1746.0 455.0"/>
+<path class="marca" d="M1549.0 158.5L1549.0 169.5"/>
+<path class="marca" d="M1554.0 158.5L1554.0 169.5"/>
+<path class="marca" d="M2310.0 255.0L2324.0 249.0M2310.0 255.0L2324.0 255.0M2310.0 255.0L2324.0 261.0"/>
+<path class="marca" d="M2085.0 378.5L2085.0 389.5"/>
+<path class="marca" d="M2090.0 378.5L2090.0 389.5"/>
+<circle class="marca-o" cx="2097.0" cy="384.0" r="4.5"/>
+<path class="marca" d="M2310.0 281.0L2324.0 275.0M2310.0 281.0L2324.0 281.0M2310.0 281.0L2324.0 287.0"/>
+<path class="marca" d="M2085.0 394.5L2085.0 405.5"/>
+<path class="marca" d="M2090.0 394.5L2090.0 405.5"/>
+<path class="marca" d="M1069.0 717.0L1083.0 711.0M1069.0 717.0L1083.0 717.0M1069.0 717.0L1083.0 723.0"/>
+<path class="marca" d="M942.0 533.5L942.0 544.5"/>
+<path class="marca" d="M947.0 533.5L947.0 544.5"/>
+<path class="marca" d="M1554.0 743.0L1540.0 737.0M1554.0 743.0L1540.0 743.0M1554.0 743.0L1540.0 749.0"/>
+<path class="marca" d="M1549.0 190.5L1549.0 201.5"/>
+<path class="marca" d="M1554.0 190.5L1554.0 201.5"/>
+<path class="marca" d="M1554.0 769.0L1540.0 763.0M1554.0 769.0L1540.0 769.0M1554.0 769.0L1540.0 775.0"/>
+<path class="marca" d="M1549.0 206.5L1549.0 217.5"/>
+<path class="marca" d="M1554.0 206.5L1554.0 217.5"/>
+<path class="marca" d="M1069.0 795.0L1083.0 789.0M1069.0 795.0L1083.0 795.0M1069.0 795.0L1083.0 801.0"/>
+<path class="marca" d="M942.0 391.5L942.0 402.5"/>
+<path class="marca" d="M947.0 391.5L947.0 402.5"/>
+<circle class="marca-o" cx="954.0" cy="397.0" r="4.5"/>
+<path class="marca" d="M1732.0 849.0L1746.0 843.0M1732.0 849.0L1746.0 849.0M1732.0 849.0L1746.0 855.0"/>
+<path class="marca" d="M1549.0 669.5L1549.0 680.5"/>
+<path class="marca" d="M1554.0 669.5L1554.0 680.5"/>
+<path class="marca" d="M1732.0 875.0L1746.0 869.0M1732.0 875.0L1746.0 875.0M1732.0 875.0L1746.0 881.0"/>
+<path class="marca" d="M1549.0 222.5L1549.0 233.5"/>
+<path class="marca" d="M1554.0 222.5L1554.0 233.5"/>
+<path class="marca" d="M2310.0 493.0L2324.0 487.0M2310.0 493.0L2324.0 493.0M2310.0 493.0L2324.0 499.0"/>
+<path class="marca" d="M2085.0 817.5L2085.0 828.5"/>
+<path class="marca" d="M2090.0 817.5L2090.0 828.5"/>
+<path class="marca" d="M2310.0 545.0L2324.0 539.0M2310.0 545.0L2324.0 545.0M2310.0 545.0L2324.0 551.0"/>
+<path class="marca" d="M2085.0 410.5L2085.0 421.5"/>
+<path class="marca" d="M2090.0 410.5L2090.0 421.5"/>
+<path class="marca" d="M1734.0 1133.5L1734.0 1144.5"/>
+<path class="marca" d="M1549.0 685.5L1549.0 696.5"/>
+<path class="marca" d="M1554.0 685.5L1554.0 696.5"/>
+<path class="marca" d="M2310.0 907.0L2324.0 901.0M2310.0 907.0L2324.0 907.0M2310.0 907.0L2324.0 913.0"/>
+<path class="marca" d="M2085.0 1115.5L2085.0 1126.5"/>
+<path class="marca" d="M2090.0 1115.5L2090.0 1126.5"/>
+<path class="marca" d="M2310.0 661.0L2324.0 655.0M2310.0 661.0L2324.0 661.0M2310.0 661.0L2324.0 667.0"/>
+<path class="marca" d="M2085.0 1099.5L2085.0 1110.5"/>
+<path class="marca" d="M2090.0 1099.5L2090.0 1110.5"/>
+<path class="marca" d="M2310.0 739.0L2324.0 733.0M2310.0 739.0L2324.0 739.0M2310.0 739.0L2324.0 745.0"/>
+<path class="marca" d="M2085.0 426.5L2085.0 437.5"/>
+<path class="marca" d="M2090.0 426.5L2090.0 437.5"/>
+<path class="marca" d="M1732.0 1359.0L1746.0 1353.0M1732.0 1359.0L1746.0 1359.0M1732.0 1359.0L1746.0 1365.0"/>
+<path class="marca" d="M1549.0 238.5L1549.0 249.5"/>
+<path class="marca" d="M1554.0 238.5L1554.0 249.5"/>
+<path class="marca" d="M1732.0 1385.0L1746.0 1379.0M1732.0 1385.0L1746.0 1385.0M1732.0 1385.0L1746.0 1391.0"/>
+<path class="marca" d="M1549.0 701.5L1549.0 712.5"/>
+<path class="marca" d="M1554.0 701.5L1554.0 712.5"/>
+<circle class="marca-o" cx="1561.0" cy="707.0" r="4.5"/>
+<path class="marca" d="M2312.0 1069.5L2312.0 1080.5"/>
+<path class="marca" d="M2085.0 1267.5L2085.0 1278.5"/>
+<path class="marca" d="M2090.0 1267.5L2090.0 1278.5"/>
+<path class="marca" d="M2310.0 1205.0L2324.0 1199.0M2310.0 1205.0L2324.0 1205.0M2310.0 1205.0L2324.0 1211.0"/>
+<path class="marca" d="M2085.0 442.5L2085.0 453.5"/>
+<path class="marca" d="M2090.0 442.5L2090.0 453.5"/>
+<circle class="marca-o" cx="2097.0" cy="448.0" r="4.5"/>
+<path class="marca" d="M2312.0 1367.5L2312.0 1378.5"/>
+<path class="marca" d="M2085.0 1283.5L2085.0 1294.5"/>
+<path class="marca" d="M2090.0 1283.5L2090.0 1294.5"/>
+<path class="marca" d="M2310.0 1593.0L2324.0 1587.0M2310.0 1593.0L2324.0 1593.0M2310.0 1593.0L2324.0 1599.0"/>
+<path class="marca" d="M1549.0 254.5L1549.0 265.5"/>
+<path class="marca" d="M1554.0 254.5L1554.0 265.5"/>
+<path class="marca" d="M2724.0 1639.5L2724.0 1650.5"/>
+<path class="marca" d="M2721.0 1367.5L2721.0 1378.5"/>
+<path class="marca" d="M2726.0 1367.5L2726.0 1378.5"/>
+<circle class="marca-o" cx="2733.0" cy="1373.0" r="4.5"/>
+<path class="marca" d="M2724.0 1665.5L2724.0 1676.5"/>
+<path class="marca" d="M2721.0 197.5L2721.0 208.5"/>
+<path class="marca" d="M2726.0 197.5L2726.0 208.5"/>
+<circle class="marca-o" cx="2733.0" cy="203.0" r="4.5"/>
+<path class="marca" d="M2310.0 1619.0L2324.0 1613.0M2310.0 1619.0L2324.0 1619.0M2310.0 1619.0L2324.0 1625.0"/>
+<path class="marca" d="M2085.0 458.5L2085.0 469.5"/>
+<path class="marca" d="M2090.0 458.5L2090.0 469.5"/>
+<circle class="marca-o" cx="2097.0" cy="464.0" r="4.5"/>
+<path class="marca" d="M2806.0 411.0L2820.0 405.0M2806.0 411.0L2820.0 411.0M2806.0 411.0L2820.0 417.0"/>
+<path class="marca" d="M2721.0 1561.5L2721.0 1572.5"/>
+<path class="marca" d="M2726.0 1561.5L2726.0 1572.5"/>
+<circle class="marca-o" cx="2733.0" cy="1567.0" r="4.5"/>
+</svg>

@@ -64,7 +64,7 @@ src/
 └── features/                 # módulos por función
     ├── login/  inicio/  temporada/  equipos/  lista-buena-fe/  pases/  jugadores/
     ├── partidos/  tabla/  habilitaciones/  contabilidad/  usuarios/  documentos/
-    ├── publico/              # sitio público, sin sesión: partidos y noticias de ejemplo
+    ├── publico/              # sitio público, sin sesión: partidos, tabla y noticias (también en la app)
     │   (el fixture está en inicio/; las sanciones se cargan en jugadores/ y equipos/)
     └── <feature>/
         ├── <pantalla>.js     # lógica de pantalla
@@ -136,6 +136,12 @@ El diagrama muestra nodos lógicos, sin un proveedor de infraestructura definido
 En la primera versión solo se completan formularios: no se suben archivos ni imágenes. Por eso el almacenamiento de archivos aparece punteado, como posible expansión.
 
 ![Diagrama de despliegue del producto](diagramas/despliegue-producto.svg)
+
+### Modelo físico de la base de datos
+
+La base del producto es PostgreSQL 17. Los scripts están en [`database/`](../database/): tipos, tablas, índices, funciones, triggers y datos de prueba, más las consultas de la API en [`database/querys/`](../database/querys/) y los tipos para el cliente en [`database/types.ts`](../database/types.ts). El [modelo físico](diagramas/modelo-fisico-db.md) muestra las tablas, las columnas y las claves que crean esos scripts.
+
+![Modelo físico de la base de datos](diagramas/modelo-fisico-db.svg)
 
 ## Migración y verificación de datos
 
