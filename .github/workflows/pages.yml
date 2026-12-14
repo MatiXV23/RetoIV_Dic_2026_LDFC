@@ -1,0 +1,38 @@
+# Publica la carpeta Demo/ en la raíz de GitHub Pages cada vez que algo llega a main.
+# La demo queda en https://matixv23.github.io/RetoIV_Dic_2026_LDFC/ (el mismo link de siempre).
+name: Publicar la demo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests de las reglas de negocio
+        working-directory: Demo
+        run: node --test 'src/**/*.test.js'
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: Demo
+      - id: deploy
+        uses: actions/deploy-pages@v4
