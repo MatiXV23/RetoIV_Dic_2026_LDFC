@@ -1,0 +1,29 @@
+# Base de datos
+
+Esquema de **PostgreSQL 17** para el MVP. El diagrama y las decisiones están en [Datos](../docs/07-datos.md).
+
+## Crearla
+
+Los scripts se corren en orden, sobre una base vacía:
+
+```bash
+for f in database/[0-9]*.sql; do psql -d liga -v ON_ERROR_STOP=1 -f "$f"; done
+```
+
+| Script | Qué crea |
+|---|---|
+| `00_tipos.sql` | La extensión `pgcrypto` y los tipos `ENUM` (rol, tipo de torneo, cupo, unidad…). |
+| `01` a `06` | Las tablas: equipos y usuarios, temporadas, jugadores e inscripciones, partidos, sanciones y contabilidad. |
+| `07_indices.sql` | Índices, incluidos los únicos parciales. |
+| `08_funciones.sql` · `09_triggers.sql` | El saldo de los cargos (con la cotización del día del pago) y la anulación del cargo cuando se borra su multa, su pase o su inscripción. |
+| `10_datos_de_prueba.sql` | Equipos, usuarios y una temporada ficticios. Las contraseñas son de prueba: no usar en producción. |
+
+## Consultas de la API
+
+[`querys/`](querys/) tiene una consulta por operación, agrupadas por entidad (`equipos.sql`, `legajo.sql`, `tabla.sql`…). Cada una arranca con un comentario que dice qué endpoint resuelve, sus parámetros (`$1`, `$2`…) y qué tipo devuelve:
+
+```sql
+-- GET PlanillasDePartido(partido_id)  => Devuelve type PlanillaPartido[]
+```
+
+Los tipos están en [`types.ts`](types.ts), con los mismos nombres en `snake_case` que las columnas.
