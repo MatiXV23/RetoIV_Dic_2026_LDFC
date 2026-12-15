@@ -9,7 +9,7 @@
 .h1{font-size:30px;font-weight:700;fill:#03033A}.h2{font-size:17px;fill:#5B6072}</style>
 <rect class="bg" width="3345" height="1998"/>
 <text class="h1" x="108" y="62">Modelo físico de la base de datos</text>
-<text class="h2" x="108" y="94">PostgreSQL 17 · 26 tablas · según database/00_tipos.sql a 09_triggers.sql al 14/12/2026</text>
+<text class="h2" x="108" y="94">PostgreSQL 17 · 26 tablas</text>
 <path class="halo" d="M108.0 421.0L68.0 421.0L68.0 187.0L108.0 187.0"/><path class="lin" d="M108.0 421.0L68.0 421.0L68.0 187.0L108.0 187.0"/>
 <path class="halo" d="M108.0 563.0L54.0 563.0L54.0 203.0L108.0 203.0"/><path class="lin" d="M108.0 563.0L54.0 563.0L54.0 203.0L108.0 203.0"/>
 <path class="halo" d="M438.0 783.0L478.0 783.0L478.0 203.0L528.0 203.0"/><path class="lin" d="M438.0 783.0L478.0 783.0L478.0 203.0L528.0 203.0"/>
