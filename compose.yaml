@@ -1,0 +1,25 @@
+# PostgreSQL de desarrollo con el esquema y los datos de prueba de database/.
+# Cómo usarlo: database/README.md. Estas credenciales son solo para tu máquina.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: liga
+      POSTGRES_USER: liga
+      POSTGRES_PASSWORD: liga
+      TZ: America/Montevideo # para que current_date sea la fecha de Uruguay
+    ports:
+      - "127.0.0.1:${LIGA_DB_PORT:-5432}:5432"
+    volumes:
+      # Postgres corre los .sql de esta carpeta, en orden, solo si la base está vacía.
+      - ./database:/docker-entrypoint-initdb.d:ro
+      - datos:/var/lib/postgresql/data
+    healthcheck:
+      # Por TCP: mientras corre los scripts, Postgres todavía no escucha en la red.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "liga", "-d", "liga"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  datos:

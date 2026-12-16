@@ -2,9 +2,31 @@
 
 Esquema de **PostgreSQL 17** para el MVP. El diagrama y las decisiones están en [Datos](../docs/07-datos.md).
 
+## Levantarla con Docker (desarrollo)
+
+Con Docker abierto, desde la raíz del repositorio:
+
+```bash
+docker compose up -d --wait
+```
+
+La primera vez crea la base `liga` y corre los scripts, incluidos los datos de prueba. Los datos de conexión están en [`compose.yaml`](../compose.yaml) y solo se puede entrar desde tu máquina.
+
+| Para | Comando |
+|---|---|
+| Entrar con `psql` | `docker compose exec db psql -U liga -d liga` |
+| Apagarla sin perder los datos | `docker compose down` |
+| Borrar los datos | `docker compose down -v` |
+
+Los scripts solo corren sobre una base vacía: si cambiás uno, o si alguno falla, borrá los datos y volvé a levantarla. Si el puerto 5432 está ocupado, usá otro:
+
+```bash
+LIGA_DB_PORT=5433 docker compose up -d --wait
+```
+
 ## Crearla
 
-Los scripts se corren en orden, sobre una base vacía:
+Sin Docker, sobre un PostgreSQL propio: los scripts se corren en orden, sobre una base vacía.
 
 ```bash
 for f in database/[0-9]*.sql; do psql -d liga -v ON_ERROR_STOP=1 -f "$f"; done
