@@ -1,6 +1,24 @@
 # Base de datos
 
-Esquema de **PostgreSQL 17** para el MVP. El diagrama y las decisiones están en [Datos](../docs/07-datos.md).
+Esquema de **PostgreSQL 17** para el MVP. Las decisiones y las restricciones están en [Datos](../docs/07-datos.md).
+
+## Diagramas
+
+Tocá un diagrama para verlo en grande.
+
+### Modelo físico
+
+Las tablas que crean estos scripts.
+
+[![Modelo físico de la base de datos](../docs/diagramas/modelo-fisico-db.svg)](../docs/diagramas/modelo-fisico-db.svg)
+
+**Cómo leerlo:** `PK` clave primaria, `FK` foránea, `UQ` única; en cursiva, las columnas que admiten `NULL`. La pata de gallo marca el lado «muchos» y el círculo, una FK opcional. A la izquierda, los valores de cada `ENUM`; a la derecha, los triggers.
+
+### Modelo entidad-relación de la demo
+
+Es el de la demo, no el de estos scripts: incluye cosas que quedan fuera del MVP.
+
+[![Modelo entidad-relación de la demo](../docs/diagramas/mer-demo.svg)](../docs/diagramas/mer-demo.svg)
 
 ## Levantarla con Docker (desarrollo)
 
