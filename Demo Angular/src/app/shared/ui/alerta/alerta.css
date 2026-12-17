@@ -1,0 +1,50 @@
+/* ui-alerta: panel destacado con ícono, título y contenido */
+
+.ui-alerta {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: var(--border-width) solid transparent;
+}
+
+.ui-alerta__cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.ui-alerta__titulo {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.ui-alerta__contenido {
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+
+.ui-alerta--peligro {
+  background: var(--color-danger-soft);
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.ui-alerta--aviso {
+  background: var(--color-warning-soft);
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+}
+
+.ui-alerta--info {
+  background: var(--color-info-soft);
+  border-color: var(--color-info);
+  color: var(--color-info);
+}
+
+.ui-alerta--exito {
+  background: var(--color-success-soft);
+  border-color: var(--color-success);
+  color: var(--color-success);
+}

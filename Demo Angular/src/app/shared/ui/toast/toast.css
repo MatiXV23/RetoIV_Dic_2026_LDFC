@@ -1,0 +1,57 @@
+/* ui-toast: confirmaciones breves, arriba de la barra inferior en mobile */
+
+.ui-toast-region {
+  position: fixed;
+  inset-inline: var(--space-3);
+  bottom: calc(var(--bottom-bar-height) + var(--space-3));
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.ui-toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: var(--toast-max);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-text);
+  color: var(--color-surface);
+  box-shadow: var(--shadow-3);
+  font-size: var(--text-sm);
+  pointer-events: auto;
+  animation: m-subir-entrar var(--dur-overlay) var(--ease-out) both;
+}
+
+.ui-toast--saliendo {
+  animation: m-subir-salir var(--dur-overlay-salida) var(--ease-in) both;
+}
+
+/* Éxito: el check aparece con un pequeño rebote de escala */
+.ui-toast__icono {
+  display: grid;
+  animation: m-overlay-entrar var(--dur-panel) var(--ease-out) both;
+}
+
+.ui-toast--exito .ui-toast__icono {
+  color: var(--color-success-soft);
+}
+
+.ui-toast--peligro .ui-toast__icono {
+  color: var(--color-danger-soft);
+}
+
+.ui-toast--info .ui-toast__icono {
+  color: var(--color-info-soft);
+}
+
+@media (min-width: 900px) {
+  .ui-toast-region {
+    bottom: var(--space-5);
+  }
+}

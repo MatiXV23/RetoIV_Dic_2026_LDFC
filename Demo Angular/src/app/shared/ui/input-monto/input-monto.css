@@ -1,0 +1,20 @@
+/* ui-input-monto: input con el signo de pesos adelante */
+
+.ui-input-monto {
+  position: relative;
+  display: block;
+}
+
+.ui-input-monto__signo {
+  position: absolute;
+  top: 50%;
+  left: var(--space-3);
+  color: var(--color-text-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.ui-input-monto__control {
+  padding-left: calc(var(--space-3) + var(--space-4));
+  font-variant-numeric: tabular-nums;
+}

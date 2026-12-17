@@ -1,0 +1,24 @@
+/* ui-skeleton: bloques grises que laten mientras carga (loader: linear) */
+
+.ui-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ui-skeleton__titulo,
+.ui-skeleton__fila {
+  display: block;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  animation: m-latido var(--dur-loader) linear infinite;
+}
+
+.ui-skeleton__titulo {
+  width: 40%;
+  height: var(--space-6);
+}
+
+.ui-skeleton__fila {
+  height: calc(var(--hit-min) + var(--space-4));
+}

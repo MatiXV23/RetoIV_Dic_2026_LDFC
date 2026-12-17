@@ -1,0 +1,25 @@
+/* ui-tarjeta: contenedor con elevación 1 */
+
+.ui-tarjeta {
+  display: block;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+  color: var(--color-text);
+}
+
+.ui-tarjeta--link {
+  text-decoration: none;
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+
+.ui-tarjeta--link:hover {
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+}
+
+.ui-tarjeta--link:active {
+  transform: scale(var(--press-scale));
+}

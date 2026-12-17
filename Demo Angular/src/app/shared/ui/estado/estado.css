@@ -1,0 +1,38 @@
+/* ui-estado: badge con ícono y texto */
+
+.ui-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-0) var(--space-2);
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-normal);
+  white-space: nowrap;
+}
+
+.ui-estado--exito {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.ui-estado--peligro {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.ui-estado--aviso {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.ui-estado--info {
+  background: var(--color-info-soft);
+  color: var(--color-info);
+}
+
+.ui-estado--neutro {
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+}

@@ -1,0 +1,95 @@
+/* ui-menu: menú en popover, con entrada y salida suaves */
+
+.ui-menu {
+  position: fixed;
+  inset: auto;
+  min-width: var(--menu-min);
+  max-width: calc(100vw - var(--space-5));
+  margin: 0;
+  padding: var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-2);
+  opacity: 0;
+  transform: scale(var(--overlay-scale));
+  transition:
+    opacity var(--dur-overlay-salida) var(--ease-in),
+    transform var(--dur-overlay-salida) var(--ease-in),
+    overlay var(--dur-overlay-salida) allow-discrete,
+    display var(--dur-overlay-salida) allow-discrete;
+}
+
+.ui-menu:popover-open {
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity var(--dur-overlay) var(--ease-out),
+    transform var(--dur-overlay) var(--ease-out),
+    overlay var(--dur-overlay) allow-discrete,
+    display var(--dur-overlay) allow-discrete;
+}
+
+@starting-style {
+  .ui-menu:popover-open {
+    opacity: 0;
+    transform: scale(var(--overlay-scale));
+  }
+}
+
+.ui-menu--arriba {
+  top: calc(var(--header-height) - var(--space-1));
+  right: var(--space-3);
+  transform-origin: top right;
+}
+
+.ui-menu--abajo {
+  bottom: calc(var(--bottom-bar-height) + var(--space-2));
+  right: var(--space-3);
+  transform-origin: bottom right;
+}
+
+.ui-menu__encabezado {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  margin-bottom: var(--space-1);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.ui-menu__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0);
+}
+
+.ui-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--text-md);
+  text-align: left;
+  text-decoration: none;
+}
+
+.ui-menu__item:hover {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+.ui-menu__item[aria-current="page"] {
+  font-weight: var(--weight-semibold);
+  background: var(--color-surface-2);
+}
+
+.ui-menu__item--separado {
+  margin-top: var(--space-1);
+  border-top: var(--border-width) solid var(--color-border);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}

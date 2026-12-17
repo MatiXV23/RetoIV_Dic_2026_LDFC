@@ -1,0 +1,171 @@
+/* ui-partido: fila de un partido. Los nombres van pegados al centro, cada uno con su escudo. */
+
+.ui-partidos {
+  display: flex;
+  flex-direction: column;
+}
+
+.ui-partido {
+  position: relative;
+}
+
+.ui-partido + .ui-partido {
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+/* Destacado (por ejemplo, el partido del equipo del delegado): fondo suave y la marca en texto */
+.ui-partido--destacado {
+  background: var(--color-primary-soft);
+}
+
+.ui-partido__cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas:
+    "local centro visitante"
+    "detalle detalle detalle";
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-height: var(--fila-min);
+  padding: var(--space-3) var(--space-3);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.ui-partido__cuerpo--link {
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+
+.ui-partido__cuerpo--link:hover {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+.ui-partido__cuerpo--link:active {
+  transform: scale(var(--press-scale));
+}
+
+/* El foco va por dentro: la fila llega a los bordes de la tarjeta */
+.ui-partido__cuerpo--link:focus-visible {
+  outline-offset: calc(var(--focus-ring-width) * -1);
+}
+
+.ui-partido__equipo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
+}
+
+.ui-partido__equipo--local {
+  grid-area: local;
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.ui-partido__equipo--visitante {
+  grid-area: visitante;
+  justify-content: flex-start;
+}
+
+/* Los nombres largos pasan a dos líneas en vez de cortarse */
+.ui-partido__nombre {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.ui-partido__centro {
+  grid-area: centro;
+  min-width: calc(var(--space-7) + var(--space-1));
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ui-partido__centro--resultado {
+  color: var(--color-text);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+}
+
+.ui-partido__detalle {
+  grid-area: detalle;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.ui-partido__marca {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-weight: var(--weight-semibold);
+}
+
+/*
+ * Acción (un botón de ícono). En el celular va a la altura del detalle, para que los nombres usen todo el ancho;
+ * el detalle se hace más alto y deja libre el lugar del botón.
+ */
+.ui-partido__accion {
+  position: absolute;
+  right: var(--space-1);
+  bottom: 0;
+}
+
+.ui-partido--con-accion .ui-partido__cuerpo {
+  padding-bottom: var(--space-1);
+}
+
+.ui-partido--con-accion .ui-partido__detalle {
+  min-height: var(--space-6);
+  padding-inline: var(--hit-min);
+}
+
+@media (min-width: 600px) {
+  .ui-partido__cuerpo {
+    gap: var(--space-1) var(--space-3);
+    padding-inline: var(--space-4);
+  }
+
+  .ui-partido__equipo {
+    font-size: var(--text-md);
+  }
+
+  .ui-partido__centro {
+    font-size: var(--text-md);
+  }
+
+  .ui-partido__centro--resultado {
+    font-size: var(--text-lg);
+  }
+
+  /* Con lugar de sobra, la acción va a la derecha de la fila, centrada */
+  .ui-partido__accion {
+    top: 0;
+    bottom: 0;
+    right: var(--space-2);
+    display: flex;
+    align-items: center;
+  }
+
+  .ui-partido--con-accion .ui-partido__cuerpo {
+    padding-block: var(--space-3);
+    padding-inline: calc(var(--hit-min) + var(--space-3));
+  }
+
+  .ui-partido--con-accion .ui-partido__detalle {
+    min-height: 0;
+    padding-inline: 0;
+  }
+}

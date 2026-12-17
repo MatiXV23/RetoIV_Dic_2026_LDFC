@@ -1,0 +1,52 @@
+/* ui-chips: fichas de filtro. En el celular van en una sola línea que se desliza. */
+
+.ui-chips {
+  display: flex;
+  gap: var(--space-2);
+  max-width: 100%;
+  /* Lugar para el foco visible y el área de toque, que sobresalen de la ficha */
+  padding-block: calc((var(--hit-min) - var(--control-min)) / 2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ui-chips__chip {
+  position: relative;
+  flex-shrink: 0;
+  min-height: var(--control-min);
+  padding: var(--space-1) var(--space-4);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+/* El área de toque llega a --hit-min aunque la ficha sea más baja */
+.ui-chips__chip::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block: calc((var(--control-min) - var(--hit-min)) / 2);
+}
+
+.ui-chips__chip:hover {
+  background: var(--color-surface-2);
+}
+
+/* La elegida invierte fondo y texto: se distingue por contraste, no solo por tono. */
+.ui-chips__chip[aria-pressed="true"] {
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--color-surface);
+  font-weight: var(--weight-semibold);
+}
+
+@media (min-width: 600px) {
+  .ui-chips {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
