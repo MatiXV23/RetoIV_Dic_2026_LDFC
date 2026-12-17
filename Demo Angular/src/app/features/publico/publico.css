@@ -1,0 +1,115 @@
+/* Sitio público: partidos y noticias, siempre bajo .f-publico */
+
+.f-publico__destacadas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-5);
+}
+
+/* Fechas destacadas: próxima fecha y últimos resultados */
+
+.f-publico__fecha {
+  overflow: hidden;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+}
+
+.f-publico__resumen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-height: var(--fila-min);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.f-publico__dia {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* Todas las fechas de la rueda */
+
+.f-publico__fechas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Noticias */
+
+.f-publico__noticias {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.f-publico__noticia-datos {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.f-publico__noticia-titulo {
+  font-size: var(--text-lg);
+}
+
+/* Imagen de ejemplo de cada noticia: opcional, no es parte del MVP */
+.f-publico__noticia-imagen {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+}
+
+.f-publico__noticia-imagen--tarjeta {
+  margin-bottom: var(--space-3);
+}
+
+.f-publico__noticia-imagen--articulo {
+  border-radius: var(--radius-lg);
+}
+
+.f-publico__articulo {
+  max-width: var(--dialog-max);
+}
+
+/* Error del formulario para publicar una noticia */
+.f-publico__error {
+  color: var(--color-danger);
+}
+
+.f-publico__error:empty {
+  display: none;
+}
+
+.f-publico__bajada {
+  font-size: var(--text-lg);
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 900px) {
+  .f-publico__destacadas,
+  .f-publico__noticias {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Tabla y goleadores del sitio público */
+.f-publico__equipo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.f-publico__goleador-equipo {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}

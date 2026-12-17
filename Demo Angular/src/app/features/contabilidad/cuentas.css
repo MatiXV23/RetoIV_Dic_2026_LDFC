@@ -1,0 +1,163 @@
+/* Cuentas del delegado: estilos de la pantalla, siempre bajo .f-cuentas */
+
+.f-cuentas__equipo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.f-cuentas__seccion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Totales, como en Pagos */
+.f-cuentas__balance {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  padding: var(--space-4);
+  margin: 0;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+}
+
+.f-cuentas__balance dt {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.f-cuentas__balance dd {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.f-cuentas__monto--deuda,
+.f-cuentas__monto--egreso {
+  color: var(--color-danger);
+}
+
+.f-cuentas__monto--ingreso {
+  color: var(--color-success);
+}
+
+.f-cuentas__debe {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-0);
+}
+
+.f-cuentas__hoy {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* La liga: período, totales y rubros */
+.f-cuentas__periodo {
+  max-width: 20rem;
+}
+
+.f-cuentas__grupos {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 900px) {
+  .f-cuentas__grupos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.f-cuentas__rubros {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+}
+
+.f-cuentas__rubros-titulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.f-cuentas__rubros-total {
+  font-variant-numeric: tabular-nums;
+}
+
+.f-cuentas__lista-rubros {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.f-cuentas__rubro {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.f-cuentas__rubro-monto {
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Barra proporcional: <progress> nativo, sin estilos inline */
+.f-cuentas__barra {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: var(--space-2);
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-2);
+  overflow: hidden;
+}
+
+.f-cuentas__barra::-webkit-progress-bar {
+  background: var(--color-surface-2);
+  border-radius: var(--radius-full);
+}
+
+.f-cuentas__barra--ingreso::-webkit-progress-value {
+  background: var(--color-success);
+  border-radius: var(--radius-full);
+}
+
+.f-cuentas__barra--egreso::-webkit-progress-value {
+  background: var(--color-danger);
+  border-radius: var(--radius-full);
+}
+
+.f-cuentas__barra--ingreso::-moz-progress-bar {
+  background: var(--color-success);
+}
+
+.f-cuentas__barra--egreso::-moz-progress-bar {
+  background: var(--color-danger);
+}
+
+.f-cuentas__sin-datos,
+.f-cuentas__nota {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
