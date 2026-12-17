@@ -84,6 +84,10 @@
   position: relative;
 }
 
+.ui-lista-tabla__fila--link {
+  cursor: pointer;
+}
+
 .ui-lista-tabla__fila--link:hover {
   background: var(--color-surface-2);
 }
@@ -122,20 +126,15 @@
   text-decoration: none;
 }
 
-/* Toda la fila es clickeable: el link o el botón se estira sobre la fila */
-.ui-lista-tabla__link::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-
+/* Foco accesible en la fila interactiva sin pseudo-elemento absoluto que escape de <tr> en WebKit/Safari */
 .ui-lista-tabla__link:focus-visible {
-  outline: none;
+  outline: var(--focus-ring-width) solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
 }
 
-.ui-lista-tabla__link:focus-visible::after {
-  outline: var(--focus-ring-width) solid var(--color-primary);
-  outline-offset: calc(var(--focus-ring-width) * -1);
+.ui-lista-tabla__fila--link:has(.ui-lista-tabla__link:focus-visible) {
+  background: var(--color-surface-2);
 }
 
 /* Los controles dentro de la fila quedan por encima del link estirado */

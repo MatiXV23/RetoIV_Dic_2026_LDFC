@@ -16,7 +16,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { UiIcono } from '../icono/icono';
 
 export interface ColumnaTabla {
@@ -190,6 +190,7 @@ export class UiBusquedaLista {
                 class="ui-lista-tabla__fila"
                 [class.ui-lista-tabla__fila--link]="esFilaInteractiva(f)"
                 [class.ui-lista-tabla__fila--atenuada]="!!f.atenuada"
+                (click)="onRowClick($event, f)"
               >
                 @for (c of columnas(); track c.clave) {
                   <td
@@ -261,6 +262,7 @@ export class UiListaTabla {
   readonly mostrarMas = output<void>();
   readonly pulsarFila = output<FilaTabla>();
 
+  private readonly router = inject(Router);
   private readonly celdasTpl = contentChildren(UiCeldaDirective);
   private readonly vacioHost = viewChild<ElementRef<HTMLDivElement>>('vacioHost');
   private readonly tieneVacioProyectado = signal(false);
@@ -298,6 +300,34 @@ export class UiListaTabla {
 
   protected esFilaInteractiva(fila: FilaTabla): boolean {
     return Boolean(fila.routerLink !== undefined || fila.href || fila.accion || this.filasClickeables());
+  }
+
+  protected onRowClick(evento: MouseEvent, fila: FilaTabla): void {
+    if (!this.esFilaInteractiva(fila)) return;
+    const objetivo = evento.target as HTMLElement | null;
+    if (objetivo?.closest('a, button, input, select, textarea, label, summary, details')) {
+      return;
+    }
+    if (typeof window !== 'undefined' && window.getSelection()?.toString()) {
+      return;
+    }
+    if (fila.routerLink !== undefined) {
+      this.pulsarFila.emit(fila);
+      if (Array.isArray(fila.routerLink)) {
+        void this.router.navigate(fila.routerLink);
+      } else {
+        void this.router.navigateByUrl(fila.routerLink);
+      }
+      return;
+    }
+    if (fila.href) {
+      this.pulsarFila.emit(fila);
+      window.location.assign(fila.href);
+      return;
+    }
+    if (fila.accion || this.filasClickeables()) {
+      this.pulsarFila.emit(fila);
+    }
   }
 
   protected ariaSort(clave: string): 'ascending' | 'descending' | null {
