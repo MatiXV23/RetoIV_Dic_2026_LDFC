@@ -1,0 +1,12 @@
+/*
+ * Estilos globales de la aplicación, en orden: tokens, base, animaciones y layout.
+ * Los estilos de componentes compartidos (ui-*) y pantallas (f-*) viven junto a cada componente Angular.
+ */
+@import "./styles/tokens.css";
+@import "./styles/base.css";
+@import "./styles/motion.css";
+@import "./styles/layout.css";
+
+app-root {
+  display: contents;
+}

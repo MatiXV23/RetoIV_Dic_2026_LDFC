@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Medallas y estrellas para la fiesta de cierre">
+  <!-- Ilustración de ejemplo para las noticias de la demo. Hecha para este repositorio. -->
+  <rect width="1600" height="900" fill="#FF6600"/>
+  <g fill="#FFFFFF" fill-opacity=".25">
+    <circle cx="180" cy="160" r="60"/><circle cx="1430" cy="720" r="90"/><circle cx="1350" cy="150" r="40"/><circle cx="260" cy="760" r="50"/>
+  </g>
+  <g transform="translate(560 300)">
+    <path d="M-60 -220l60 130l60-130" fill="none" stroke="#0B2A7A" stroke-width="40"/>
+    <circle cy="60" r="150" fill="#FFFFFF"/>
+    <circle cy="60" r="110" fill="#FFD9BF"/>
+    <path d="M0 0l20 40l44 6l-32 31l8 44l-40-21l-40 21l8-44l-32-31l44-6z" fill="#FF6600"/>
+  </g>
+  <g transform="translate(1040 360)">
+    <path d="M-60 -220l60 130l60-130" fill="none" stroke="#FFFFFF" stroke-width="40"/>
+    <circle cy="60" r="150" fill="#0B2A7A"/>
+    <circle cy="60" r="110" fill="#13398F"/>
+    <path d="M0 0l20 40l44 6l-32 31l8 44l-40-21l-40 21l8-44l-32-31l44-6z" fill="#FFFFFF"/>
+  </g>
+  <g fill="#FFFFFF">
+    <path d="M300 420l12 24l26 4l-19 18l5 26l-24-12l-24 12l5-26l-19-18l26-4z"/>
+    <path d="M1300 420l15 30l33 5l-24 23l6 33l-30-16l-30 16l6-33l-24-23l33-5z"/>
+    <path d="M800 140l10 20l22 3l-16 15l4 22l-20-10l-20 10l4-22l-16-15l22-3z"/>
+  </g>
+</svg>
